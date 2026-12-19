@@ -35,7 +35,7 @@
       level: 4,
       name: '花衣小丑',
       nameEn: 'Harlequin',
-      desc: '科里奥克奇更加强大。首领在生命值低于50%时获得邪异词缀。',
+      desc: '科里奥克奇更加强大。首领在生命值低于 50% 时获得邪异词缀。',
       descEn: 'Cogliacci is even stronger. Bosses get Eldritch modifiers when reaching 50% health.',
     },
     {
