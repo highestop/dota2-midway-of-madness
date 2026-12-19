@@ -1293,7 +1293,6 @@ html[lang="en"] .subtab-btn { padding: 0 11px 0 10px; font-size: 13px; gap: 6px;
   white-space: nowrap;
 }
 .sv-type-ico:hover .sv-type-tip,
-.sv-type-ico:focus .sv-type-tip,
 .sv-type-ico:focus-visible .sv-type-tip {
   opacity: 1;
   visibility: visible;
@@ -2051,14 +2050,12 @@ mark.dc-change {
 .tier-tip.t3 { color: #ffe399; box-shadow: inset 0 0 0 1px rgba(232, 179, 90, 0.76), 0 8px 20px rgba(0, 0, 0, 0.6); }
 .tier-tip.t4 { color: #ffab85; box-shadow: inset 0 0 0 1px rgba(244, 114, 64, 0.8), 0 8px 20px rgba(0, 0, 0, 0.6); }
 .tier-pill:hover .tier-tip,
-.tier-pill:focus .tier-tip,
 .tier-pill:focus-visible .tier-tip {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
 }
 .tier-pill:last-child:hover .tier-tip,
-.tier-pill:last-child:focus .tier-tip,
 .tier-pill:last-child:focus-visible .tier-tip {
   transform: translateY(0);
 }

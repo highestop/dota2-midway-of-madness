@@ -525,7 +525,7 @@
       .map((val, idx) => {
         if (!val) return '';
         const rName = tr.rarities[idx] || '';
-        return `<span class="tier-pill t${idx}" tabindex="0" aria-label="${esc(rName)} ${esc(val)}">${esc(val)}<span class="tier-tip t${idx}" role="tooltip">${esc(rName)}</span></span>`;
+        return `<span class="tier-pill t${idx}" aria-label="${esc(rName)} ${esc(val)}">${esc(val)}<span class="tier-tip t${idx}" role="tooltip">${esc(rName)}</span></span>`;
       })
       .join('');
   }
