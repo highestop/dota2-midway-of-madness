@@ -245,7 +245,9 @@
       popSouvenirs: '可用纪念品',
       popAntiques: '可用古董',
       popHeroes: '适用英雄',
-      popHint: '点击图标定位到本页对应位置',
+      popViewHeroSkills: '查看英雄技能',
+      popViewSouvenir: '查看纪念品介绍',
+      popViewAntique: '查看古董详情',
       litWord: '已点亮',
       unlitWord: '未点亮',
       heroStates: ['未解锁', '已解锁', '已通难度 5'],
@@ -321,7 +323,9 @@
       popSouvenirs: 'Souvenirs',
       popAntiques: 'Antiques',
       popHeroes: 'Eligible Heroes',
-      popHint: 'Click icon to locate on wall',
+      popViewHeroSkills: 'View Hero Skills',
+      popViewSouvenir: 'View Souvenir',
+      popViewAntique: 'View Antique',
       litWord: 'Collected',
       unlitWord: 'Uncollected',
       heroStates: ['Locked', 'Unlocked', 'Cleared Diff 5+'],
@@ -1163,6 +1167,17 @@
     });
     pop.addEventListener('pointerleave', () => schedulePopClose());
     pop.addEventListener('click', (ev) => {
+      const navBtn = ev.target.closest('[data-ach-nav-tab]');
+      if (navBtn) {
+        const tab = navBtn.dataset.achNavTab;
+        const heroId = navBtn.dataset.achNavHero || '';
+        const targetId = navBtn.dataset.achNavTarget || '';
+        hideAchPop();
+        if (typeof state.onNavigate === 'function') {
+          state.onNavigate({ heroId, tab, targetId });
+        }
+        return;
+      }
       const btn = ev.target.closest('[data-ach-scroll-cat]');
       if (!btn) return;
       const cat = btn.dataset.achScrollCat;
@@ -1303,11 +1318,19 @@
 
     const pop = ensureAchPop();
     pop.classList.toggle('is-wide', cat === 'heroes');
+    let actionBtn = '';
+    if (cat === 'heroes') {
+      actionBtn = `<button type="button" class="ach-pop-jump-btn" data-ach-nav-tab="skills" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(id)}"><span>${esc(t.popViewHeroSkills)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>`;
+    } else if (cat === 'souvenirs') {
+      actionBtn = `<button type="button" class="ach-pop-jump-btn is-souvenir" data-ach-nav-tab="souvenirs" data-ach-nav-target="${esc(id)}"><span>${esc(t.popViewSouvenir)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>`;
+    } else if (cat === 'antiques') {
+      actionBtn = `<button type="button" class="ach-pop-jump-btn is-antique" data-ach-nav-tab="antiques" data-ach-nav-target="${esc(id)}"><span>${esc(t.popViewAntique)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>`;
+    }
     pop.innerHTML = `<div class="ach-pop-head">
       <div class="ach-pop-title-row">
         <span class="ach-pop-title">${esc(title)}</span>
       </div>
-      <span class="ach-pop-hint">${esc(t.popHint)}</span>
+      ${actionBtn}
     </div>${bodyHtml}`;
 
     state.popAnchor = badge;
