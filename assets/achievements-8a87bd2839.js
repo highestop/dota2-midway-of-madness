@@ -1778,11 +1778,15 @@
   }
 
   async function buildShareCanvas() {
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
     const t = tr();
     const d = state.data;
     const c = getCounts();
     const meta = d.meta || {};
-    const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif';
+    const fontFamily = '"Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+    const displayFontFamily = '"Cinzel", "Noto Serif SC", "Songti SC", Georgia, serif';
 
     const emblemUrl = EMBLEM_URLS[state.lang] || EMBLEM_URLS.zh;
     const urls = new Set([POSTER_URL, emblemUrl]);
@@ -1939,7 +1943,7 @@
     const titleGrad = ctx.createLinearGradient(px, py - 24, px, py + 16);
     titleGrad.addColorStop(0, '#fff5dc');
     titleGrad.addColorStop(1, '#e6be74');
-    ctx.font = `800 36px ${fontFamily}`;
+    ctx.font = `700 ${state.lang === 'en' ? 32 : 36}px ${displayFontFamily}`;
     ctx.fillStyle = titleGrad;
     ctx.fillText(t.posterTitle, px, py);
 
@@ -2039,7 +2043,7 @@
       ctx.arc(hx + 5, hy, 5, 0, Math.PI * 2);
       ctx.fillStyle = accent;
       ctx.fill();
-      ctx.font = `800 19px ${fontFamily}`;
+      ctx.font = `700 18.5px ${displayFontFamily}`;
       ctx.fillStyle = '#f3eee6';
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
@@ -2074,10 +2078,10 @@
         ctx.stroke();
       }
 
-      drawPentagonShield(ctx, cx, y + 112, 30, isCleared, isTop, dispNum, fontFamily);
+      drawPentagonShield(ctx, cx, y + 112, 30, isCleared, isTop, dispNum, displayFontFamily);
 
       const dName = state.lang === 'en' ? df.nameEn : df.name;
-      ctx.font = `800 14px ${fontFamily}`;
+      ctx.font = `700 13.5px ${displayFontFamily}`;
       ctx.fillStyle = isCleared ? '#f5e2ba' : '#7b748b';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';

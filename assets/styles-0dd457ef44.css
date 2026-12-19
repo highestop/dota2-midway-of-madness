@@ -43,7 +43,8 @@
   --shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  --font: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "Cinzel", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -163,16 +164,17 @@ button { font-family: inherit; }
 }
 .brand h1 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: clamp(19px, 2vw, 23px);
-  font-weight: 800;
-  letter-spacing: 0.01em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   line-height: 1.2;
   background: linear-gradient(180deg, #fff3d6 10%, #e9c580 95%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-html[lang="en"] .brand h1 { letter-spacing: -0.01em; font-size: clamp(17px, 1.65vw, 21px); }
+html[lang="en"] .brand h1 { letter-spacing: 0.03em; font-size: clamp(15.5px, 1.45vw, 18.5px); font-weight: 700; }
 .patch-pill {
   font-size: 11px;
   font-weight: 700;
@@ -2202,15 +2204,17 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 }
 .ach-poster-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: clamp(23px, 2.7vw, 32px);
-  font-weight: 850;
-  line-height: 1.16;
-  letter-spacing: 0.01em;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.04em;
   background: linear-gradient(180deg, #fff6de 12%, #e8c277 96%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
+html[lang="en"] .ach-poster-title { font-size: clamp(21px, 2.4vw, 29px); letter-spacing: 0.045em; }
 .ach-poster-sub {
   margin: 0;
   font-size: 13.5px;
@@ -2470,10 +2474,13 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 .ach-sec-ico svg { width: 15px; height: 15px; }
 .ach-sec-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 16.5px;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: var(--text);
 }
+html[lang="en"] .ach-sec-title { font-size: 15.5px; letter-spacing: 0.04em; }
 .ach-sec-sub {
   margin: 0;
   font-size: 12px;
@@ -2584,8 +2591,9 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   align-items: center;
   justify-content: center;
   padding-top: 3px;
+  font-family: var(--font-display);
   font-size: 23px;
-  font-weight: 900;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: #827b94;
 }
@@ -2593,13 +2601,16 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   display: inline-block;
   width: 100%;
   padding: 2px 6px;
+  font-family: var(--font-display);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: #8d869e;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
 }
+html[lang="en"] .ach-diff-ribbon { font-size: 12px; letter-spacing: 0.04em; }
 .ach-diff-desc {
   font-size: 11.5px;
   line-height: 1.48;
@@ -3278,8 +3289,10 @@ html[lang="en"] .ach-name {
 }
 .ach-modal-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: var(--gold-bright);
 }
 .ach-modal-hint {
