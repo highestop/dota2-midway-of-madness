@@ -41,7 +41,7 @@ Each color family carries a fixed meaning across tabs — do not swap or dilute 
 
 ### Typography & Language Purity
 
-- Use the system font stack (`--font`) and `font-variant-numeric: tabular-nums` on all prices, cooldowns, mana costs, cast ranges, stat scales, counts, and tier pills.
+- Use the Dota 2-inspired dual-family webfont system (`--font-display`: `Cinzel` + `Noto Serif SC` for ceremonial headings, section titles, difficulty shields, and modal titles; `--font`: `Plus Jakarta Sans` + `Noto Sans SC` for UI labels, descriptions, and cards) loaded with `display=swap` and clean local fallbacks, and apply `font-variant-numeric: tabular-nums` on all prices, cooldowns, mana costs, cast ranges, stat scales, counts, and tier pills.
 - Maintain strict single-language display per toggle (`中文` / `EN`) — avoid repeating secondary-language subtitles on cards or headings.
 
 ## Layout & Interaction Guidelines
