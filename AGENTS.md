@@ -10,7 +10,7 @@ Project-level guidance for developing, designing, and deploying **Dota 2: Midway
 
 ## Public Data Provenance & Version Attribution
 
-- **Clear source attribution in both docs and UI**: Every public source referenced by the site (`SteamDatabase/GameTracking-Dota2`, official `dota2.com` public datafeed, Steam static CDN, and `dota2-event-guide.momen.vip`) must remain explicitly listed in both `README.md` and the visible page footer (`#site-footer`).
+- **Clear source attribution in both docs and UI**: Every public source referenced by the site (`SteamDatabase/GameTracking-Dota2`, official `dota2.com` public datafeed, Steam static CDN, `dota2-event-guide.momen.vip`, and `midwaywiki.com`) must remain explicitly listed in both `README.md` and the visible page footer (`#site-footer`).
 - **Explicit patch, build, and date metadata**: Because Valve gameplay updates do not always increment the patch number, every game-data refresh must record the exact Dota 2 **patch version**, **client build number**, **update date**, and **upstream commit link** in both:
     - `README.md` under the Data Sources section.
     - `lookup-data-*.json` (`meta.patch`, `meta.build`, `meta.buildDate`, `meta.buildUrl`), which renders the clickable build pill (`#build-pill`) next to the patch pill in the site header.
@@ -46,8 +46,8 @@ Each color family carries a fixed meaning across tabs — do not swap or dilute 
 
 ## Layout & Interaction Guidelines
 
-- **Hero-first architecture**: Keep the compact `31`-hero portrait roster directly below the sticky top navigation bar (`#main-tabs`) on hero-scoped tabs (`Skills`, `Souvenirs`, `Antiques`), and hide it on the default mode-wide `Trophies` (`成就墙`) tab so the official Dark Carnival poster leads the page at the exact same vertical offset across all tabs (`scrollbar-gutter: stable` + `margin-top: 0`).
-- **Top navigation order & default**: Keep the `4` tabs ordered on a single desktop row in both `中文` and `EN`: `Trophies / 成就墙 (default) → Skills / 技能 → Souvenirs → Antiques`.
+- **Hero-first architecture**: Keep the compact `31`-hero portrait roster directly below the sticky top navigation bar (`#main-tabs`) on hero-scoped tabs (`Skills`, `Souvenirs`, `Antiques`), and hide it on mode-wide tabs (`Trophies` / `成就墙`, default, and `Augments` / `通用强化`) so mode-wide sections lead the page at the exact same vertical offset across all tabs (`scrollbar-gutter: stable` + `margin-top: 0`).
+- **Top navigation order & default**: Keep the `5` tabs ordered on a single desktop row in both `中文` and `EN`: `Trophies / 成就墙 (default) → Skills / 技能 → Souvenirs → Antiques → Augments / 通用强化`.
 - **In-game Dota 2 HUD fidelity**:
     - Order each hero's abilities on **Skills & Augments** strictly by the in-game Dota 2 HUD skill bar (`[Innate] → Q → W → E → [D / F] → R → extra stance/invoked/song skills`) with authentic hotkey badges.
     - Visually distinguish skill origins across both the top skill quick-jump bar and skill cards: **Innate** (emerald), **Basic** (neutral obsidian), **Ultimate** (warm gold), **Shard-granted** (purple), and **Scepter-granted** (sky blue).

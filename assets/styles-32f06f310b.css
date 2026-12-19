@@ -174,7 +174,9 @@ button { font-family: inherit; }
   background-clip: text;
   color: transparent;
 }
-html[lang="en"] .brand h1 { letter-spacing: 0.03em; font-size: clamp(15.5px, 1.45vw, 18.5px); font-weight: 700; }
+html[lang="en"] .brand-text { gap: 4px 7px; }
+html[lang="en"] .brand h1 { letter-spacing: 0.02em; font-size: clamp(13.5px, 1.16vw, 16.5px); font-weight: 700; }
+html[lang="en"] .patch-pill { padding: 2px 6px; font-size: 10.5px; }
 .patch-pill {
   font-size: 11px;
   font-weight: 700;
@@ -230,6 +232,9 @@ html[lang="en"] .brand h1 { letter-spacing: 0.03em; font-size: clamp(15.5px, 1.4
 .subtab-btn[data-subtab="souvenirs"] { --tab-accent: #e3d6ff; --tab-fill: linear-gradient(180deg, #d9c8ff, #9f82ec); --tab-glow: rgba(183, 156, 247, 0.5); }
 .subtab-btn[data-subtab="skills"] { --tab-accent: #c4f5df; --tab-fill: linear-gradient(180deg, #b8f2d8, #4fbf90); --tab-glow: rgba(98, 211, 164, 0.5); }
 .subtab-btn[data-subtab="achievements"] { --tab-accent: #ffe0c4; --tab-fill: linear-gradient(180deg, #ffd8b5, #e68c55); --tab-glow: rgba(238, 152, 92, 0.52); }
+.subtab-btn[data-subtab="generic"] { --tab-accent: #ffd4be; --tab-fill: linear-gradient(180deg, #ffbea0, #dc6d44); --tab-glow: rgba(235, 118, 72, 0.52); }
+html[lang="en"] .subtab-btn { padding: 0 8px 0 7px; font-size: 12.5px; gap: 4px; }
+html[lang="en"] .topbar-right { gap: 7px; }
 html[lang="en"] .subtab-btn { padding: 0 11px 0 10px; font-size: 13px; gap: 6px; }
 .subtab-btn:hover { color: var(--tab-accent); }
 .subtab-btn:hover .tab-ico { opacity: 1; transform: translateY(-1px) scale(1.12); }
@@ -1218,8 +1223,8 @@ html[lang="en"] .subtab-btn { padding: 0 11px 0 10px; font-size: 13px; gap: 6px;
   flex-direction: column;
   gap: 5px;
 }
-.sv-aug-item .aug-stat-label { font-size: 12px; }
-.sv-aug-item .tier-pill { font-size: 11.5px; width: 54px; height: 22px; padding: 0 4px; }
+.sv-aug-item .aug-stat-label { font-size: 11.8px; }
+.sv-aug-item .tier-pill { font-size: 10.8px; min-width: 39px; height: 21px; padding: 0 4px; }
 
 /* ==========================================================================
    Skill augments
@@ -1860,7 +1865,7 @@ mark.dc-change {
 .tier-pills {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   flex-shrink: 0;
 }
 .tier-pill {
@@ -1868,12 +1873,12 @@ mark.dc-change {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 54px;
-  height: 23px;
-  font-size: 11.5px;
+  min-width: 42px;
+  height: 22px;
+  font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  padding: 0 4px;
+  padding: 0 5px;
   border-radius: 7px;
   text-align: center;
   white-space: nowrap;
@@ -1911,6 +1916,7 @@ mark.dc-change {
 .tier-tip.t1 { color: #8ff0c4; box-shadow: inset 0 0 0 1px rgba(95, 212, 160, 0.62), 0 8px 20px rgba(0, 0, 0, 0.6); }
 .tier-tip.t2 { color: #9cd2ff; box-shadow: inset 0 0 0 1px rgba(108, 184, 255, 0.66), 0 8px 20px rgba(0, 0, 0, 0.6); }
 .tier-tip.t3 { color: #ffe399; box-shadow: inset 0 0 0 1px rgba(232, 179, 90, 0.76), 0 8px 20px rgba(0, 0, 0, 0.6); }
+.tier-tip.t4 { color: #ffab85; box-shadow: inset 0 0 0 1px rgba(244, 114, 64, 0.8), 0 8px 20px rgba(0, 0, 0, 0.6); }
 .tier-pill:hover .tier-tip,
 .tier-pill:focus .tier-tip,
 .tier-pill:focus-visible .tier-tip {
@@ -1927,6 +1933,7 @@ mark.dc-change {
 .tier-pill.t1 { color: #82e6ba; background: rgba(95, 212, 160, 0.1); box-shadow: inset 0 0 0 var(--bw) rgba(95, 212, 160, 0.44); }
 .tier-pill.t2 { color: #93ccff; background: rgba(108, 184, 255, 0.11); box-shadow: inset 0 0 0 var(--bw) rgba(108, 184, 255, 0.47); }
 .tier-pill.t3 { color: #ffe08a; background: rgba(232, 179, 90, 0.14); box-shadow: inset 0 0 0 var(--bw) rgba(232, 179, 90, 0.63); }
+.tier-pill.t4 { color: #ff9c73; background: rgba(235, 98, 52, 0.16); box-shadow: inset 0 0 0 var(--bw) rgba(244, 114, 64, 0.72); }
 
 /* ==========================================================================
    Misc
@@ -3758,103 +3765,100 @@ html[lang="en"] .ach-name {
   padding: 7px 10px;
 }
 
-/* Collapsible Socketing & Generic/Event/Eldritch Augments Guide */
-.generic-aug-guide {
+.aug-row-ico {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0a0910;
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.35);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Generic Augments Standalone Tab (.gen-page)
+   ========================================================================== */
+.gen-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.gen-section {
   position: relative;
+  padding: 20px 22px 22px;
   border-radius: var(--r-lg);
   background:
-    radial-gradient(ellipse 46% 90% at 0% 0%, rgba(226, 189, 120, 0.08), transparent 72%),
+    radial-gradient(ellipse 48% 70% at 0% 0%, rgba(226, 189, 120, 0.065), transparent 72%),
     var(--card-bg);
-  box-shadow: inset 0 0 0 var(--bw) rgba(226, 189, 120, 0.24), var(--card-shadow);
-  overflow: visible;
-}
-.generic-aug-guide::before {
-  content: "";
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(247, 223, 171, 0.48), transparent);
-}
-.generic-aug-summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 18px;
-  cursor: default;
-  user-select: none;
-}
-.generic-aug-summary::-webkit-details-marker { display: none; }
-.generic-aug-sum-left {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  min-width: 0;
-}
-.generic-aug-sum-ico {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold-bright);
-  background: rgba(226, 189, 120, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.36);
-  flex-shrink: 0;
-}
-.generic-aug-sum-ico svg { width: 13px; height: 13px; }
-.generic-aug-sum-title {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--gold-bright);
-}
-.generic-aug-sum-meta {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.generic-aug-sum-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--text-soft);
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px var(--line);
-  flex-shrink: 0;
-  transition: background 0.16s var(--ease), color 0.16s var(--ease);
-}
-.generic-aug-summary:hover .generic-aug-sum-toggle {
-  background: rgba(226, 189, 120, 0.14);
-  color: var(--gold-bright);
-}
-.generic-aug-guide:not([open]) .lbl-close { display: none; }
-.generic-aug-guide[open] .lbl-open { display: none; }
-.guide-chev {
-  display: inline-flex;
-  width: 13px;
-  height: 13px;
-  transform: rotate(90deg);
-  transition: transform 0.18s var(--ease);
-}
-.generic-aug-guide[open] .guide-chev { transform: rotate(-90deg); }
-
-.generic-aug-body {
-  padding: 0 18px 18px;
-  border-top: 1px solid var(--line);
+  box-shadow: inset 0 0 0 var(--bw) var(--line), var(--card-shadow);
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
+.gen-section::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(247, 223, 171, 0.44), transparent);
+}
+.gen-section.is-eldritch {
+  background:
+    radial-gradient(ellipse 50% 70% at 0% 0%, rgba(217, 68, 78, 0.1), transparent 74%),
+    var(--card-bg);
+  box-shadow: inset 0 0 0 var(--bw) rgba(229, 104, 112, 0.24), var(--card-shadow);
+}
+.gen-section.is-eldritch::before {
+  background: linear-gradient(90deg, transparent, rgba(229, 104, 112, 0.65), transparent);
+}
+.gen-sec-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gen-page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, #fff6de 12%, #e8c277 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gen-page-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+.gen-sub-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.gen-sub-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+}
+.gen-sub-title.is-eldritch {
+  color: #ff9aa1;
+}
+.gen-sub-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .guide-flow {
-  margin-top: 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3887,52 +3891,168 @@ html[lang="en"] .ach-name {
   color: var(--text-muted);
   font-weight: 700;
 }
-.guide-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.guide-block-title {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--gold-bright);
-}
-.guide-block-title.is-eldritch {
-  color: #ff9aa1;
-}
-.guide-grid-4 {
+
+/* 6 Rarity Tier Cards with official gear icons */
+.gen-tier-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
-.guide-aug-card,
-.guide-mini-card {
-  padding: 10px 11px;
-  border-radius: 10px;
-  background: rgba(8, 7, 12, 0.54);
-  box-shadow: inset 0 0 0 1px var(--line);
+.gen-tier-card {
+  padding: 12px 13px;
+  border-radius: var(--r-md);
+  background: rgba(8, 7, 12, 0.56);
+  box-shadow: inset 0 0 0 var(--bw) var(--line);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
-.guide-aug-top {
+.gen-tier-card.is-t0 { box-shadow: inset 0 0 0 var(--bw) rgba(154, 164, 182, 0.32); }
+.gen-tier-card.is-t1 { box-shadow: inset 0 0 0 var(--bw) rgba(95, 212, 160, 0.38); }
+.gen-tier-card.is-t2 { box-shadow: inset 0 0 0 var(--bw) rgba(108, 184, 255, 0.4); }
+.gen-tier-card.is-t3 { box-shadow: inset 0 0 0 var(--bw) rgba(232, 179, 90, 0.5); }
+.gen-tier-card.is-t4 {
+  background: radial-gradient(ellipse 75% 90% at 0% 0%, rgba(235, 98, 52, 0.12), transparent 72%), rgba(8, 7, 12, 0.62);
+  box-shadow: inset 0 0 0 var(--bw) rgba(244, 114, 64, 0.6);
+}
+.gen-tier-card.is-eld {
+  background: radial-gradient(ellipse 75% 90% at 0% 0%, rgba(217, 68, 78, 0.12), transparent 72%), rgba(8, 7, 12, 0.62);
+  box-shadow: inset 0 0 0 var(--bw) rgba(229, 104, 112, 0.45);
+}
+.gen-tier-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gen-tier-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px;
+}
+.gen-tier-ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.gen-tier-head-txt { min-width: 0; flex: 1; }
+.gen-tier-name-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
-.guide-aug-name,
-.guide-mini-name {
-  font-size: 12.5px;
+.gen-tier-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.gen-tier-card.is-t0 .gen-tier-name { color: #d4dbe6; }
+.gen-tier-card.is-t1 .gen-tier-name { color: #82e6ba; }
+.gen-tier-card.is-t2 .gen-tier-name { color: #93ccff; }
+.gen-tier-card.is-t3 .gen-tier-name { color: #ffe08a; }
+.gen-tier-card.is-t4 .gen-tier-name { color: #ff9c73; }
+.gen-tier-card.is-eld .gen-tier-name { color: #ff9aa1; }
+.gen-tier-lvl {
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-soft);
+}
+.gen-tier-odds {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.gen-tier-how {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* Generic Item Augments (2-col) & Socket Tools (4-col) */
+.gen-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.gen-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.gen-card {
+  padding: 14px 15px;
+  border-radius: var(--r-md);
+  background: rgba(8, 7, 12, 0.54);
+  box-shadow: inset 0 0 0 var(--bw) var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gen-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gen-card-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #09080f;
+  box-shadow: inset 0 0 0 var(--bw) rgba(226, 189, 120, 0.42), 0 6px 14px -6px rgba(0, 0, 0, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.gen-card-ico img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.gen-card-ico.is-tool {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+}
+.gen-card-ico.is-tool img {
+  object-fit: contain;
+}
+.gen-card-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.gen-card-title {
+  font-size: 14px;
   font-weight: 700;
   color: var(--text);
   line-height: 1.3;
 }
+.gen-card-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+.gen-card-pills {
+  margin-top: auto;
+  padding-top: 2px;
+}
 .guide-scope-pill {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  padding: 1px 6px;
+  padding: 1px 7px;
   border-radius: 5px;
   white-space: nowrap;
   color: var(--text-soft);
@@ -3944,46 +4064,113 @@ html[lang="en"] .ach-name {
   background: rgba(116, 191, 245, 0.12);
   box-shadow: inset 0 0 0 1px rgba(116, 191, 245, 0.34);
 }
-.guide-aug-desc,
-.guide-mini-desc {
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--text-muted);
+
+/* Event NPC Augments Grid */
+.gen-npc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
 }
-.guide-mini-desc.is-num {
+.gen-npc-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: rgba(8, 7, 12, 0.54);
+  box-shadow: inset 0 0 0 var(--bw) var(--line);
+}
+.gen-npc-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #0b0a12;
+  box-shadow: inset 0 0 0 1px rgba(244, 114, 64, 0.38);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px;
+  overflow: hidden;
+}
+.gen-npc-ico img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.gen-npc-ico.is-svg {
+  padding: 7px;
+}
+.gen-npc-txt { min-width: 0; }
+.gen-npc-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+.gen-npc-val {
+  margin-top: 2px;
+  font-size: 12px;
   color: var(--text-soft);
   font-variant-numeric: tabular-nums;
+  line-height: 1.4;
 }
+
+/* Eldritch Negative Augments Grid */
 .guide-eld-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
 }
 .guide-eld-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 9px;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
   background: rgba(122, 26, 36, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(229, 104, 112, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(229, 104, 112, 0.26);
+}
+.guide-eld-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.guide-eld-ico {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 4px rgba(229, 104, 112, 0.55));
 }
 .guide-eld-label {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #f4d8da;
 }
 .guide-eld-row .tier-pill {
-  width: 44px;
+  min-width: 40px;
   height: 21px;
   font-size: 11px;
 }
-@media (max-width: 720px) {
-  .guide-grid-4,
+@media (max-width: 1100px) {
+  .gen-tier-grid,
+  .gen-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .guide-eld-grid {
     grid-template-columns: 1fr;
   }
-  .generic-aug-summary { padding: 11px 13px; }
-  .generic-aug-body { padding: 0 13px 13px; }
+}
+@media (max-width: 720px) {
+  .gen-section { padding: 14px 13px 16px; }
+  .gen-tier-grid,
+  .gen-grid-2,
+  .gen-grid-4,
+  .gen-npc-grid {
+    grid-template-columns: 1fr;
+  }
 }
