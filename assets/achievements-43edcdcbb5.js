@@ -2169,6 +2169,113 @@
     }
   }
 
+  function sortedIds(list) {
+    return (list || []).map((x) => x.id).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  }
+
+  function bytesToBase64Url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(str) {
+    const clean = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    const pad = clean.length % 4 ? '='.repeat(4 - (clean.length % 4)) : '';
+    const bin = atob(clean + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function exportSyncToken(data) {
+    const d = data || state.data;
+    if (!d) return '';
+    const hIds = sortedIds(d.heroes);
+    const sIds = sortedIds(d.souvenirs);
+    const aIds = sortedIds(d.antiques);
+    const hBytes = Math.ceil(hIds.length / 8);
+    const sBytes = Math.ceil(sIds.length / 8);
+    const aBytes = Math.ceil(aIds.length / 8);
+    const buf = new Uint8Array(6 + hBytes + sBytes + aBytes);
+    buf[0] = 1; // format v1
+    buf[1] = Math.max(0, Math.min(99, state.difficulty || 0));
+    for (let i = 0; i < 4; i += 1) {
+      const r0 = UPGRADE_ROWS[i * 2];
+      const r1 = UPGRADE_ROWS[i * 2 + 1];
+      const v0 = Math.max(0, Math.min(15, (r0 && state.upgrades[r0.id]) || 0));
+      const v1 = Math.max(0, Math.min(15, (r1 && state.upgrades[r1.id]) || 0));
+      buf[2 + i] = (v0 << 4) | v1;
+    }
+    let off = 6;
+    const writeBits = (ids, set) => {
+      for (let i = 0; i < ids.length; i += 1) {
+        if (set.has(ids[i])) buf[off + (i >> 3)] |= (1 << (i & 7));
+      }
+      off += Math.ceil(ids.length / 8);
+    };
+    writeBits(hIds, state.lit.heroes);
+    writeBits(sIds, state.lit.souvenirs);
+    writeBits(aIds, state.lit.antiques);
+    return bytesToBase64Url(buf);
+  }
+
+  function syncWallBadgesDom() {
+    if (!state.host) return;
+    state.host.querySelectorAll('.ach-badge').forEach((btn) => {
+      const cat = btn.dataset.achCat;
+      const id = btn.dataset.achId;
+      if (!cat || !id || !state.lit[cat]) return;
+      const lit = state.lit[cat].has(id);
+      btn.classList.toggle('is-lit', lit);
+      btn.setAttribute('aria-pressed', lit ? 'true' : 'false');
+      applyBadgeBitmap(btn, lit);
+    });
+  }
+
+  function importSyncToken(token, data) {
+    const d = data || state.data;
+    if (!d || !token) return false;
+    try {
+      const buf = base64UrlToBytes(token);
+      const hIds = sortedIds(d.heroes);
+      const sIds = sortedIds(d.souvenirs);
+      const aIds = sortedIds(d.antiques);
+      const expected = 6 + Math.ceil(hIds.length / 8) + Math.ceil(sIds.length / 8) + Math.ceil(aIds.length / 8);
+      if (buf.length !== expected || buf[0] !== 1) return false;
+
+      state.difficulty = Math.max(0, Math.min(99, buf[1]));
+      for (let i = 0; i < 4; i += 1) {
+        const r0 = UPGRADE_ROWS[i * 2];
+        const r1 = UPGRADE_ROWS[i * 2 + 1];
+        if (r0) state.upgrades[r0.id] = Math.min(r0.nodes.length, (buf[2 + i] >> 4) & 0x0f);
+        if (r1) state.upgrades[r1.id] = Math.min(r1.nodes.length, buf[2 + i] & 0x0f);
+      }
+
+      let off = 6;
+      const readBits = (ids, set) => {
+        set.clear();
+        for (let i = 0; i < ids.length; i += 1) {
+          if (buf[off + (i >> 3)] & (1 << (i & 7))) set.add(ids[i]);
+        }
+        off += Math.ceil(ids.length / 8);
+      };
+      readBits(hIds, state.lit.heroes);
+      readBits(sIds, state.lit.souvenirs);
+      readBits(aIds, state.lit.antiques);
+
+      state.loadedFromStorage = true;
+      saveProgress();
+      if (state.built && state.host) {
+        syncWallBadgesDom();
+        updateProgressDom();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function render(host, opts) {
     state.host = host;
     state.data = opts.data;
@@ -2191,5 +2298,7 @@
     render,
     getCounts,
     hidePop: hideAchPop,
+    exportSyncToken,
+    importSyncToken,
   };
 })();
