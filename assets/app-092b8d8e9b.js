@@ -81,6 +81,11 @@
       footerSrcSteamCdn: 'Steam 公开静态图源',
       footerSrcMomen: '迷乱奇境中文社区图鉴',
       footerDisclaimer: '免责声明：本站为非营利社区参考工具，与 Valve Corporation 无关。Dota 2 及所有相关游戏图像、英雄与物品名称版权均归 Valve Corporation 所有。',
+      antHeroesTitle: '适用英雄',
+      antAllHeroes: (n) => `全部 ${n} 位英雄`,
+      svHeroesTitle: '共享英雄',
+      svPoolHybridTitle: '查看所有共享纪念品',
+      svPoolFlexTitle: '查看所有通用纪念品',
       all: '全部',
       popRecipe: '合成配方',
       popBuildsInto: '还可合成',
@@ -179,6 +184,11 @@
       footerSrcSteamCdn: 'Steam Static Image CDN',
       footerSrcMomen: 'Midway Community Guide',
       footerDisclaimer: 'Disclaimer: Unofficial non-commercial fan reference tool, not affiliated with Valve Corporation. Dota 2 and all related imagery and names are copyright Valve Corporation.',
+      antHeroesTitle: 'Eligible Heroes',
+      antAllHeroes: (n) => `All ${n} Heroes`,
+      svHeroesTitle: 'Shared Heroes',
+      svPoolHybridTitle: 'Browse all Shared Souvenirs',
+      svPoolFlexTitle: 'Browse all Flex Souvenirs',
       all: 'All',
       popRecipe: 'Recipe',
       popBuildsInto: 'Also builds into',
@@ -488,6 +498,29 @@
     </div>`;
   }
 
+  function renderHeroAvatarsHtml(heroNames) {
+    if (!state.data || !state.data.heroes) return '';
+    const byName = state.heroByName || (state.heroByName = new Map(state.data.heroes.map((h) => [h.name, h])));
+    const list = (heroNames || []).map((nm) => byName.get(nm)).filter(Boolean);
+    return list.map((h) => {
+      const label = primaryName(h);
+      return `<span class="ant-hero-avatar" title="${esc(label)}"><img src="${esc(h.portrait)}" alt="${esc(label)}" decoding="async"></span>`;
+    }).join('');
+  }
+
+  function renderAntiqueHeroesSection(antique, tr) {
+    const heroes = antique.heroes || [];
+    const total = (state.data && state.data.heroes && state.data.heroes.length) || 31;
+    const countText = heroes.length >= total ? tr.antAllHeroes(total) : `${heroes.length} / ${total}`;
+    return `<div class="ant-heroes-section">
+      <div class="ant-heroes-head">
+        <span class="ant-heroes-title">${esc(tr.antHeroesTitle)}</span>
+        <span class="skill-count-pill">${esc(countText)}</span>
+      </div>
+      <div class="ant-heroes-grid">${renderHeroAvatarsHtml(heroes)}</div>
+    </div>`;
+  }
+
   function renderAntiqueGenericAugments(antique, tr) {
     const isActive = ACTIVE_ANTIQUE_IDS.has(antique.id);
     const applicable = GENERIC_ITEM_AUGMENTS.filter((g) => !g.requiresActive || isActive);
@@ -504,7 +537,7 @@
         <span class="ant-aug-title">${UI_SVGS.sparkle}<span>${esc(tr.antAugSection)}</span></span>
         <span class="skill-count-pill">${esc(tr.augCountFmt(applicable.length))}</span>
       </div>
-      <div class="ant-aug-grid">${rowsHtml}</div>
+      <div class="ant-aug-list">${rowsHtml}</div>
     </div>`;
   }
 
@@ -644,6 +677,7 @@
     data: null,
     lang: detectInitialLang(),
     selectedHeroId: 'legion-commander',
+    souvenirScope: 'hero', // 'hero' | 'hybrid' | 'flex'
     subtab: 'achievements',
   };
 
@@ -653,7 +687,7 @@
   let isRestoringScroll = false;
 
   function isModeWideTab(tab) {
-    return tab === 'achievements' || tab === 'generic';
+    return tab === 'achievements' || tab === 'generic' || tab === 'antiques';
   }
 
   function normalizeTab(raw) {
@@ -663,9 +697,13 @@
     return 'achievements';
   }
 
-  function buildHash(heroId, subtab) {
+  function buildHash(heroId, subtab, svScope) {
     const tab = normalizeTab(subtab);
-    return isModeWideTab(tab) ? `#tab=${tab}` : `#hero=${heroId}&tab=${tab}`;
+    if (isModeWideTab(tab)) return `#tab=${tab}`;
+    if (tab === 'souvenirs' && (svScope === 'hybrid' || svScope === 'flex')) {
+      return `#pool=${svScope}&tab=souvenirs`;
+    }
+    return `#hero=${heroId}&tab=${tab}`;
   }
 
   function snapshotScrollY() {
@@ -677,18 +715,18 @@
     const y = snapshotScrollY();
     tabScrollMap.set(state.subtab, y);
     try {
-      const hash = window.location.hash || buildHash(state.selectedHeroId, state.subtab);
-      history.replaceState({ heroId: state.selectedHeroId, subtab: state.subtab, scrollY: y }, '', hash);
+      const hash = window.location.hash || buildHash(state.selectedHeroId, state.subtab, state.souvenirScope);
+      history.replaceState({ heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, scrollY: y }, '', hash);
     } catch (_) {}
   }
 
-  function pushNavHistory(nextHeroId, nextTab, initialScrollY = 0) {
+  function pushNavHistory(nextHeroId, nextTab, initialScrollY = 0, nextSvScope = state.souvenirScope) {
     saveCurrentScrollToHistory();
     try {
       history.pushState(
-        { heroId: nextHeroId, subtab: nextTab, scrollY: initialScrollY },
+        { heroId: nextHeroId, subtab: nextTab, souvenirScope: nextSvScope, scrollY: initialScrollY },
         '',
-        buildHash(nextHeroId, nextTab)
+        buildHash(nextHeroId, nextTab, nextSvScope)
       );
     } catch (_) {}
   }
@@ -705,6 +743,7 @@
 
   const dom = {
     heroTiles: new Map(),   // heroId -> { btn, nameEl, imgEl, hero }
+    svPoolTiles: new Map(), // 'hybrid'|'flex' -> { btn, nameEl, countEl }
     tabsBound: false,
     tabAntBtn: null,
     tabAntLabel: null,
@@ -909,23 +948,59 @@
       frag.appendChild(btn);
     });
 
+    // Two Souvenir-tab-only pool tiles filling the final 2 slots of the 11x3 roster grid (31 heroes + 2 pools = 33).
+    dom.svPoolTiles.clear();
+    const hybridCount = state.data.souvenirs.filter((s) => s.kind === 'hybrid').length;
+    const flexCount = state.data.souvenirs.filter((s) => s.kind === 'flex').length;
+    [
+      { key: 'hybrid', count: hybridCount, svg: SV_KIND_SVGS.hybrid },
+      { key: 'flex', count: flexCount, svg: SV_KIND_SVGS.flex },
+    ].forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `hero-tile is-sv-pool pool-${p.key}`;
+      btn.dataset.svPool = p.key;
+      btn.hidden = true;
+      btn.innerHTML = `
+        <div class="hero-pool-bg" aria-hidden="true">${p.svg}</div>
+        <div class="hero-tile-meta">
+          <span class="hero-tile-name"></span>
+          <span class="hero-tile-counts">${p.count}</span>
+        </div>`;
+      const nameEl = btn.querySelector('.hero-tile-name');
+      const countEl = btn.querySelector('.hero-tile-counts');
+      dom.svPoolTiles.set(p.key, { btn, nameEl, countEl });
+      frag.appendChild(btn);
+    });
+
     roster.replaceChildren(frag);
   }
 
   function updateHeroRosterState() {
     const tr = t();
+    const isSvTab = state.subtab === 'souvenirs';
+    const heroActive = !isSvTab || state.souvenirScope === 'hero';
     dom.heroTiles.forEach(({ btn, nameEl, imgEl, hero }, hid) => {
       const label = primaryName(hero);
       if (nameEl.textContent !== label) nameEl.textContent = label;
       imgEl.alt = label;
       btn.title = tr.heroTitleFmt(hero);
-      btn.classList.toggle('active', hid === state.selectedHeroId);
+      btn.classList.toggle('active', heroActive && hid === state.selectedHeroId);
+    });
+    dom.svPoolTiles.forEach(({ btn, nameEl }, poolKey) => {
+      btn.hidden = !isSvTab;
+      const label = poolKey === 'hybrid' ? tr.svHybrid : tr.svFlex;
+      if (nameEl.textContent !== label) nameEl.textContent = label;
+      btn.title = poolKey === 'hybrid' ? tr.svPoolHybridTitle : tr.svPoolFlexTitle;
+      btn.classList.toggle('active', isSvTab && state.souvenirScope === poolKey);
     });
   }
 
   function revealActiveHero() {
     const roster = el('hero-roster');
-    const tile = dom.heroTiles.get(state.selectedHeroId);
+    const tile = (state.subtab === 'souvenirs' && state.souvenirScope !== 'hero')
+      ? dom.svPoolTiles.get(state.souvenirScope)
+      : dom.heroTiles.get(state.selectedHeroId);
     if (!roster || !tile || roster.scrollWidth <= roster.clientWidth) return;
     const r = roster.getBoundingClientRect();
     const b = tile.btn.getBoundingClientRect();
@@ -1264,6 +1339,12 @@
     node._flashTimer = setTimeout(() => node.classList.remove('is-flash'), 1600);
   }
 
+  function scrollOffsetTop() {
+    const tb = document.querySelector('.topbar');
+    const h = tb ? tb.getBoundingClientRect().height : 64;
+    return Math.max(stickyMetrics.stageTop || 0, Math.round(h)) + 14;
+  }
+
   function jumpToAntique(id) {
     if (state.subtab !== 'antiques') {
       state.subtab = 'antiques';
@@ -1272,8 +1353,8 @@
     const card = document.getElementById(`ant-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
-    const offset = stickyMetrics.stageTop + 12;
-    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+    const top = Math.max(0, Math.round(card.getBoundingClientRect().top + window.scrollY - scrollOffsetTop()));
+    window.scrollTo({ top, behavior: 'smooth' });
     flashElement(card);
   }
 
@@ -1285,25 +1366,43 @@
     const card = document.getElementById(`sv-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
-    const offset = stickyMetrics.stageTop + 12;
-    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+    const top = Math.max(0, Math.round(card.getBoundingClientRect().top + window.scrollY - scrollOffsetTop()));
+    window.scrollTo({ top, behavior: 'smooth' });
     flashElement(card);
   }
 
   function navigateFromAchievement(opts) {
     if (!opts) return;
     const { heroId, tab, targetId } = opts;
-    const nextHeroId = (heroId && state.data.heroes.some((h) => h.id === heroId)) ? heroId : state.selectedHeroId;
     const normTab = normalizeTab(tab);
     const nextTab = (normTab === 'souvenirs' || normTab === 'antiques' || normTab === 'skills') ? normTab : 'skills';
-    pushNavHistory(nextHeroId, nextTab, 0);
+    let nextHeroId = (heroId && state.data.heroes.some((h) => h.id === heroId)) ? heroId : state.selectedHeroId;
+    let nextSvScope = state.souvenirScope;
+
+    if (nextTab === 'souvenirs' && targetId) {
+      const sv = state.data.souvenirs.find((s) => s.id === targetId);
+      if (sv) {
+        if (sv.kind === 'hybrid') {
+          nextSvScope = 'hybrid';
+        } else if (sv.kind === 'flex') {
+          nextSvScope = 'flex';
+        } else {
+          nextSvScope = 'hero';
+          const owner = state.data.heroes.find((h) => sv.heroes.includes(h.name));
+          if (owner) nextHeroId = owner.id;
+        }
+      }
+    }
+
+    pushNavHistory(nextHeroId, nextTab, 0, nextSvScope);
     state.selectedHeroId = nextHeroId;
+    state.souvenirScope = nextSvScope;
     state.subtab = nextTab;
     updateHeroRosterState();
     renderStage();
     measureStickyTopbar();
     requestAnimationFrame(() => {
-      revealActiveHero();
+      if (!isModeWideTab(state.subtab)) revealActiveHero();
       if (state.subtab === 'souvenirs' && targetId) {
         jumpToSouvenir(targetId);
       } else if (state.subtab === 'antiques' && targetId) {
@@ -1435,25 +1534,21 @@
     window.addEventListener('resize', () => { if (pop.levels.length) hidePop(); });
   }
 
-  // All Antiques shown for a hero: its final Antiques plus every precursor Antique their recipes use, by cost.
-  function heroAntiques(hero) {
-    const byId = new Map(state.data.antiques.map((x) => [x.id, x]));
-    const out = new Map();
-    state.data.antiques
-      .filter((a) => a.tier === 'final' && a.heroes.includes(hero.name))
-      .forEach((a) => {
-        out.set(a.id, a);
-        a.recipe.slots.forEach((sl) => {
-          (sl.type === 'item' ? [sl.item] : sl.options).forEach((it) => {
-            if (it.isAntique && byId.has(it.id)) out.set(it.id, byId.get(it.id));
-          });
-        });
-      });
-    return [...out.values()].sort((x, y) => y.cost - x.cost);
+  function allAntiquesSorted() {
+    return [...state.data.antiques].sort((x, y) => y.cost - x.cost);
+  }
+
+  function getSouvenirsForSelection(hero, scope) {
+    if (scope === 'hybrid') return state.data.souvenirs.filter((sv) => sv.kind === 'hybrid');
+    if (scope === 'flex') return state.data.souvenirs.filter((sv) => sv.kind === 'flex');
+    return state.data.souvenirs.filter((sv) => sv.kind === 'specific' && sv.heroes.includes(hero.name));
   }
 
   function getOrBuildPanel(hero, subtab) {
-    const key = `${state.lang}:${hero.id}:${subtab}`;
+    const scopeKey = subtab === 'antiques'
+      ? 'all'
+      : (subtab === 'souvenirs' ? (state.souvenirScope === 'hero' ? hero.id : `pool:${state.souvenirScope}`) : hero.id);
+    const key = `${state.lang}:${scopeKey}:${subtab}`;
     if (dom.panelCache.has(key)) return dom.panelCache.get(key);
 
     const tr = t();
@@ -1465,7 +1560,7 @@
     if (subtab === 'antiques') {
       root.className = 'antiques-list';
       emptyEl.textContent = tr.emptyAntiques;
-      const list = heroAntiques(hero);
+      const list = allAntiquesSorted();
       const onPage = new Set(list.map((x) => x.id));
       list.forEach((a) => {
         const isPrecursor = a.tier !== 'final';
@@ -1482,16 +1577,21 @@
         card.id = `ant-${a.id}`;
         card.dataset.filterKey = 'all';
         card.innerHTML = `
-          <div>
-            <div class="ant-head">
-              <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
-              <div class="item-title">${esc(primaryName(a))}</div>
+          <div class="ant-col-left">
+            <div>
+              <div class="ant-head">
+                <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
+                <div class="item-title">${esc(primaryName(a))}</div>
+              </div>
+              ${buildsHtml}
             </div>
-            ${buildsHtml}
+            <div>${renderRecipeFlow(a.recipe)}</div>
+            <div class="effect-box">${formatEffect(effectText)}</div>
           </div>
-          <div>${renderRecipeFlow(a.recipe)}</div>
-          <div class="effect-box">${formatEffect(effectText)}</div>
-          ${renderAntiqueGenericAugments(a, tr)}`;
+          <div class="ant-col-right">
+            ${renderAntiqueHeroesSection(a, tr)}
+            ${renderAntiqueGenericAugments(a, tr)}
+          </div>`;
         cards.push(card);
         root.appendChild(card);
       });
@@ -1508,32 +1608,6 @@
       const abilities = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || augSkills;
       const scepterIcon = state.data.meta && state.data.meta.scepterIcon;
       const shardIcon = state.data.meta && state.data.meta.shardIcon;
-
-      // Top HUD skill-bar quick-jump strip with distinct visual styling for Innate / Regular / Shard / Scepter
-      if (abilities.length) {
-        const nav = document.createElement('nav');
-        nav.className = 'skill-bar-nav';
-        nav.setAttribute('aria-label', tr.tabAugments);
-        nav.innerHTML = abilities.map((sk) => {
-          const md = sk.modeDiff || null;
-          const slot = sk.slot || 'basic';
-          const keyLabel = sk.hotkey || (slot === 'innate' ? tr.skillSlot.innate : '');
-          const keyCls = sk.hotkey ? `is-key origin-${esc(slot)}` : 'is-innate';
-          const originBadge = (slot === 'scepter' || slot === 'shard')
-            ? `<span class="skill-bar-origin origin-${esc(slot)}">${esc(tr.skillSlot[slot])}</span>`
-            : '';
-          const diffDot = md ? `<span class="skill-bar-dot mode-${esc(md.kind)}" aria-hidden="true"></span>` : '';
-          return `<button type="button" class="skill-bar-btn origin-${esc(slot)}${md ? ` has-diff mode-${esc(md.kind)}` : ''}" data-jump-skill="${esc(sk.id)}" title="${esc(primaryName(sk))}">
-            <span class="skill-bar-ico"><img src="${esc(sk.icon)}" alt="" decoding="async">${diffDot}</span>
-            <span class="skill-bar-meta">
-              ${keyLabel ? `<span class="skill-bar-key ${keyCls}">${esc(keyLabel)}</span>` : ''}
-              <span class="skill-bar-name">${esc(primaryName(sk))}</span>
-              ${originBadge}
-            </span>
-          </button>`;
-        }).join('');
-        root.appendChild(nav);
-      }
 
       const removedList = (state.data.removedAbilities && state.data.removedAbilities[hero.id]) || [];
       if (removedList.length) {
@@ -1698,7 +1772,7 @@
       root.className = 'souvenirs-grid';
       emptyEl.style.gridColumn = '1 / -1';
       emptyEl.textContent = tr.emptySouvenirs;
-      const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
+      const heroSvs = getSouvenirsForSelection(hero, state.souvenirScope);
       heroSvs.forEach((sv) => {
         const art = document.createElement('article');
         art.className = `sv-card ${sv.kind}`;
@@ -1713,6 +1787,9 @@
           : '';
         const kindBadge = tr.svKindLabel[sv.kind] || sv.kindLabel;
         const effectText = state.lang === 'en' ? sv.effectEn : sv.effect;
+        const sharedHeroesHtml = sv.kind === 'hybrid' && (sv.heroes || []).length
+          ? `<div class="sv-heroes-row"><span class="sv-heroes-label">${esc(tr.svHeroesTitle)}</span><div class="sv-heroes-avatars">${renderHeroAvatarsHtml(sv.heroes)}</div></div>`
+          : '';
 
         art.innerHTML = `
           <div class="sv-head">
@@ -1729,6 +1806,7 @@
           </div>
           ${vals}
           <div class="effect-box">${formatEffect(effectText)}</div>
+          ${sharedHeroesHtml}
           ${(sv.augments && sv.augments.length) ? `
             <div class="sv-aug-section">
               <div class="sv-aug-head">
@@ -1765,13 +1843,13 @@
     if (dom.tabAchLabel) dom.tabAchLabel.textContent = tr.tabAchievements;
     if (dom.tabGenLabel) dom.tabGenLabel.textContent = tr.tabGeneric;
 
-    const heroAnts = heroAntiques(hero);
-    const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
+    const allAntsCount = state.data.antiques.length;
+    const shownSvs = getSouvenirsForSelection(hero, state.subtab === 'souvenirs' ? state.souvenirScope : 'hero');
     const heroSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
     const augTotal = heroSkills.reduce((acc, sk) => acc + sk.augments.length, 0);
 
-    dom.tabAntCount.textContent = String(heroAnts.length);
-    dom.tabSvCount.textContent = String(heroSvs.length);
+    dom.tabAntCount.textContent = String(allAntsCount);
+    dom.tabSvCount.textContent = String(shownSvs.length);
     dom.tabAugCount.textContent = String(augTotal);
     dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
@@ -1781,7 +1859,7 @@
 
     const heroAbs = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || heroSkills;
     preloadUrls(heroAbs.map((sk) => sk.icon));
-    preloadUrls(heroSvs.map((sv) => sv.icon));
+    preloadUrls(shownSvs.map((sv) => sv.icon));
   }
 
   function renderStage() {
@@ -1793,6 +1871,7 @@
     if (!hero) return;
 
     updateTopTabs(hero);
+    updateHeroRosterState();
     const modeWide = isModeWideTab(state.subtab);
     const roster = el('hero-roster');
     if (roster) roster.hidden = modeWide;
@@ -1847,6 +1926,12 @@
     if (hasHero) {
       state.selectedHeroId = m[1];
     }
+    const pm = /pool=(hybrid|flex)/i.exec(h);
+    if (pm) {
+      state.souvenirScope = pm[1].toLowerCase();
+    } else if (hasHero) {
+      state.souvenirScope = 'hero';
+    }
     const tm = /tab=(antiques|souvenirs|skills|heroes|augments|achievements|generic)/i.exec(h);
     if (tm) state.subtab = normalizeTab(tm[1]);
     else if (importedSync) state.subtab = 'achievements';
@@ -1881,14 +1966,38 @@
         setLang(langBtn.dataset.lang);
         return;
       }
+      const poolBtn = ev.target.closest('[data-sv-pool]');
+      if (poolBtn) {
+        const nextPool = poolBtn.dataset.svPool;
+        if (state.subtab === 'souvenirs' && state.souvenirScope === nextPool) return;
+        state.souvenirScope = nextPool;
+        const y = snapshotScrollY();
+        try {
+          history.replaceState(
+            { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, scrollY: y },
+            '',
+            buildHash(state.selectedHeroId, state.subtab, state.souvenirScope)
+          );
+        } catch (_) {}
+        updateHeroRosterState();
+        revealActiveHero();
+        renderStage();
+        return;
+      }
       const hBtn = ev.target.closest('[data-hero-id]');
       if (hBtn) {
         const nextId = hBtn.dataset.heroId;
-        if (nextId === state.selectedHeroId) return;
+        const needScopeReset = state.subtab === 'souvenirs' && state.souvenirScope !== 'hero';
+        if (nextId === state.selectedHeroId && !needScopeReset) return;
         state.selectedHeroId = nextId;
+        if (state.subtab === 'souvenirs') state.souvenirScope = 'hero';
         const y = snapshotScrollY();
         try {
-          history.replaceState({ heroId: state.selectedHeroId, subtab: state.subtab, scrollY: y }, '', buildHash(state.selectedHeroId, state.subtab));
+          history.replaceState(
+            { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, scrollY: y },
+            '',
+            buildHash(state.selectedHeroId, state.subtab, state.souvenirScope)
+          );
         } catch (_) {}
         updateHeroRosterState();
         revealActiveHero();
@@ -1917,6 +2026,7 @@
         if (st.heroId && state.data.heroes.some((x) => x.id === st.heroId)) {
           state.selectedHeroId = st.heroId;
         }
+        state.souvenirScope = (st.souvenirScope === 'hybrid' || st.souvenirScope === 'flex') ? st.souvenirScope : 'hero';
         state.subtab = normalizeTab(st.subtab);
       } else {
         state.subtab = 'achievements';
