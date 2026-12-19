@@ -3354,18 +3354,270 @@ html[lang="en"] .ach-name {
   background: linear-gradient(180deg, #fae2ab 0%, #d9aa57 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
 }
-.ach-btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.ach-btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+.ach-btn-primary:disabled,
+.ach-btn-secondary:disabled { opacity: 0.45; }
 .ach-btn-secondary {
   color: var(--text-soft);
   background: rgba(255, 255, 255, 0.07);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
-.ach-btn-secondary:hover { transform: translateY(-1px); color: #fff; }
+.ach-btn-secondary:hover:not(:disabled) { transform: translateY(-1px); color: #fff; }
 .ach-btn-primary svg,
 .ach-btn-secondary svg { width: 15px; height: 15px; }
 
+/* Screenshot Auto-Import Modal */
+.ach-imp-dialog {
+  max-width: 980px;
+}
+.ach-imp-body {
+  position: relative;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ach-imp-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px 16px;
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(226, 189, 120, 0.06);
+  border: 1.5px dashed rgba(226, 189, 120, 0.42);
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+.ach-imp-drop:hover,
+.ach-imp-drop.is-over {
+  background: rgba(226, 189, 120, 0.13);
+  border-color: rgba(247, 223, 171, 0.85);
+}
+.ach-imp-drop-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-bright);
+  background: rgba(226, 189, 120, 0.14);
+}
+.ach-imp-drop-ico svg { width: 18px; height: 18px; }
+.ach-imp-drop strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+.ach-imp-drop-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.ach-imp-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.ach-imp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 13px;
+  background: rgba(14, 12, 22, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.ach-imp-card.is-done {
+  box-shadow: inset 0 0 0 1.5px rgba(98, 211, 164, 0.56);
+  background: rgba(98, 211, 164, 0.06);
+}
+.ach-imp-card.is-err {
+  box-shadow: inset 0 0 0 1.5px rgba(235, 96, 108, 0.56);
+}
+.ach-imp-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ach-imp-card-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+.ach-imp-status {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  font-variant-numeric: tabular-nums;
+}
+.ach-imp-status.is-ok {
+  color: #c4f5df;
+  background: rgba(98, 211, 164, 0.18);
+}
+.ach-imp-status.is-busy {
+  color: var(--gold-bright);
+  background: rgba(226, 189, 120, 0.16);
+}
+.ach-imp-status.is-err {
+  color: #ffb8bf;
+  background: rgba(214, 58, 70, 0.22);
+}
+.ach-imp-card-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  min-height: 3.1em;
+}
+.ach-imp-ex {
+  position: relative;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b0a10;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.ach-imp-ex img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.88;
+  transition: opacity 0.15s var(--ease), transform 0.2s var(--ease);
+}
+.ach-imp-ex:hover img {
+  opacity: 1;
+  transform: scale(1.03);
+}
+.ach-imp-ex-tag {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: #f3eee6;
+  background: rgba(10, 9, 15, 0.82);
+}
+.ach-imp-card-foot {
+  margin-top: auto;
+}
+.ach-imp-pick-btn {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.ach-imp-pick-btn:hover {
+  color: var(--gold-bright);
+  background: rgba(226, 189, 120, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.42);
+}
+.ach-imp-pick-btn svg { width: 13px; height: 13px; }
+.ach-imp-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(8, 7, 13, 0.9);
+  backdrop-filter: blur(6px);
+}
+.ach-imp-preview[hidden] { display: none; }
+.ach-imp-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(226, 189, 120, 0.4);
+}
+.ach-imp-foot {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.ach-imp-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ach-imp-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.ach-imp-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--gold-bright);
+  background: rgba(226, 189, 120, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.36);
+  font-variant-numeric: tabular-nums;
+}
+.ach-imp-chip.is-diff {
+  color: #ffb8bf;
+  background: rgba(214, 58, 70, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(235, 96, 108, 0.45);
+}
+.ach-imp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ach-imp-mode-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  margin-right: auto;
+}
+.ach-imp-mode-btn {
+  appearance: none;
+  border: 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: transparent;
+}
+.ach-imp-mode-btn.is-active {
+  color: #18111b;
+  background: linear-gradient(180deg, #fae2ab 0%, #d9aa57 100%);
+}
+
 @media (max-width: 1020px) {
   .ach-diff-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ach-imp-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 820px) {
   .ach-poster-inner {
