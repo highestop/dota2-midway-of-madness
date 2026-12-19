@@ -194,6 +194,29 @@
       shareGenerating: '生成分享图中…',
       shareLinkBtn: '生成分享链接',
       shareLinkCopied: '已复制链接 ✓',
+      importBtn: '截图导入',
+      impTitle: '截图自动导入成就',
+      impSub: '请上传游戏内「迷乱奇境」全屏截图（中英文客户端均支持）。可一次拖入多张或按 Ctrl/Cmd + V 直接粘贴，系统会自动识别分类并提取左上角通关难度。',
+      impDropTitle: '拖入或点击选择 1–5 张全屏截图',
+      impDropHint: '支持自动识别截图类型 · 支持 Ctrl/Cmd + V 直接粘贴 · 全程本地浏览器处理，不上传服务器',
+      impSlotBtn: '上传截图',
+      impExampleTag: '查看示例',
+      impWait: '未上传',
+      impScanning: '识别中…',
+      impErr: '未检测到目标界面，请使用完整全屏截图',
+      impMerge: '增量合并',
+      impReplace: '覆盖已识别项',
+      impApply: '确认同步到成就墙',
+      impClear: '清空待导入',
+      impNoneYet: '上传任意一张全屏截图后即可预览识别结果',
+      impDiffDetected: (d) => `自动识别难度：${d}`,
+      impSlots: {
+        upgrades: { title: '1. 升级点数与难度', hint: '迷乱奇境主界面（无弹窗遮挡），同步 8×8 加点与难度' },
+        heroes: { title: '2. 已解锁英雄', hint: '悬停成就「解锁所有英雄」弹窗，自动计入 9 位初始英雄' },
+        heroes5: { title: '3. 难度 5 通关英雄', hint: '悬停成就「在难度 5 木偶王或更高难度击败科里奥克奇」弹窗' },
+        antiques: { title: '4. 已打造古董', hint: '悬停成就「打造 22 件不同的古董」弹窗' },
+        souvenirs: { title: '5. 已收集纪念品', hint: '悬停成就「收集所有纪念品」弹窗' },
+      },
       resetBtn: '清空全部',
       resetConfirm: '再次点击确认清空',
       secDifficulty: '通关难度',
@@ -248,6 +271,29 @@
       shareGenerating: 'Generating…',
       shareLinkBtn: 'Share Link',
       shareLinkCopied: 'Link Copied ✓',
+      importBtn: 'Import Screenshots',
+      impTitle: 'Auto-Import from Screenshots',
+      impSub: 'Upload full-screen Midway of Madness screenshots (works in both EN & ZH clients). Drop multiple files at once or press Ctrl/Cmd + V to paste — difficulty is detected automatically.',
+      impDropTitle: 'Drop or click to select 1–5 full-screen screenshots',
+      impDropHint: 'Auto-detects screenshot type · Supports Ctrl/Cmd + V paste · 100% local in-browser processing',
+      impSlotBtn: 'Upload',
+      impExampleTag: 'Example',
+      impWait: 'Not uploaded',
+      impScanning: 'Analyzing…',
+      impErr: 'Target UI not detected — please use a full-screen screenshot',
+      impMerge: 'Merge',
+      impReplace: 'Replace',
+      impApply: 'Apply to Wall',
+      impClear: 'Clear',
+      impNoneYet: 'Upload any full-screen screenshot to preview detected progress',
+      impDiffDetected: (d) => `Difficulty detected: ${d}`,
+      impSlots: {
+        upgrades: { title: '1. Upgrades & Difficulty', hint: 'Main Midway screen (no tooltip open) for 8×8 upgrades & difficulty' },
+        heroes: { title: '2. Unlocked Heroes', hint: 'Hover "Unlock every hero" tooltip (9 starter heroes auto-included)' },
+        heroes5: { title: '3. Diff 5+ Heroes', hint: 'Hover "Defeat Cogliacci on 5 Puppet King..." tooltip' },
+        antiques: { title: '4. Crafted Antiques', hint: 'Hover "Build 22 different antiques" tooltip' },
+        souvenirs: { title: '5. Collected Souvenirs', hint: 'Hover "Collect every souvenir" tooltip' },
+      },
       resetBtn: 'Reset All',
       resetConfirm: 'Click again to clear',
       secDifficulty: 'Difficulty',
@@ -298,6 +344,7 @@
   const SVGS = {
     camera: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 5.2A1.4 1.4 0 0 1 3.6 3.8h1.5l.9-1.4h4l.9 1.4h1.5a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H3.6a1.4 1.4 0 0 1-1.4-1.4V5.2z"/><circle cx="8" cy="8.4" r="2.5"/></svg>',
     link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2a3.3 3.3 0 0 0 4.7.2l1.8-1.8a3.3 3.3 0 0 0-4.7-4.7L7.5 4"/><path d="M9.2 6.8a3.3 3.3 0 0 0-4.7-.2L2.7 8.4a3.3 3.3 0 0 0 4.7 4.7l1.1-1.1"/></svg>',
+    upload: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.6V2.8M5 5.6 8 2.6l3 3"/><path d="M2.5 10.5v2.2A1.3 1.3 0 0 0 3.8 14h8.4a1.3 1.3 0 0 0 1.3-1.3v-2.2"/></svg>',
     reset: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 7.5a4.8 4.8 0 1 1 1.2 3.8"/><path d="M3.2 4.3v3.2h3.2"/></svg>',
     diff: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="8,1.8 14,6.1 11.7,13.6 4.3,13.6 2,6.1"/></svg>',
     upg: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>',
@@ -378,6 +425,9 @@
     modalEl: null,
     modalBlob: null,
     modalObjUrl: '',
+    impModalEl: null,
+    impState: null,
+    impMode: 'merge',
     lastRenderedLang: null,
     built: false,
     relations: null,
@@ -952,6 +1002,9 @@
                 <button type="button" class="ach-share-btn" data-ach-share>
                   ${SVGS.camera}<span>${esc(t.shareBtn)}</span>
                 </button>
+                <button type="button" class="ach-link-btn" data-ach-import>
+                  ${SVGS.upload}<span>${esc(t.importBtn)}</span>
+                </button>
                 <button type="button" class="ach-link-btn" data-ach-share-link>
                   ${SVGS.link}<span data-ach-link-label>${esc(t.shareLinkBtn)}</span>
                 </button>
@@ -1486,6 +1539,10 @@
       }
       if (ev.target.closest('[data-ach-reset]')) {
         handleResetClick();
+        return;
+      }
+      if (ev.target.closest('[data-ach-import]')) {
+        openImportModal();
         return;
       }
       if (ev.target.closest('[data-ach-share-link]')) {
@@ -2439,6 +2496,348 @@
     } else {
       updateProgressDom();
     }
+  }
+
+  /* ==========================================================================
+     Screenshot Auto-Import Modal (pure client-side Canvas recognition)
+     ========================================================================== */
+
+  const IMP_SLOT_ORDER = ['upgrades', 'heroes', 'heroes5', 'antiques', 'souvenirs'];
+
+  function createEmptyImpState() {
+    return {
+      difficulty: null,
+      slots: {
+        upgrades: null,
+        heroes: null,
+        heroes5: null,
+        antiques: null,
+        souvenirs: null,
+      },
+      scanning: new Set(),
+      errors: {},
+    };
+  }
+
+  function closeImportModal() {
+    if (state.impModalEl) {
+      state.impModalEl.classList.remove('is-open');
+      state.impModalEl.hidden = true;
+    }
+  }
+
+  function calcUpgradesSpent(upgObj) {
+    if (!upgObj) return 0;
+    let total = 0;
+    UPGRADE_ROWS.forEach((row) => {
+      const lvl = upgObj[row.id] || 0;
+      for (let i = 0; i < lvl && i < row.nodes.length; i += 1) total += row.nodes[i].cost;
+    });
+    return total;
+  }
+
+  function renderImportModalBody() {
+    if (!state.impModalEl) return;
+    const t = tr();
+    const st = state.impState || createEmptyImpState();
+    const importer = window.MidwayScreenshotImport;
+    const examples = (importer && importer.EXAMPLE_URLS) || {};
+
+    state.impModalEl.querySelector('[data-imp-title]').textContent = t.impTitle;
+    state.impModalEl.querySelector('[data-imp-sub]').textContent = t.impSub;
+    state.impModalEl.querySelector('[data-imp-drop-title]').textContent = t.impDropTitle;
+    state.impModalEl.querySelector('[data-imp-drop-hint]').textContent = t.impDropHint;
+    state.impModalEl.querySelector('[data-imp-mode="merge"]').textContent = t.impMerge;
+    state.impModalEl.querySelector('[data-imp-mode="replace"]').textContent = t.impReplace;
+    state.impModalEl.querySelector('[data-imp-mode="merge"]').classList.toggle('is-active', state.impMode === 'merge');
+    state.impModalEl.querySelector('[data-imp-mode="replace"]').classList.toggle('is-active', state.impMode === 'replace');
+    state.impModalEl.querySelector('[data-imp-clear]').textContent = t.impClear;
+    state.impModalEl.querySelector('[data-imp-apply]').textContent = t.impApply;
+
+    const slotsEl = state.impModalEl.querySelector('[data-imp-slots]');
+    slotsEl.innerHTML = IMP_SLOT_ORDER.map((key) => {
+      const meta = t.impSlots[key];
+      const val = st.slots[key];
+      const isScan = st.scanning.has(key);
+      const err = st.errors[key];
+      let statusCls = '';
+      let statusTxt = t.impWait;
+      if (isScan) {
+        statusCls = ' is-busy';
+        statusTxt = t.impScanning;
+      } else if (err) {
+        statusCls = ' is-err';
+        statusTxt = t.impErr;
+      } else if (val) {
+        statusCls = ' is-ok';
+        if (key === 'upgrades') statusTxt = `✓ ${t.upgShortFmt(calcUpgradesSpent(val), MAX_UPGRADE_POINTS)}`;
+        else if (key === 'heroes') statusTxt = `✓ ${val.length} / ${(state.data.heroes || []).length}`;
+        else if (key === 'heroes5') statusTxt = `✓ ${val.length} / ${(state.data.heroes || []).length}`;
+        else if (key === 'antiques') statusTxt = `✓ ${val.length} / ${(state.data.antiques || []).length}`;
+        else if (key === 'souvenirs') statusTxt = `✓ ${val.length} / ${(state.data.souvenirs || []).length}`;
+      }
+      const exUrl = examples[key] || '';
+      return `<div class="ach-imp-card${val ? ' is-done' : ''}${err ? ' is-err' : ''}" data-imp-card="${key}">
+        <div class="ach-imp-card-top">
+          <strong class="ach-imp-card-title">${esc(meta.title)}</strong>
+          <span class="ach-imp-status${statusCls}">${esc(statusTxt)}</span>
+        </div>
+        <p class="ach-imp-card-hint">${esc(meta.hint)}</p>
+        ${exUrl ? `<button type="button" class="ach-imp-ex" data-imp-preview="${esc(exUrl)}" title="${esc(t.impExampleTag)}"><img src="${esc(exUrl)}" alt="${esc(meta.title)}" loading="lazy" decoding="async"><span class="ach-imp-ex-tag">${esc(t.impExampleTag)}</span></button>` : ''}
+        <div class="ach-imp-card-foot">
+          <button type="button" class="ach-imp-pick-btn" data-imp-pick="${key}">${SVGS.upload}<span>${esc(t.impSlotBtn)}</span></button>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Build summary line
+    const chips = [];
+    if (st.difficulty) {
+      const di = diffInfo(st.difficulty);
+      const dTxt = di ? t.diffLevelFmt(di.level, di.name) : String(st.difficulty);
+      chips.push(`<span class="ach-imp-chip is-diff">${esc(t.impDiffDetected(dTxt))}</span>`);
+    }
+    if (st.slots.upgrades) chips.push(`<span class="ach-imp-chip">${esc(t.secUpgrades)}: ${esc(t.upgShortFmt(calcUpgradesSpent(st.slots.upgrades), MAX_UPGRADE_POINTS))}</span>`);
+    if (st.slots.heroes) chips.push(`<span class="ach-imp-chip">${esc(t.secHeroes)}: ${st.slots.heroes.length}/${state.data.heroes.length}</span>`);
+    if (st.slots.heroes5) chips.push(`<span class="ach-imp-chip is-diff">${esc(t.secHeroes5)}: ${st.slots.heroes5.length}/${state.data.heroes.length}</span>`);
+    if (st.slots.antiques) chips.push(`<span class="ach-imp-chip">${esc(t.secAntiques)}: ${st.slots.antiques.length}/${state.data.antiques.length}</span>`);
+    if (st.slots.souvenirs) chips.push(`<span class="ach-imp-chip">${esc(t.secSouvenirs)}: ${st.slots.souvenirs.length}/${state.data.souvenirs.length}</span>`);
+
+    const sumEl = state.impModalEl.querySelector('[data-imp-summary]');
+    sumEl.innerHTML = chips.length ? chips.join('') : `<span class="ach-imp-empty">${esc(t.impNoneYet)}</span>`;
+    const hasAny = chips.length > 0;
+    state.impModalEl.querySelector('[data-imp-apply]').disabled = !hasAny || st.scanning.size > 0;
+    state.impModalEl.querySelector('[data-imp-clear]').disabled = !hasAny && Object.keys(st.errors).length === 0;
+  }
+
+  async function processImportFiles(fileList, hintSlot) {
+    const importer = window.MidwayScreenshotImport;
+    if (!importer || !state.data || !fileList || !fileList.length) return;
+    if (!state.impState) state.impState = createEmptyImpState();
+    const files = Array.from(fileList).filter((f) => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+
+    for (const file of files) {
+      const scanKey = hintSlot || 'auto';
+      state.impState.scanning.add(scanKey);
+      if (hintSlot) delete state.impState.errors[hintSlot];
+      renderImportModalBody();
+      const objUrl = URL.createObjectURL(file);
+      try {
+        const img = await loadImage(objUrl);
+        if (!img) throw new Error('decode_failed');
+        const res = await importer.analyzeScreenshot(img, state.data, hintSlot || null);
+        const slot = res.slot;
+        if (res.difficulty && (!state.impState.difficulty || res.difficulty > state.impState.difficulty)) {
+          state.impState.difficulty = res.difficulty;
+        }
+        if (res.error) {
+          state.impState.errors[slot] = res.error;
+        } else {
+          delete state.impState.errors[slot];
+          if (slot === 'upgrades' && res.upgrades) state.impState.slots.upgrades = res.upgrades;
+          else if (slot === 'heroes' && res.heroes) {
+            const prev = state.impState.slots.heroes || [];
+            state.impState.slots.heroes = Array.from(new Set([...prev, ...res.heroes]));
+          } else if (slot === 'heroes5' && res.heroes5) {
+            const prev = state.impState.slots.heroes5 || [];
+            state.impState.slots.heroes5 = Array.from(new Set([...prev, ...res.heroes5]));
+          } else if (slot === 'antiques' && res.antiques) {
+            const prev = state.impState.slots.antiques || [];
+            state.impState.slots.antiques = Array.from(new Set([...prev, ...res.antiques]));
+          } else if (slot === 'souvenirs' && res.souvenirs) {
+            const prev = state.impState.slots.souvenirs || [];
+            state.impState.slots.souvenirs = Array.from(new Set([...prev, ...res.souvenirs]));
+          }
+        }
+      } catch (_) {
+        if (hintSlot) state.impState.errors[hintSlot] = 'decode_failed';
+      } finally {
+        URL.revokeObjectURL(objUrl);
+        state.impState.scanning.delete(scanKey);
+        renderImportModalBody();
+      }
+    }
+  }
+
+  function applyImportedProgress() {
+    const st = state.impState;
+    if (!st) return;
+    const isReplace = state.impMode === 'replace';
+
+    if (st.difficulty) {
+      state.difficulty = isReplace ? st.difficulty : Math.max(state.difficulty || 0, st.difficulty);
+    }
+    if (st.slots.upgrades) {
+      UPGRADE_ROWS.forEach((row) => {
+        const next = st.slots.upgrades[row.id] || 0;
+        state.upgrades[row.id] = isReplace ? next : Math.max(state.upgrades[row.id] || 0, next);
+      });
+    }
+    if (st.slots.heroes) {
+      if (isReplace) state.lit.heroes.clear();
+      st.slots.heroes.forEach((id) => state.lit.heroes.add(id));
+    }
+    if (st.slots.heroes5) {
+      if (isReplace) state.lit.heroes5.clear();
+      st.slots.heroes5.forEach((id) => {
+        state.lit.heroes5.add(id);
+        state.lit.heroes.add(id);
+      });
+    }
+    if (st.slots.antiques) {
+      if (isReplace) state.lit.antiques.clear();
+      st.slots.antiques.forEach((id) => state.lit.antiques.add(id));
+    }
+    if (st.slots.souvenirs) {
+      if (isReplace) state.lit.souvenirs.clear();
+      st.slots.souvenirs.forEach((id) => state.lit.souvenirs.add(id));
+    }
+
+    saveProgress();
+    syncWallBadgesDom();
+    updateProgressDom();
+    if (state.resetArmed) disarmReset();
+    closeImportModal();
+  }
+
+  function ensureImportModal() {
+    if (state.impModalEl) return state.impModalEl;
+    const el = document.createElement('div');
+    el.className = 'ach-modal ach-imp-modal';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `
+      <div class="ach-modal-backdrop" data-imp-close></div>
+      <div class="ach-modal-dialog ach-imp-dialog">
+        <div class="ach-modal-head">
+          <div>
+            <h3 class="ach-modal-title" data-imp-title></h3>
+            <p class="ach-modal-hint" data-imp-sub></p>
+          </div>
+          <button type="button" class="ach-modal-close" data-imp-close aria-label="Close">${SVGS.close}</button>
+        </div>
+        <div class="ach-imp-body">
+          <div class="ach-imp-drop" data-imp-drop tabindex="0">
+            <span class="ach-imp-drop-ico">${SVGS.upload}</span>
+            <strong data-imp-drop-title></strong>
+            <span class="ach-imp-drop-hint" data-imp-drop-hint></span>
+            <input type="file" accept="image/*" multiple hidden data-imp-file-input>
+          </div>
+          <div class="ach-imp-slots" data-imp-slots></div>
+          <div class="ach-imp-preview" data-imp-lightbox hidden>
+            <img data-imp-lightbox-img alt="">
+          </div>
+        </div>
+        <div class="ach-modal-foot ach-imp-foot">
+          <div class="ach-imp-summary" data-imp-summary></div>
+          <div class="ach-imp-actions">
+            <div class="ach-imp-mode-seg" role="group">
+              <button type="button" class="ach-imp-mode-btn is-active" data-imp-mode="merge"></button>
+              <button type="button" class="ach-imp-mode-btn" data-imp-mode="replace"></button>
+            </div>
+            <button type="button" class="ach-btn-secondary" data-imp-clear></button>
+            <button type="button" class="ach-btn-primary" data-imp-apply disabled></button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+
+    const fileInput = el.querySelector('[data-imp-file-input]');
+    let activeHintSlot = null;
+    fileInput.addEventListener('change', () => {
+      const files = fileInput.files;
+      const hint = activeHintSlot;
+      activeHintSlot = null;
+      if (files && files.length) processImportFiles(files, hint);
+      fileInput.value = '';
+    });
+
+    const drop = el.querySelector('[data-imp-drop]');
+    drop.addEventListener('click', () => { activeHintSlot = null; fileInput.click(); });
+    drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('is-over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+    drop.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      drop.classList.remove('is-over');
+      if (ev.dataTransfer && ev.dataTransfer.files) processImportFiles(ev.dataTransfer.files, null);
+    });
+
+    el.addEventListener('click', (ev) => {
+      if (ev.target.closest('[data-imp-close]')) {
+        closeImportModal();
+        return;
+      }
+      const lb = el.querySelector('[data-imp-lightbox]');
+      if (ev.target.closest('[data-imp-lightbox]')) {
+        lb.hidden = true;
+        return;
+      }
+      const prevBtn = ev.target.closest('[data-imp-preview]');
+      if (prevBtn) {
+        lb.querySelector('[data-imp-lightbox-img]').src = prevBtn.dataset.impPreview;
+        lb.hidden = false;
+        return;
+      }
+      const pickBtn = ev.target.closest('[data-imp-pick]');
+      if (pickBtn) {
+        activeHintSlot = pickBtn.dataset.impPick;
+        fileInput.click();
+        return;
+      }
+      const modeBtn = ev.target.closest('[data-imp-mode]');
+      if (modeBtn) {
+        state.impMode = modeBtn.dataset.impMode;
+        renderImportModalBody();
+        return;
+      }
+      if (ev.target.closest('[data-imp-clear]')) {
+        state.impState = createEmptyImpState();
+        renderImportModalBody();
+        return;
+      }
+      if (ev.target.closest('[data-imp-apply]')) {
+        applyImportedProgress();
+      }
+    });
+
+    document.addEventListener('paste', (ev) => {
+      if (!state.impModalEl || state.impModalEl.hidden) return;
+      const items = ev.clipboardData && ev.clipboardData.items;
+      if (!items) return;
+      const imgs = [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          const f = it.getAsFile();
+          if (f) imgs.push(f);
+        }
+      }
+      if (imgs.length) {
+        ev.preventDefault();
+        processImportFiles(imgs, null);
+      }
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && state.impModalEl && !state.impModalEl.hidden) {
+        const lb = state.impModalEl.querySelector('[data-imp-lightbox]');
+        if (lb && !lb.hidden) lb.hidden = true;
+        else closeImportModal();
+      }
+    });
+
+    state.impModalEl = el;
+    return el;
+  }
+
+  function openImportModal() {
+    hideAchPop();
+    state.impState = createEmptyImpState();
+    const modal = ensureImportModal();
+    renderImportModalBody();
+    modal.hidden = false;
+    requestAnimationFrame(() => modal.classList.add('is-open'));
   }
 
   window.MidwayAchievements = {
