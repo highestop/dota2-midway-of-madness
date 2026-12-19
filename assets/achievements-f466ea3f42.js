@@ -194,7 +194,7 @@
       shareGenerating: '生成分享图中…',
       shareLinkBtn: '生成分享链接',
       shareLinkCopied: '已复制链接 ✓',
-      importBtn: '截图导入',
+      importBtn: '截图导入识别',
       impTitle: '截图自动导入成就',
       impSub: '请上传游戏内「迷乱奇境」全屏截图（中英文客户端均支持）。可一次拖入多张或按 Ctrl/Cmd + V 直接粘贴，系统会自动识别分类并提取左上角通关难度。',
       impDropTitle: '拖入或点击选择 1–5 张全屏截图',
