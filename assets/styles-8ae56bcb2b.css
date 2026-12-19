@@ -785,6 +785,18 @@ html[lang="en"] .subtab-btn { padding: 0 11px 0 10px; font-size: 13px; gap: 6px;
 .sv-card.is-flash,
 .skill-card.is-flash { animation: ant-flash 1.6s var(--ease); }
 .hero-tile.is-flash { animation: hero-flash 1.6s var(--ease); }
+.ach-badge.is-flash .ach-orb { animation: ach-orb-flash 1.8s var(--ease); }
+.ach-badge.is-flash .ach-name { animation: ach-name-flash 1.8s var(--ease); }
+@keyframes ach-orb-flash {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 227, 153, 0.95); }
+  18% { transform: translateY(-4px) scale(1.16); box-shadow: 0 0 0 3px #ffe399, 0 0 28px rgba(247, 211, 128, 0.95); }
+  45% { transform: translateY(-2px) scale(1.08); box-shadow: 0 0 0 2.5px #ffe399, 0 0 22px rgba(247, 211, 128, 0.75); }
+  100% { transform: none; box-shadow: none; }
+}
+@keyframes ach-name-flash {
+  0%, 50% { color: #ffe8ad; }
+  100% { color: inherit; }
+}
 @keyframes ant-flash {
   0%, 30% { background-color: rgba(226, 189, 120, 0.16); transform: translateY(-3px); box-shadow: inset 0 0 0 var(--bw) var(--line), 0 18px 40px -16px rgba(226, 189, 120, 0.5); }
   100% { transform: none; box-shadow: inset 0 0 0 var(--bw) var(--line), var(--card-shadow); }

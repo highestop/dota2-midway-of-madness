@@ -245,8 +245,7 @@
       popSouvenirs: '可用纪念品',
       popAntiques: '可用古董',
       popHeroes: '适用英雄',
-      popViewSkills: '查看技能',
-      popHint: '点击图标跳转定位',
+      popHint: '点击图标定位到本页对应位置',
       litWord: '已点亮',
       unlitWord: '未点亮',
       heroStates: ['未解锁', '已解锁', '已通难度 5'],
@@ -322,8 +321,7 @@
       popSouvenirs: 'Souvenirs',
       popAntiques: 'Antiques',
       popHeroes: 'Eligible Heroes',
-      popViewSkills: 'Skills',
-      popHint: 'Click icon to jump',
+      popHint: 'Click icon to locate on wall',
       litWord: 'Collected',
       unlitWord: 'Uncollected',
       heroStates: ['Locked', 'Unlocked', 'Cleared Diff 5+'],
@@ -1165,19 +1163,37 @@
     });
     pop.addEventListener('pointerleave', () => schedulePopClose());
     pop.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('[data-ach-nav-tab]');
+      const btn = ev.target.closest('[data-ach-scroll-cat]');
       if (!btn) return;
-      const tab = btn.dataset.achNavTab;
-      const heroId = btn.dataset.achNavHero;
-      const targetId = btn.dataset.achNavTarget || '';
+      const cat = btn.dataset.achScrollCat;
+      const id = btn.dataset.achScrollId || '';
       hideAchPop();
-      if (typeof state.onNavigate === 'function') {
-        state.onNavigate({ heroId, tab, targetId });
-      }
+      scrollToWallBadge(cat, id);
     });
 
     state.popEl = pop;
     return pop;
+  }
+
+  function scrollToWallBadge(cat, id) {
+    if (!state.host || !cat || !id) return;
+    const escAttr = (v) => (window.CSS && typeof window.CSS.escape === 'function' ? window.CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'));
+    const target = state.host.querySelector(`.ach-badge[data-ach-cat="${escAttr(cat)}"][data-ach-id="${escAttr(id)}"]`);
+    if (!target) return;
+    const topbar = document.querySelector('.topbar');
+    const topbarH = topbar ? topbar.getBoundingClientRect().height : 64;
+    const rect = target.getBoundingClientRect();
+    const desiredOffset = Math.max(topbarH + 28, Math.round(window.innerHeight * 0.36));
+    const targetTop = Math.max(0, Math.round(rect.top + window.scrollY - desiredOffset));
+    window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    if (target._flashTimer) clearTimeout(target._flashTimer);
+    target.classList.remove('is-flash');
+    void target.offsetWidth;
+    target.classList.add('is-flash');
+    target._flashTimer = setTimeout(() => {
+      target.classList.remove('is-flash');
+      target._flashTimer = 0;
+    }, 1900);
   }
 
   function positionAchPop(pop, anchor) {
@@ -1241,7 +1257,7 @@
           const nm = itemName(sv);
           const kindCls = sv.kind ? ` kind-${sv.kind}` : '';
           const tip = `${nm} · ${isLit ? t.litWord : t.unlitWord}`;
-          return `<button type="button" class="ach-pop-icon is-item${kindCls}${isLit ? ' is-lit' : ''}" data-ach-nav-tab="souvenirs" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(sv.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(sv.icon, nm, isLit)}</button>`;
+          return `<button type="button" class="ach-pop-icon is-item${kindCls}${isLit ? ' is-lit' : ''}" data-ach-scroll-cat="souvenirs" data-ach-scroll-id="${esc(sv.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(sv.icon, nm, isLit)}</button>`;
         }).join('');
         bodyHtml += `<div class="ach-pop-group">
           <div class="ach-pop-ghead"><span>${esc(t.popSouvenirs)}</span><strong>${svLit} / ${svs.length}</strong></div>
@@ -1255,7 +1271,7 @@
           if (isLit) antLit += 1;
           const nm = itemName(ant);
           const tip = `${nm} · ${isLit ? t.litWord : t.unlitWord}`;
-          return `<button type="button" class="ach-pop-icon is-item is-antique${isLit ? ' is-lit' : ''}" data-ach-nav-tab="antiques" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(ant.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(ant.icon, nm, isLit)}</button>`;
+          return `<button type="button" class="ach-pop-icon is-item is-antique${isLit ? ' is-lit' : ''}" data-ach-scroll-cat="antiques" data-ach-scroll-id="${esc(ant.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(ant.icon, nm, isLit)}</button>`;
         }).join('');
         bodyHtml += `<div class="ach-pop-group">
           <div class="ach-pop-ghead"><span>${esc(t.popAntiques)}</span><strong>${antLit} / ${ants.length}</strong></div>
@@ -1275,7 +1291,7 @@
         if (isLit) hLit += 1;
         const nm = itemName(h);
         const tip = `${nm} · ${t.heroStates[lvl]}`;
-        return `<button type="button" class="ach-pop-icon is-hero${isLit ? ' is-lit' : ''}${isD5 ? ' is-diff5' : ''}" data-ach-nav-tab="skills" data-ach-nav-hero="${esc(h.id)}" data-ach-nav-target="${esc(h.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(h.portrait, nm, isLit)}</button>`;
+        return `<button type="button" class="ach-pop-icon is-hero${isLit ? ' is-lit' : ''}${isD5 ? ' is-diff5' : ''}" data-ach-scroll-cat="heroes" data-ach-scroll-id="${esc(h.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(h.portrait, nm, isLit)}</button>`;
       }).join('');
       bodyHtml = `<div class="ach-pop-group">
         <div class="ach-pop-ghead"><span>${esc(t.popHeroes)}</span><strong>${hLit} / ${heroes.length}</strong></div>
@@ -1287,13 +1303,9 @@
 
     const pop = ensureAchPop();
     pop.classList.toggle('is-wide', cat === 'heroes');
-    const heroSkillBtn = cat === 'heroes'
-      ? `<button type="button" class="ach-pop-jump-btn" data-ach-nav-tab="skills" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(id)}">${SVGS.skill}<span>${esc(t.popViewSkills)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>`
-      : '';
     pop.innerHTML = `<div class="ach-pop-head">
       <div class="ach-pop-title-row">
         <span class="ach-pop-title">${esc(title)}</span>
-        ${heroSkillBtn}
       </div>
       <span class="ach-pop-hint">${esc(t.popHint)}</span>
     </div>${bodyHtml}`;
