@@ -3870,8 +3870,7 @@ html[lang="en"] .ach-name {
   box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.42);
   flex-shrink: 0;
 }
-.aug-item.is-generic,
-.sv-aug-item.is-generic {
+.aug-item.is-generic {
   background: rgba(226, 189, 120, 0.045);
   box-shadow: inset 0 0 0 var(--bw) rgba(226, 189, 120, 0.2);
 }
@@ -3953,6 +3952,24 @@ html[lang="en"] .ach-name {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.ant-aug-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ant-socket-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #9be8c8;
+  background: rgba(98, 211, 164, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(98, 211, 164, 0.34);
 }
 .ant-aug-title {
   display: inline-flex;
@@ -4069,38 +4086,75 @@ html[lang="en"] .ach-name {
   color: var(--text-muted);
 }
 
-.guide-flow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
+.gen-compat-wrap {
   border-radius: var(--r-md);
   background: rgba(8, 7, 12, 0.56);
   box-shadow: inset 0 0 0 1px var(--line);
+  overflow-x: auto;
+}
+.gen-compat-table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 12px;
+  line-height: 1.5;
+}
+.gen-compat-table th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+  background: rgba(226, 189, 120, 0.07);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.gen-compat-table td {
+  padding: 9px 12px;
+  vertical-align: top;
+  color: var(--text-soft);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.gen-compat-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.gen-compat-table .compat-cat {
+  font-weight: 700;
+  color: var(--text);
+  min-width: 185px;
+}
+.gen-compat-table .compat-slot {
+  color: var(--text-soft);
+  min-width: 125px;
+}
+.gen-compat-table .compat-target {
+  min-width: 210px;
+}
+.gen-compat-table .compat-amp {
+  min-width: 195px;
+}
+.compat-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
   line-height: 1.45;
 }
-.guide-flow-chip {
-  padding: 3px 9px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-soft);
-  font-weight: 600;
-}
-.guide-flow-chip.is-carrier {
-  background: rgba(226, 189, 120, 0.14);
-  color: var(--gold-bright);
-  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.36);
-}
-.guide-flow-chip.is-amp {
-  background: rgba(98, 211, 164, 0.12);
+.compat-badge.is-yes {
   color: #9be8c8;
-  box-shadow: inset 0 0 0 1px rgba(98, 211, 164, 0.32);
+  background: rgba(98, 211, 164, 0.11);
+  box-shadow: inset 0 0 0 1px rgba(98, 211, 164, 0.3);
 }
-.guide-flow-arrow {
-  color: var(--text-muted);
-  font-weight: 700;
+.compat-badge.is-meta {
+  color: var(--gold-bright);
+  background: rgba(226, 189, 120, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.34);
+}
+.compat-badge.is-special {
+  color: #d6c5e6;
+  background: rgba(168, 130, 214, 0.11);
+  box-shadow: inset 0 0 0 1px rgba(168, 130, 214, 0.28);
 }
 
 /* 6 Rarity Tier Cards with official gear icons */
@@ -4274,6 +4328,11 @@ html[lang="en"] .ach-name {
   color: #a9d9ff;
   background: rgba(116, 191, 245, 0.12);
   box-shadow: inset 0 0 0 1px rgba(116, 191, 245, 0.34);
+}
+.guide-scope-pill.is-sockets2 {
+  color: #9be8c8;
+  background: rgba(98, 211, 164, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(98, 211, 164, 0.34);
 }
 
 /* Event NPC Augments Grid */
