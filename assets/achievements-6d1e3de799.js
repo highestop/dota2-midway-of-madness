@@ -1326,12 +1326,12 @@
     } else if (cat === 'antiques') {
       actionBtn = `<button type="button" class="ach-pop-jump-btn is-antique" data-ach-nav-tab="antiques" data-ach-nav-target="${esc(id)}"><span>${esc(t.popViewAntique)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>`;
     }
+    const footerHtml = actionBtn ? `<div class="ach-pop-foot">${actionBtn}</div>` : '';
     pop.innerHTML = `<div class="ach-pop-head">
       <div class="ach-pop-title-row">
         <span class="ach-pop-title">${esc(title)}</span>
       </div>
-      ${actionBtn}
-    </div>${bodyHtml}`;
+    </div>${bodyHtml}${footerHtml}`;
 
     state.popAnchor = badge;
     pop.hidden = false;

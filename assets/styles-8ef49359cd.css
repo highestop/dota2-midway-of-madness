@@ -3284,6 +3284,13 @@ html[lang="en"] .ach-name {
   white-space: nowrap;
   flex-shrink: 0;
 }
+.ach-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
 .ach-pop-group {
   display: flex;
   flex-direction: column;
