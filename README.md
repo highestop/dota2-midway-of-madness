@@ -37,16 +37,16 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
     - Mode-changed abilities carry warm amber badges (`Mode Rework`, `Mode Changed`, or `Mode Tuned`).
     - Replaced abilities display a top banner naming the regular Dota 2 skill they replace, and heroes with removed skills (such as Oracle and Spirit Breaker) show a top notice banner.
     - Modified mechanics inside skill and Scepter/Shard descriptions are highlighted inline, while changed cooldowns, mana costs, cast ranges, and stat values show strikethrough regular-mode baselines (`Reg ...`) or `New` tags.
-- **Vertical card flow with 5-tier hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `555` color-coded Skill Augments vertically across all 5 tiers (`Common`, `Uncommon`, `Rare`, `Legendary`, and upgrade-only `Ancient`), plus the applicable generic `Augment Amplifier` row; hover or focus any tier pill to see its exact rarity.
+- **Vertical card flow with 5-tier hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `555` color-coded Skill Augments vertically across all 5 tiers (`Common`, `Uncommon`, `Rare`, `Legendary`, and upgrade-only `Ancient`); hover any tier pill to see its exact rarity.
 
 ### 4. Souvenirs (`Souvenirs`)
 
 - Select any of the `31` heroes to browse its Hero-Specific (`125`) Souvenirs, or click the `Shared` (`52`) / `Flex` (`7`) pool tiles at the end of the roster to browse Shared (with eligible hero portraits) and Flex Souvenirs.
-- Each card shows structured stats, full passive/active effects, and inline **Souvenir Augments** (5 tiers including `Ancient`) plus the generic `Augment Amplifier` row at the bottom.
+- Each card shows structured stats, full passive/active effects, and inline **Souvenir Augments** (5 tiers including `Ancient`) at the bottom.
 
 ### 5. Antiques (`Antiques`)
 
-- Lists all `31` craftable Antiques directly (sorted by total gold cost) with no hero filter: the left column stacks header, recipe flow, and full item effects, while the right column displays the eligible hero portrait list above all applicable **Generic Item Augments** (`Common → Ancient`).
+- Lists all `31` craftable Antiques directly (sorted by total gold cost) with no hero filter: the left column stacks header, recipe flow, and full item effects, while the right column displays the eligible hero portrait list above each Antique's exact socket count (`2–8` sockets) and all applicable **Generic Item Augments** (`Common → Ancient`).
 - **Interactive crafting tree popovers**:
     - Hover any non-scroll item to inspect its attributes, sub-recipe, and `Also builds into` upgrades.
     - Click regular items inside a card or popover to pin the popover and step deeper through multi-level crafting trees.
@@ -54,7 +54,7 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ### 6. Generic Augments & Socketing (`Augments` / `通用强化`)
 
-- Mode-wide reference tab with official in-game icons covering the item socketing flow, all **6 augment rarity gears** (`Common` through upgrade-only `Ancient` + `Eldritch` curse) with drop odds and shop costs, the **4 Generic Item Augments**, **4 Socket Tools** (Extractor, Upgrader, Duplicator, Cleanser), **20 Event NPC Augments**, and **11 Eldritch Negative Augments** (Diff 3+, scaling through `Ancient`).
+- Mode-wide reference tab with official in-game icons covering the full **Augment Compatibility & Socketing Matrix** (how `Items / Antiques`, `Skills`, `Souvenirs`, `Augment Amplifier`, `Event NPC`, and `Eldritch` pools interact), all **6 augment rarity gears** (`Common` through upgrade-only `Ancient` + `Eldritch` curse) with drop odds and shop costs, the **4 Generic Item Augments**, **4 Socket Tools** (Extractor, Upgrader, Duplicator, Cleanser), **20 Event NPC Augments** (fixed-value, non-upgradable), and **11 Eldritch Negative Augments** (Diff 3+, scaling through `Ancient`).
 
 ## Data Sources & Version
 
