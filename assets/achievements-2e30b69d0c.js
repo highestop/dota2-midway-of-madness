@@ -2879,11 +2879,35 @@
     requestAnimationFrame(() => modal.classList.add('is-open'));
   }
 
+  function isLit(cat, id, data) {
+    const d = data || state.data;
+    if (!state.loadedFromStorage && d) loadProgress(d);
+    if (!cat || !id || !state.lit[cat]) return false;
+    return state.lit[cat].has(id);
+  }
+
+  function toggleLit(cat, id, data) {
+    const d = data || state.data;
+    if (!state.loadedFromStorage && d) loadProgress(d);
+    if (!cat || !id || !state.lit[cat]) return false;
+    const next = !state.lit[cat].has(id);
+    if (next) state.lit[cat].add(id);
+    else state.lit[cat].delete(id);
+    saveProgress();
+    if (state.built && state.host) {
+      syncWallBadgesDom();
+      updateProgressDom();
+    }
+    return next;
+  }
+
   window.MidwayAchievements = {
     render,
     getCounts,
     hidePop: hideAchPop,
     exportSyncToken,
     importSyncToken,
+    isLit,
+    toggleLit,
   };
 })();

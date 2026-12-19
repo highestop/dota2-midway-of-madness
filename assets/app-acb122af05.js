@@ -86,6 +86,10 @@
       svHeroesTitle: '共享英雄',
       svPoolHybridTitle: '查看所有共享纪念品',
       svPoolFlexTitle: '查看所有通用纪念品',
+      unlockYes: '已解锁',
+      unlockNo: '未解锁',
+      unlockTipYes: '已解锁 · 点击切换为未解锁',
+      unlockTipNo: '未解锁 · 点击点亮',
       all: '全部',
       popRecipe: '合成配方',
       popBuildsInto: '还可合成',
@@ -189,6 +193,10 @@
       svHeroesTitle: 'Shared Heroes',
       svPoolHybridTitle: 'Browse all Shared Souvenirs',
       svPoolFlexTitle: 'Browse all Flex Souvenirs',
+      unlockYes: 'Unlocked',
+      unlockNo: 'Locked',
+      unlockTipYes: 'Unlocked · Click to dim',
+      unlockTipNo: 'Locked · Click to unlock',
       all: 'All',
       popRecipe: 'Recipe',
       popBuildsInto: 'Also builds into',
@@ -225,6 +233,41 @@
     range: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M8 1.6v2.2M8 12.2v2.2M1.6 8h2.2M12.2 8h2.2"/></svg>',
     charges: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="7.5" height="7.5" rx="1.6"/><path d="M6 4.5V3.4A1.4 1.4 0 0 1 7.4 2h5.2A1.4 1.4 0 0 1 14 3.4v5.2A1.4 1.4 0 0 1 12.6 10H10"/></svg>',
   };
+
+  const UNLOCK_SVGS = {
+    unlocked: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.5 11.6 12.8 4.8"/></svg>',
+    locked: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="6.6" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 0 1 5.2 0v1.9"/></svg>',
+  };
+
+  function isItemUnlocked(cat, id) {
+    return Boolean(window.MidwayAchievements && window.MidwayAchievements.isLit && window.MidwayAchievements.isLit(cat, id, state.data));
+  }
+
+  function renderUnlockBadgeHtml(cat, id, tr, extraCls) {
+    const lit = isItemUnlocked(cat, id);
+    const tip = lit ? tr.unlockTipYes : tr.unlockTipNo;
+    const statusLabel = lit ? tr.unlockYes : tr.unlockNo;
+    const cls = `card-unlock-btn${lit ? ' is-unlocked' : ' is-locked'}${extraCls ? ` ${extraCls}` : ''}`;
+    return `<button type="button" class="${cls}" data-unlock-cat="${esc(cat)}" data-unlock-id="${esc(id)}" aria-pressed="${lit ? 'true' : 'false'}" aria-label="${esc(statusLabel)}">
+      <span class="unlock-ico-on">${UNLOCK_SVGS.unlocked}</span>
+      <span class="unlock-ico-off">${UNLOCK_SVGS.locked}</span>
+      <span class="unlock-tip" role="tooltip">${esc(tip)}</span>
+    </button>`;
+  }
+
+  function syncVisibleUnlockBadges(container) {
+    if (!container) return;
+    const tr = t();
+    container.querySelectorAll('.card-unlock-btn[data-unlock-cat]').forEach((btn) => {
+      const lit = isItemUnlocked(btn.dataset.unlockCat, btn.dataset.unlockId);
+      btn.classList.toggle('is-unlocked', lit);
+      btn.classList.toggle('is-locked', !lit);
+      btn.setAttribute('aria-pressed', lit ? 'true' : 'false');
+      btn.setAttribute('aria-label', lit ? tr.unlockYes : tr.unlockNo);
+      const tip = btn.querySelector('.unlock-tip');
+      if (tip) tip.textContent = lit ? tr.unlockTipYes : tr.unlockTipNo;
+    });
+  }
 
   // Official Patch 7.42a active Antiques (real cooldown actives, excluding zero-CD attribute toggles).
   const ACTIVE_ANTIQUE_IDS = new Set([
@@ -1582,6 +1625,7 @@
               <div class="ant-head">
                 <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
                 <div class="item-title">${esc(primaryName(a))}</div>
+                ${renderUnlockBadgeHtml('antiques', a.id, tr, 'ant-unlock-btn')}
               </div>
               ${buildsHtml}
             </div>
@@ -1797,10 +1841,7 @@
             <div class="sv-head-text">
               <div class="sv-head-top">
                 <div class="item-title">${esc(primaryName(sv))}</div>
-                <span class="sv-type-ico ${sv.kind} card-corner" tabindex="0" role="note" aria-label="${esc(kindBadge)}">
-                  ${SV_KIND_SVGS[sv.kind] || ''}
-                  <span class="sv-type-tip" role="tooltip">${esc(kindBadge)}</span>
-                </span>
+                ${renderUnlockBadgeHtml('souvenirs', sv.id, tr, 'card-corner')}
               </div>
             </div>
           </div>
@@ -1912,6 +1953,9 @@
     if (host.firstElementChild !== entry.root) {
       host.replaceChildren(entry.root);
     }
+    if (state.subtab === 'souvenirs' || state.subtab === 'antiques') {
+      syncVisibleUnlockBadges(entry.root);
+    }
   }
 
   function readHash() {
@@ -1951,6 +1995,20 @@
 
   function bindEvents() {
     document.addEventListener('click', (ev) => {
+      const unlockBtn = ev.target.closest('.card-unlock-btn[data-unlock-cat]');
+      if (unlockBtn && window.MidwayAchievements && window.MidwayAchievements.toggleLit) {
+        const cat = unlockBtn.dataset.unlockCat;
+        const id = unlockBtn.dataset.unlockId;
+        const nextLit = window.MidwayAchievements.toggleLit(cat, id, state.data);
+        const tr = t();
+        unlockBtn.classList.toggle('is-unlocked', nextLit);
+        unlockBtn.classList.toggle('is-locked', !nextLit);
+        unlockBtn.setAttribute('aria-pressed', nextLit ? 'true' : 'false');
+        unlockBtn.setAttribute('aria-label', nextLit ? tr.unlockYes : tr.unlockNo);
+        const tip = unlockBtn.querySelector('.unlock-tip');
+        if (tip) tip.textContent = nextLit ? tr.unlockTipYes : tr.unlockTipNo;
+        return;
+      }
       const jump = ev.target.closest('[data-jump-antique]');
       if (jump) {
         jumpToAntique(jump.dataset.jumpAntique);
