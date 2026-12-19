@@ -26,33 +26,71 @@
       skillAugSection: '技能强化词条',
       antAugSection: '适用通用强化词条',
       genericPill: '通用',
-      genericAmpLabel: '强化增幅器',
-      genericAmpShort: '强化增幅器',
-      genericAmpTip: '与该专属词条镶嵌在同一件装备/古董槽位时，按比例放大该词条数值',
-      genericItemStatLabel: '物品基础属性 / 被动',
-      genericItemStatTip: '提升所镶嵌装备/古董的基础属性与被动效果数值',
+      genericItemStatLabel: '物品基础属性',
+      genericItemStatTip: '提升所镶嵌装备 / 古董的基础属性与被动效果数值（全部装备 / 古董适用，含属性切换与被动冷却类）',
       genericItemActiveLabel: '物品主动技能',
-      genericItemActiveTip: '提升所镶嵌装备/古董的主动技能数值效果',
-      genericItemChargeLabel: '主动额外使用点数',
-      genericItemChargeTip: '为所镶嵌装备/古董的主动技能提供额外充能次数（传说 +1，升级为远古后 +2）',
-      genericItemAmpLabel: '强化增幅器（同装备其余词条）',
-      genericItemAmpTip: '放大镶嵌在这件装备/古董内其余所有词条（含技能词条、纪念品词条与物品词条）的效果',
+      genericItemActiveTip: '提升所镶嵌装备 / 古董的主动技能数值效果（仅限有真实主动效果的装备 / 古董，不含属性切换与被动冷却类）',
+      genericItemChargeLabel: '物品额外充能',
+      genericItemChargeTip: '为所镶嵌装备 / 古董有冷却的主动技能提供额外充能次数（传说 +1，升级至远古 +2；不含切换类与无冷却主动）',
+      genericItemAmpLabel: '强化增幅（放大同装备其余词条）',
+      genericItemAmpTip: '需装备 ≥ 2 槽；不直接强化装备 / 技能 / 纪念品本体，而是按比例放大镶嵌在同一件装备内的其余所有词条（含技能词条、纪念品词条、物品基础属性与主动技能词条；多颗增幅器对其他词条加算叠加，彼此不互相增幅）',
+      antSocketsFmt: (n) => `${n} 槽`,
+      antSocketsTitle: (n) => `该古董提供 ${n} 个强化镶嵌槽位（可镶嵌任意技能、纪念品或通用物品强化词条）`,
       genPageTitle: '通用强化词条与镶嵌机制',
-      genPageSub: '除英雄技能与纪念品专属词条外，以下通用物品强化、镶嵌工具、事件房间 NPC 词条与邪异词条均作用于装备 / 古董槽位。',
+      genPageSub: '所有强化词条都必须镶嵌在「装备 / 古董」的槽位中才生效。以下列出 5 类词条与各元素的搭配关系、品质档位、4 条通用物品强化、4 种镶嵌工具、20 条事件房间 NPC 词条及 11 条邪异词条。',
+      genSecCompat: '词条搭配与生效关系',
+      genSecCompatSub: '明确「装备 / 古董」「技能」「纪念品」与「强化增幅」的真实联动规则，避免把同槽位放大误解为直接强化本体。',
+      compatCols: ['词条类型', '镶嵌位置', '直接作用目标', '是否吃同装备「强化增幅」'],
+      compatRows: [
+        {
+          cat: '物品基础属性 / 物品主动技能 / 物品额外充能',
+          slot: '装备 / 古董槽位',
+          target: '仅作用于所镶嵌的这件装备 / 古董本体（主动与额外充能仅限有冷却主动的装备，不含属性切换与被动冷却类）',
+          amp: '是 · 同装备内放大（额外充能为整数，存在取整阈值）',
+          ampCls: 'is-yes',
+        },
+        {
+          cat: '强化增幅（需 ≥ 2 槽）',
+          slot: '装备 / 古董槽位',
+          target: '不直接强化装备 / 技能 / 纪念品本体；仅放大同一件装备内其余所有词条的数值',
+          amp: '不互相增幅 · 同装备多颗对其他词条按加算叠加',
+          ampCls: 'is-meta',
+        },
+        {
+          cat: '英雄技能强化词条（555 条）',
+          slot: '任意装备 / 古董槽位',
+          target: '对应英雄的对应技能（详见「技能」页）',
+          amp: '是 · 仅当与「强化增幅」镶嵌在同一件装备时（+技能等级等整数词条存在取整阈值）',
+          ampCls: 'is-yes',
+        },
+        {
+          cat: '纪念品强化词条（238 条）',
+          slot: '任意装备 / 古董槽位',
+          target: '对应纪念品效果（详见「纪念品」页）',
+          amp: '是 · 仅当与「强化增幅」镶嵌在同一件装备时',
+          ampCls: 'is-yes',
+        },
+        {
+          cat: '事件房间 NPC / 邪异负面词条',
+          slot: '装备 / 古董槽位（邪异亦可附着于词条或纪念品）',
+          target: '英雄全局生效（事件 NPC 为固定数值，无品质分级、不可升级；邪异可用强化净化工具清除）',
+          amp: '特殊池 · 非增幅构筑目标',
+          ampCls: 'is-special',
+        },
+      ],
       genSecTiers: '强化品质等级（普通 → 远古 + 邪异）',
-      genSecTiersSub: '商店/宝箱/附魔卷轴最高直接掉落「传说」；「远古」为 5 级词条，仅可通过词条升级器、波戈或强化调校师由传说升级获得。',
-      guideFlowCarrier: '装备 / 古董（提供槽位）',
-      guideFlowTarget: '镶嵌 5 类词条：通用物品（强本件）· 技能（强技能）· 纪念品（强纪念品）· 事件 NPC / 邪异（全局）',
-      guideFlowAmp: '强化增幅器：放大同件装备内其余所有词条',
+      genSecTiersSub: '商店 / 宝箱 / 附魔卷轴最高直接掉落「传说」；「远古」为 5 级词条，仅可通过强化升级工具、波戈或强化调校师由传说升级获得（事件 NPC 词条不可升级）。',
       guideSecGeneric: '通用物品强化（4）',
-      guideSecGenericSub: '直接强化所镶嵌的这件装备或古董本身；鼠标悬浮数值胶囊可查看普通至远古 5 档品质。',
+      guideSecGenericSub: '游戏内 AffixPool = Item 的 4 条通用词条；悬浮数值胶囊可查看普通至远古 5 档品质。',
       guideSecTools: '镶嵌工具（4）',
       guideSecToolsSub: '用于提取、升级、复制或净化装备槽位中的强化词条。',
       guideSecNpc: '事件房间 NPC 特殊词条（20）',
-      guideSecNpcSub: '游乐场事件房间获取的特殊词条，同样需镶嵌于装备槽位生效。',
+      guideSecNpcSub: '游乐场事件房间获取的固定数值词条，需镶嵌于装备槽位生效；无稀有度分级，无法使用强化升级工具升级。',
       guideSecEldritch: '邪异负面词条（11 · 难度 3+）',
-      guideSecEldritchSub: '难度 3（宫廷小丑）起出现，装备携带时生效并随品质（普通 → 远古）递增，可用词条净化器清除。',
-      guideReqActive: '需主动技能',
+      guideSecEldritchSub: '难度 3（宫廷小丑）起出现。以下为独立邪异强化词条（普通 → 远古 5 档）；附着于物品或纪念品上的邪异诅咒则为固定百分比减益，均可用强化净化工具清除。',
+      guideReqActive: '需主动效果',
+      guideReqActiveCd: '需冷却主动',
+      guideReqSockets2: '需 2+ 槽位',
       guideAllItems: '全部装备 / 古董',
       footerSrcMidwayWiki: 'Midway Wiki（图标与机制交叉核验）',
       skillSlot: { ultimate: '终极', innate: '先天', scepter: 'A 杖新增', shard: '魔晶新增' },
@@ -133,33 +171,71 @@
       skillAugSection: 'Skill Augments',
       antAugSection: 'Generic Item Augments',
       genericPill: 'Generic',
-      genericAmpLabel: 'Augment Amplifier (Same Item)',
-      genericAmpShort: 'Augment Amplifier',
-      genericAmpTip: 'Boosts these augments when socketed into the same item or Antique',
-      genericItemStatLabel: 'Base Stats & Passives',
-      genericItemStatTip: 'Increases stat bonuses and passive values of the socketed item or Antique',
-      genericItemActiveLabel: 'Active Ability',
-      genericItemActiveTip: 'Increases active ability values of the socketed item or Antique',
-      genericItemChargeLabel: 'Extra Active Charge',
-      genericItemChargeTip: 'Grants extra charges to the socketed item active ability (+1 Legendary, +2 when upgraded to Ancient)',
+      genericItemStatLabel: 'Item Base Stats',
+      genericItemStatTip: 'Increases stat bonuses and passive values of the socketed item or Antique (applies to all items/Antiques, including attribute-switch and passive-cooldown items)',
+      genericItemActiveLabel: 'Item Active Ability',
+      genericItemActiveTip: 'Increases active ability values of the socketed item or Antique (requires a real active effect; excludes attribute-switch and passive-cooldown items)',
+      genericItemChargeLabel: 'Item Extra Charge',
+      genericItemChargeTip: 'Grants extra charges to a cooldown active ability (+1 Legendary, +2 Ancient; excludes zero-CD toggles and passive items)',
       genericItemAmpLabel: 'Augment Amplifier (Other Sockets)',
-      genericItemAmpTip: 'Boosts every other augment socketed in the same item (Skill, Souvenir, or Item augments)',
+      genericItemAmpTip: 'Needs 2+ sockets. Does NOT buff the item, skills, or souvenirs directly—amplifies every OTHER augment socketed in the same item (Skill, Souvenir, or Item augments; multiple Amplifiers stack additively and do not boost each other)',
+      antSocketsFmt: (n) => `${n} Sockets`,
+      antSocketsTitle: (n) => `Provides ${n} augment sockets for Skill, Souvenir, or Generic Item augments`,
       genPageTitle: 'Generic Augments & Socketing Guide',
-      genPageSub: 'Beyond hero-specific Skill and Souvenir augments, all generic item augments, socket tools, Event NPC affixes, and Eldritch curses operate inside item & Antique sockets.',
+      genPageSub: 'Every augment must be socketed into an item or Antique to take effect. Below is the exact compatibility matrix across all 5 augment pools, rarity tiers, Generic Item Augments, Socket Tools, Event NPC augments, and Eldritch curses.',
+      genSecCompat: 'Compatibility & Socketing Rules',
+      genSecCompatSub: 'Exact interactions between Items / Antiques, Skills, Souvenirs, and Augment Amplifier verified against Patch 7.42a scripts.',
+      compatCols: ['Augment Pool', 'Socketed Into', 'Direct Target', 'Boosted by Same-Item Amplifier?'],
+      compatRows: [
+        {
+          cat: 'Item Base Stats / Active Ability / Extra Charge',
+          slot: 'Item / Antique socket',
+          target: 'Only the socketed item / Antique itself (Active & Extra Charge require a cooldown active; excludes toggles & passive-CD items)',
+          amp: 'Yes · boosted inside same item (Extra Charge rounds as integer)',
+          ampCls: 'is-yes',
+        },
+        {
+          cat: 'Augment Amplifier (Needs 2+ Sockets)',
+          slot: 'Item / Antique socket',
+          target: 'Does NOT directly buff items, skills, or souvenirs; amplifies every OTHER augment socketed in the same item',
+          amp: 'No self/mutual boost · multiple Amplifiers stack additively on other sockets',
+          ampCls: 'is-meta',
+        },
+        {
+          cat: 'Hero Skill Augments (555)',
+          slot: 'Any Item / Antique socket',
+          target: 'The matching hero skill (see Skills tab)',
+          amp: 'Yes · ONLY when sharing sockets with Augment Amplifier in the same item (integer stats like +Skill Level have rounding thresholds)',
+          ampCls: 'is-yes',
+        },
+        {
+          cat: 'Souvenir Augments (238)',
+          slot: 'Any Item / Antique socket',
+          target: 'The matching Souvenir effect (see Souvenirs tab)',
+          amp: 'Yes · ONLY when sharing sockets with Augment Amplifier in the same item',
+          ampCls: 'is-yes',
+        },
+        {
+          cat: 'Event NPC / Eldritch Negative Augments',
+          slot: 'Item / Antique socket (Eldritch can also taint augments / souvenirs)',
+          target: 'Global hero modifiers (Event NPC affixes are fixed-value & non-upgradable; Eldritch curses are removable via Cleanser)',
+          amp: 'Special pool · not amplifier build targets',
+          ampCls: 'is-special',
+        },
+      ],
       genSecTiers: 'Augment Rarity Tiers (Common → Ancient + Eldritch)',
-      genSecTiersSub: 'Shops, chests, and scrolls drop up to Legendary; Ancient (Tier 5) is upgrade-only via Augment Upgrader, Pogo, or Augment Tuner.',
-      guideFlowCarrier: 'Items / Antiques (Socket Carriers)',
-      guideFlowTarget: 'Socket 5 Augment Types: Generic Item (this item) · Skill (hero skill) · Souvenir (souvenir) · Event NPC / Eldritch (hero)',
-      guideFlowAmp: 'Augment Amplifier: boosts all other augments in the same item',
+      genSecTiersSub: 'Shops, chests, and scrolls drop up to Legendary; Ancient (Tier 5) is upgrade-only via Augment Upgrader, Pogo, or Augment Tuner (Event NPC augments cannot be upgraded).',
       guideSecGeneric: 'Generic Item Augments (4)',
-      guideSecGenericSub: 'Boost the socketed item or Antique directly. Hover any pill to view rarity tiers through Ancient.',
+      guideSecGenericSub: 'All 4 active AffixPool = Item augments. Hover any pill to view Common through Ancient tiers.',
       guideSecTools: 'Socket Tools (4)',
       guideSecToolsSub: 'Extract, upgrade (including Legendary → Ancient), duplicate, or cleanse socketed augments.',
       guideSecNpc: 'Event NPC Augments (20)',
-      guideSecNpcSub: 'Special trade-off or global augments granted by Funhouse event NPCs; socket into any item.',
+      guideSecNpcSub: 'Fixed-value global or trade-off augments granted by Funhouse event NPCs; socket into any item (no rarity tiers, cannot be upgraded).',
       guideSecEldritch: 'Eldritch Negative Augments (11 · Diff 3+)',
-      guideSecEldritchSub: 'Appear starting at Difficulty 3 (Jester), scaling across Common → Ancient until removed with Augment Cleanser.',
-      guideReqActive: 'Active Items',
+      guideSecEldritchSub: 'Appear from Difficulty 3 (Jester). Standalone Eldritch socket augments scale Common → Ancient; Eldritch taints on items/souvenirs apply fixed percentage penalties. Clear with Augment Cleanser.',
+      guideReqActive: 'Active Effect',
+      guideReqActiveCd: 'Cooldown Active',
+      guideReqSockets2: 'Needs 2+ Sockets',
       guideAllItems: 'All Items / Antiques',
       footerSrcMidwayWiki: 'Midway Wiki (Icons & Mechanics Cross-Ref)',
       skillSlot: { ultimate: 'Ultimate', innate: 'Innate', scepter: 'Scepter', shard: 'Shard' },
@@ -269,7 +345,7 @@
     });
   }
 
-  // Official Patch 7.42a active Antiques (real cooldown actives, excluding zero-CD attribute toggles).
+  // Official Patch 7.42a active Antiques (real cooldown actives, excluding zero-CD attribute toggles and passive-CD items).
   const ACTIVE_ANTIQUE_IDS = new Set([
     'item_dc_vermillion_robe',
     'item_dc_devils_will',
@@ -284,6 +360,41 @@
     'item_dc_force_boots',
     'item_dc_minotaur_horn',
   ]);
+
+  // Official Patch 7.42a socket counts for all 31 Antiques (all have 2-8 sockets, so all support Augment Amplifier).
+  const ANTIQUE_SOCKETS = {
+    item_dc_vermillion_robe: 6,
+    item_dc_devils_will: 3,
+    item_dc_arcanists_armor: 7,
+    item_dc_apex: 5,
+    item_dc_trident: 6,
+    item_dc_penta_edged_sword: 4,
+    item_dc_ballista: 4,
+    item_necronomicon_4: 2,
+    item_dc_vindicators_axe: 5,
+    item_watchers_gaze: 4,
+    item_dc_trickster_cloak: 7,
+    item_dc_giants_ring: 3,
+    item_slippers_of_the_abyss: 6,
+    item_dc_elven_tunic: 5,
+    item_dc_telescope: 5,
+    item_dc_spell_prism: 3,
+    item_treads_of_ermacor: 7,
+    item_wand_of_the_brine: 3,
+    item_dc_havoc_hammer: 3,
+    item_dc_princes_knife: 8,
+    item_dc_paladin_sword: 4,
+    item_dc_force_boots: 5,
+    item_dc_timeless_relic: 3,
+    item_dc_khanda: 5,
+    item_dc_minotaur_horn: 5,
+    item_dc_enchanted_quiver: 2,
+    item_dc_quickening_charm: 2,
+    item_dc_vambrace: 4,
+    item_pelt_of_the_old_wolf: 3,
+    item_dc_fairy_trinket: 2,
+    item_dc_keen_optic: 2,
+  };
 
   // Bundled official Valve in-game icons for generic augments, tools, rarity gears, and Event NPC affixes.
   const AUG_ICONS = {
@@ -367,7 +478,7 @@
       lvl: 'T5',
       oddsZh: '仅升级获取（无法直接刷出）',
       oddsEn: 'Upgrade-only (no direct drop)',
-      howZh: '对传说词条使用「词条升级器」/ 波戈 / 强化调校师升级获得',
+      howZh: '对传说词条使用「强化升级工具」/ 波戈 / 强化调校师升级获得',
       howEn: 'Upgrade a Legendary augment via Augment Upgrader, Pogo, or Augment Tuner',
     },
     {
@@ -379,7 +490,7 @@
       lvlEn: 'Curse',
       oddsZh: '难度 3（宫廷小丑）起出现',
       oddsEn: 'Appears from Diff 3 (Jester)',
-      howZh: '附着在普通词条或独占槽位；可用「词条净化器」清除',
+      howZh: '附着在普通词条或独占槽位；可用「强化净化工具」清除',
       howEn: 'Taints normal augments or fills a socket; remove with Augment Cleanser',
     },
   ];
@@ -392,6 +503,7 @@
       id: 'item_stat_bonus',
       icon: AUG_ICONS.item_stat_bonus,
       requiresActive: false,
+      scope: 'all',
       labelKey: 'genericItemStatLabel',
       tipKey: 'genericItemStatTip',
       tiers: ['+25%', '+50%', '+75%', '+100%', '+125%'],
@@ -400,6 +512,7 @@
       id: 'item_active_bonus',
       icon: AUG_ICONS.item_active_bonus,
       requiresActive: true,
+      scope: 'active',
       labelKey: 'genericItemActiveLabel',
       tipKey: 'genericItemActiveTip',
       tiers: ['+30%', '+55%', '+80%', '+105%', '+130%'],
@@ -408,6 +521,7 @@
       id: 'item_extra_charge',
       icon: AUG_ICONS.item_extra_charge,
       requiresActive: true,
+      scope: 'active_cd',
       labelKey: 'genericItemChargeLabel',
       tipKey: 'genericItemChargeTip',
       tiers: [null, null, null, '+1', '+2'],
@@ -416,56 +530,57 @@
       id: 'support_all',
       icon: AUG_ICONS.support_all,
       requiresActive: false,
+      scope: 'sockets2',
       labelKey: 'genericItemAmpLabel',
       tipKey: 'genericItemAmpTip',
       tiers: GENERIC_AMP_TIERS,
     },
   ];
 
-  // Official socket tools from npc_items_custom.txt.
+  // Official socket tools from npc_items_custom.txt (official Patch 7.42a ZH/EN localization).
   const SOCKET_TOOLS = [
     {
       icon: AUG_ICONS.tool_extract,
-      zh: '词条提取器',
+      zh: '强化提取工具',
       en: 'Augment Extractor',
-      descZh: '将已镶嵌的词条从装备槽位取下并放回背包。',
+      descZh: '将已镶嵌的强化从装备槽位中取出并返回物品栏。',
       descEn: 'Removes a socketed augment from an item and returns it to your inventory.',
     },
     {
       icon: AUG_ICONS.tool_upgrade,
-      zh: '词条升级器',
+      zh: '强化升级工具',
       en: 'Augment Upgrader',
-      descZh: '提升指定词条 1 级稀有度（普通 → 罕见 → 稀有 → 传说 → 远古）。',
-      descEn: 'Upgrades a selected augment by 1 rarity tier (Common → Uncommon → Rare → Legendary → Ancient).',
+      descZh: '提升指定强化 1 级品质（普通 → 罕见 → 稀有 → 传说 → 远古；事件 NPC 词条不可升级）。',
+      descEn: 'Upgrades a selected augment by 1 rarity tier (Common → Uncommon → Rare → Legendary → Ancient; Event NPC augments cannot be upgraded).',
     },
     {
       icon: AUG_ICONS.tool_duplicate,
-      zh: '词条复制器',
+      zh: '强化复制工具',
       en: 'Augment Duplicator',
       descZh: '复制一个指定的强化词条。',
       descEn: 'Creates a duplicate copy of a selected augment.',
     },
     {
       icon: AUG_ICONS.tool_cleanse,
-      zh: '词条净化器',
+      zh: '强化净化工具',
       en: 'Augment Cleanser',
-      descZh: '清除普通词条附带的邪异效果；若对纯邪异词条使用则将其直接摧毁。',
+      descZh: '清除普通词条附带的邪异效果；若对完全邪异强化使用则将其直接摧毁。',
       descEn: 'Removes Eldritch taint from a normal augment, or destroys a full Eldritch augment.',
     },
   ];
 
-  // Official 20 Event NPC affixes from npc_items_affixes_event_npcs.txt (10 clean icon cards).
+  // Official 20 Event NPC affixes from npc_items_affixes_event_npcs.txt (official Patch 7.42a ZH/EN names).
   const EVENT_NPC_AUGMENTS = [
-    { icon: AUG_ICONS.npc_grow, zh: '小小 · 变大', en: 'Tiny · Grow', valZh: '+25% 最大生命 · -15 移动速度', valEn: '+25% Max HP · -15 Move Speed' },
-    { icon: AUG_ICONS.npc_shrink, zh: '小小 · 变小', en: 'Tiny · Shrink', valZh: '+65 移动速度 · -10% 最大生命', valEn: '+65 Move Speed · -10% Max HP' },
-    { icon: AUG_ICONS.npc_cdr, isSvg: true, zh: '基诺 · 冷却缩减', en: "Keeno's Cooldown Reduction", valZh: '+9% 冷却缩减 · -30 作用范围', valEn: '+9% Cooldown Reduction · -30 AoE' },
-    { icon: AUG_ICONS.npc_aoe, isSvg: true, zh: '基诺 · 作用范围', en: "Keeno's Area of Effect", valZh: '+65 作用范围 · -8% 冷却缩减', valEn: '+65 AoE · -8% Cooldown Reduction' },
-    { icon: AUG_ICONS.npc_glasscannon, isSvg: true, zh: '玻璃大炮', en: 'Glass Cannon', valZh: '+10% 造成伤害 · +10% 受到伤害', valEn: '+10% Outgoing · +10% Incoming Damage' },
-    { icon: AUG_ICONS.npc_hexed, zh: '生命掮客 · 诅咒交易', en: 'Life Broker · Hexed Bargain', valZh: '-10% 商店价格 · -15% 最大魔法', valEn: '-10% Shop Cost · -15% Max Mana' },
-    { icon: AUG_ICONS.npc_spell_amp, isSvg: true, zh: '扎皮 · 技能增强', en: "Zappy's Spell Amplification", valZh: '+8% 技能增强', valEn: '+8% Spell Amplification' },
-    { icon: AUG_ICONS.npc_magic_resist, isSvg: true, zh: '扎皮 · 魔法抗性', en: "Zappy's Magic Resistance", valZh: '+15% 魔法抗性', valEn: '+15% Magic Resistance' },
-    { icon: AUG_ICONS.npc_plunge_str_agi, zh: '斯普拉希 · 深潜（6 组合）', en: 'Splashy · Plunge (6 pairs)', valZh: '+30 指定属性 · -20 另一属性（力/敏/智互换）', valEn: '+30 one stat · -20 another (STR/AGI/INT pairs)' },
-    { icon: AUG_ICONS.npc_plunge_agi_int, zh: '斯普拉希 · 溅射（6 组合）', en: 'Splashy · Splash (6 pairs)', valZh: '+10 指定属性 · -5 另一属性（力/敏/智互换）', valEn: '+10 one stat · -5 another (STR/AGI/INT pairs)' },
+    { icon: AUG_ICONS.npc_grow, zh: '长大', en: 'Grow', valZh: '+25% 最大生命值 · -15 移动速度', valEn: '+25% Max HP · -15 Move Speed' },
+    { icon: AUG_ICONS.npc_shrink, zh: '缩小', en: 'Shrink', valZh: '+65 移动速度 · -10% 最大生命值', valEn: '+65 Move Speed · -10% Max HP' },
+    { icon: AUG_ICONS.npc_cdr, isSvg: true, zh: '憨包的冷却时间减少', en: "Keeno's Cooldown Reduction", valZh: '+9% 冷却时间减少 · -30 作用范围', valEn: '+9% Cooldown Reduction · -30 AoE' },
+    { icon: AUG_ICONS.npc_aoe, isSvg: true, zh: '憨包的作用范围', en: "Keeno's Area of Effect", valZh: '+65 作用范围 · -8% 冷却时间减少', valEn: '+65 AoE · -8% Cooldown Reduction' },
+    { icon: AUG_ICONS.npc_glasscannon, isSvg: true, zh: '玻璃大炮', en: 'Glass Cannon', valZh: '+10% 伤害输出 · +10% 承受伤害', valEn: '+10% Outgoing · +10% Incoming Damage' },
+    { icon: AUG_ICONS.npc_hexed, zh: '诅咒特价', en: 'Hexed Bargain', valZh: '-10% 商店花费 · -15% 最大魔法值', valEn: '-10% Shop Cost · -15% Max Mana' },
+    { icon: AUG_ICONS.npc_spell_amp, isSvg: true, zh: '闪闪的技能增强', en: "Zappy's Spell Amplification", valZh: '+8% 技能增强', valEn: '+8% Spell Amplification' },
+    { icon: AUG_ICONS.npc_magic_resist, isSvg: true, zh: '闪闪的魔法抗性', en: "Zappy's Magic Resistance", valZh: '+15% 魔法抗性', valEn: '+15% Magic Resistance' },
+    { icon: AUG_ICONS.npc_plunge_str_agi, zh: '深潜（6 组合）', en: 'Plunge (6 pairs)', valZh: '+30 指定属性 · -20 另一属性（力/敏/智互换）', valEn: '+30 one stat · -20 another (STR/AGI/INT pairs)' },
+    { icon: AUG_ICONS.npc_plunge_agi_int, zh: '浅溅（6 组合）', en: 'Splash (6 pairs)', valZh: '+10 指定属性 · -5 另一属性（力/敏/智互换）', valEn: '+10 one stat · -5 another (STR/AGI/INT pairs)' },
   ];
 
   // Official 11 Eldritch negative augments from dark_carnival_game_mode_modifiers.vdata (Common → Ancient).
@@ -530,17 +645,6 @@
       .join('');
   }
 
-  function renderGenericAmplifierRow(tr, compact) {
-    const label = compact ? tr.genericAmpShort : tr.genericAmpLabel;
-    const itemCls = compact ? 'sv-aug-item is-generic' : 'aug-item is-generic';
-    return `<div class="${itemCls}" title="${esc(tr.genericAmpTip)}">
-      <div class="aug-stat-row">
-        <span class="aug-stat-label aug-label-with-tag"><img class="aug-row-ico" src="${esc(AUG_ICONS.support_all)}" alt="" decoding="async"><span class="aug-generic-tag">${esc(tr.genericPill)}</span><span>${esc(label)}</span></span>
-        <div class="tier-pills">${renderTierPills(GENERIC_AMP_TIERS, tr)}</div>
-      </div>
-    </div>`;
-  }
-
   function renderHeroAvatarsHtml(heroNames) {
     if (!state.data || !state.data.heroes) return '';
     const byName = state.heroByName || (state.heroByName = new Map(state.data.heroes.map((h) => [h.name, h])));
@@ -566,7 +670,12 @@
 
   function renderAntiqueGenericAugments(antique, tr) {
     const isActive = ACTIVE_ANTIQUE_IDS.has(antique.id);
-    const applicable = GENERIC_ITEM_AUGMENTS.filter((g) => !g.requiresActive || isActive);
+    const sockets = ANTIQUE_SOCKETS[antique.id] || 0;
+    const applicable = GENERIC_ITEM_AUGMENTS.filter((g) => {
+      if (g.requiresActive && !isActive) return false;
+      if (g.scope === 'sockets2' && sockets < 2) return false;
+      return true;
+    });
     const rowsHtml = applicable
       .map((g) => `<div class="aug-item is-generic" title="${esc(tr[g.tipKey])}">
         <div class="aug-stat-row">
@@ -575,10 +684,13 @@
         </div>
       </div>`)
       .join('');
+    const sockPillHtml = sockets
+      ? `<span class="ant-socket-pill" title="${esc(tr.antSocketsTitle(sockets))}">${esc(tr.antSocketsFmt(sockets))}</span>`
+      : '';
     return `<div class="ant-aug-section">
       <div class="ant-aug-head">
         <span class="ant-aug-title">${UI_SVGS.sparkle}<span>${esc(tr.antAugSection)}</span></span>
-        <span class="skill-count-pill">${esc(tr.augCountFmt(applicable.length))}</span>
+        <span class="ant-aug-pills">${sockPillHtml}<span class="skill-count-pill">${esc(tr.augCountFmt(applicable.length))}</span></span>
       </div>
       <div class="ant-aug-list">${rowsHtml}</div>
     </div>`;
@@ -588,6 +700,14 @@
     const isEn = state.lang === 'en';
     const wrap = document.createElement('div');
     wrap.className = 'gen-page';
+
+    const compatRowsHtml = (tr.compatRows || []).map((row) => `
+      <tr>
+        <td class="compat-cat">${esc(row.cat)}</td>
+        <td class="compat-slot">${esc(row.slot)}</td>
+        <td class="compat-target">${esc(row.target)}</td>
+        <td class="compat-amp"><span class="compat-badge ${esc(row.ampCls)}">${esc(row.amp)}</span></td>
+      </tr>`).join('');
 
     const tierCards = AUGMENT_TIERS_META.map((tm) => `
       <div class="gen-tier-card is-${tm.cls}">
@@ -604,18 +724,32 @@
         <div class="gen-tier-how">${esc(isEn ? tm.howEn : tm.howZh)}</div>
       </div>`).join('');
 
-    const genericCards = GENERIC_ITEM_AUGMENTS.map((g) => `
+    const genericCards = GENERIC_ITEM_AUGMENTS.map((g) => {
+      const scopeLabel = g.scope === 'active'
+        ? tr.guideReqActive
+        : g.scope === 'active_cd'
+          ? tr.guideReqActiveCd
+          : g.scope === 'sockets2'
+            ? tr.guideReqSockets2
+            : tr.guideAllItems;
+      const scopeCls = g.scope === 'active' || g.scope === 'active_cd'
+        ? ' is-active-only'
+        : g.scope === 'sockets2'
+          ? ' is-sockets2'
+          : '';
+      return `
       <article class="gen-card">
         <div class="gen-card-head">
           <span class="gen-card-ico"><img src="${esc(g.icon)}" alt="" decoding="async"></span>
           <div class="gen-card-title-wrap">
             <div class="gen-card-title">${esc(tr[g.labelKey])}</div>
-            <span class="guide-scope-pill${g.requiresActive ? ' is-active-only' : ''}">${esc(g.requiresActive ? tr.guideReqActive : tr.guideAllItems)}</span>
+            <span class="guide-scope-pill${scopeCls}">${esc(scopeLabel)}</span>
           </div>
         </div>
         <p class="gen-card-desc">${esc(tr[g.tipKey])}</p>
         <div class="gen-card-pills"><div class="tier-pills">${renderTierPills(g.tiers, tr)}</div></div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
 
     const toolCards = SOCKET_TOOLS.map((tool) => `
       <article class="gen-card is-tool">
@@ -647,12 +781,17 @@
           <h2 class="gen-page-title">${esc(tr.genPageTitle)}</h2>
           <p class="gen-page-sub">${esc(tr.genPageSub)}</p>
         </div>
-        <div class="guide-flow">
-          <span class="guide-flow-chip is-carrier">${esc(tr.guideFlowCarrier)}</span>
-          <span class="guide-flow-arrow" aria-hidden="true">←</span>
-          <span class="guide-flow-chip">${esc(tr.guideFlowTarget)}</span>
-          <span class="guide-flow-arrow" aria-hidden="true">·</span>
-          <span class="guide-flow-chip is-amp">${esc(tr.guideFlowAmp)}</span>
+        <div class="gen-sub-head">
+          <h3 class="gen-sub-title">${esc(tr.genSecCompat)}</h3>
+          <p class="gen-sub-desc">${esc(tr.genSecCompatSub)}</p>
+        </div>
+        <div class="gen-compat-wrap">
+          <table class="gen-compat-table">
+            <thead>
+              <tr>${(tr.compatCols || []).map((c) => `<th>${esc(c)}</th>`).join('')}</tr>
+            </thead>
+            <tbody>${compatRowsHtml}</tbody>
+          </table>
         </div>
         <div class="gen-sub-head">
           <h3 class="gen-sub-title">${esc(tr.genSecTiers)}</h3>
@@ -1786,7 +1925,7 @@
                 <span class="skill-aug-title">${UI_SVGS.sparkle}<span>${esc(tr.skillAugSection)}</span></span>
                 <span class="skill-count-pill">${esc(tr.augCountFmt(augments.length))}</span>
               </div>
-              <div class="aug-list">${augRowsHtml}${renderGenericAmplifierRow(tr, false)}</div>
+              <div class="aug-list">${augRowsHtml}</div>
             </div>`
           : '';
 
@@ -1861,7 +2000,6 @@
                     return `<div class="aug-stat-row"><span class="aug-stat-label">${esc(lbl)}</span><div class="tier-pills">${pills}</div></div>`;
                   }).join('')}
                 </div>`).join('')}
-              ${renderGenericAmplifierRow(tr, true)}
             </div>` : ''}`;
         cards.push(art);
         root.appendChild(art);
