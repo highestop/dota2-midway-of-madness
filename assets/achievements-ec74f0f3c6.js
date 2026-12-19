@@ -192,6 +192,8 @@
       totalLabel: '图鉴收集进度',
       shareBtn: '生成分享图',
       shareGenerating: '生成分享图中…',
+      shareLinkBtn: '生成分享链接',
+      shareLinkCopied: '已复制链接 ✓',
       resetBtn: '清空全部',
       resetConfirm: '再次点击确认清空',
       secDifficulty: '通关难度',
@@ -209,9 +211,12 @@
       upgCostWord: (c) => `消耗 ${c} 点`,
       upgNodeFmt: (col) => `节点 ${col} / 8`,
       secHeroes: '英雄',
+      secHeroes5: '难度 5 英雄',
       secSouvenirs: '纪念品',
       secAntiques: '古董',
       secHeroesTitle: '英雄展示墙',
+      secHeroesSub: '点击切换：未解锁 → 已解锁 → 已通难度 5',
+      diff5TagFmt: (n, tot) => `难度 5 · ${n} / ${tot}`,
       secSouvenirsTitle: '纪念品展示墙',
       secAntiquesTitle: '古董展示墙',
       popSouvenirs: '可用纪念品',
@@ -221,6 +226,7 @@
       popHint: '点击图标跳转定位',
       litWord: '已点亮',
       unlitWord: '未点亮',
+      heroStates: ['未解锁', '已解锁', '已通难度 5'],
       modalTitle: '成就墙分享图',
       modalHint: '已按当前难度、加点与点亮状态生成高清长图，支持直接下载或复制到剪贴板',
       downloadBtn: '下载 PNG',
@@ -240,6 +246,8 @@
       totalLabel: 'Collection Progress',
       shareBtn: 'Share Image',
       shareGenerating: 'Generating…',
+      shareLinkBtn: 'Share Link',
+      shareLinkCopied: 'Link Copied ✓',
       resetBtn: 'Reset All',
       resetConfirm: 'Click again to clear',
       secDifficulty: 'Difficulty',
@@ -257,9 +265,12 @@
       upgCostWord: (c) => `Cost: ${c}`,
       upgNodeFmt: (col) => `Node ${col} / 8`,
       secHeroes: 'Heroes',
+      secHeroes5: 'Diff 5+ Heroes',
       secSouvenirs: 'Souvenirs',
       secAntiques: 'Antiques',
       secHeroesTitle: 'Heroes Wall',
+      secHeroesSub: 'Click to cycle: Locked → Unlocked → Diff 5+',
+      diff5TagFmt: (n, tot) => `Diff 5+ · ${n} / ${tot}`,
       secSouvenirsTitle: 'Souvenirs Wall',
       secAntiquesTitle: 'Antiques Wall',
       popSouvenirs: 'Souvenirs',
@@ -269,6 +280,7 @@
       popHint: 'Click icon to jump',
       litWord: 'Collected',
       unlitWord: 'Uncollected',
+      heroStates: ['Locked', 'Unlocked', 'Cleared Diff 5+'],
       modalTitle: 'Achievement Wall Share Card',
       modalHint: 'High-resolution card generated from your current progress — download or copy directly.',
       downloadBtn: 'Download PNG',
@@ -285,6 +297,7 @@
 
   const SVGS = {
     camera: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 5.2A1.4 1.4 0 0 1 3.6 3.8h1.5l.9-1.4h4l.9 1.4h1.5a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H3.6a1.4 1.4 0 0 1-1.4-1.4V5.2z"/><circle cx="8" cy="8.4" r="2.5"/></svg>',
+    link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2a3.3 3.3 0 0 0 4.7.2l1.8-1.8a3.3 3.3 0 0 0-4.7-4.7L7.5 4"/><path d="M9.2 6.8a3.3 3.3 0 0 0-4.7-.2L2.7 8.4a3.3 3.3 0 0 0 4.7 4.7l1.1-1.1"/></svg>',
     reset: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 7.5a4.8 4.8 0 1 1 1.2 3.8"/><path d="M3.2 4.3v3.2h3.2"/></svg>',
     diff: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="8,1.8 14,6.1 11.7,13.6 4.3,13.6 2,6.1"/></svg>',
     upg: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>',
@@ -353,12 +366,14 @@
     upgrades: Object.fromEntries(UPGRADE_ROWS.map((r) => [r.id, 0])),
     lit: {
       heroes: new Set(),
+      heroes5: new Set(),
       souvenirs: new Set(),
       antiques: new Set(),
     },
     loadedFromStorage: false,
     resetArmed: false,
     resetTimer: 0,
+    linkCopiedTimer: 0,
     isGenerating: false,
     modalEl: null,
     modalBlob: null,
@@ -578,6 +593,13 @@
           if (valid[cat].has(id)) state.lit[cat].add(id);
         });
       });
+      const h5Arr = Array.isArray(parsed && parsed.heroes5) ? parsed.heroes5 : [];
+      h5Arr.forEach((id) => {
+        if (valid.heroes.has(id)) {
+          state.lit.heroes5.add(id);
+          state.lit.heroes.add(id);
+        }
+      });
       if (parsed && Number.isInteger(parsed.difficulty) && parsed.difficulty >= 0 && parsed.difficulty <= 99) {
         state.difficulty = parsed.difficulty;
       }
@@ -600,6 +622,7 @@
         difficulty: state.difficulty,
         upgrades: { ...state.upgrades },
         heroes: Array.from(state.lit.heroes),
+        heroes5: Array.from(state.lit.heroes5),
         souvenirs: Array.from(state.lit.souvenirs),
         antiques: Array.from(state.lit.antiques),
       };
@@ -615,14 +638,15 @@
     const sTot = d.souvenirs.length;
     const aTot = d.antiques.length;
     const hLit = state.lit.heroes.size;
+    const h5Lit = state.lit.heroes5.size;
     const sLit = state.lit.souvenirs.size;
     const aLit = state.lit.antiques.size;
     const total = hTot + sTot + aTot;
     const lit = hLit + sLit + aLit;
     const pct = total ? Math.round((lit / total) * 100) : 0;
     const upg = getUpgradeStats();
-    const hasAnyProgress = lit > 0 || state.difficulty > 0 || upg.spent > 0;
-    return { hLit, hTot, sLit, sTot, aLit, aTot, lit, total, pct, upg, difficulty: state.difficulty, hasAnyProgress };
+    const hasAnyProgress = lit > 0 || h5Lit > 0 || state.difficulty > 0 || upg.spent > 0;
+    return { hLit, h5Lit, hTot, sLit, sTot, aLit, aTot, lit, total, pct, upg, difficulty: state.difficulty, hasAnyProgress };
   }
 
   function updateProgressDom() {
@@ -647,10 +671,12 @@
     setText('[data-ach-stat="difficulty"]', diffText);
     setText('[data-ach-stat="upgrades"]', t.upgShortFmt(c.upg.spent, c.upg.max));
     setText('[data-ach-stat="heroes"]', `${c.hLit} / ${c.hTot}`);
+    setText('[data-ach-stat="heroes5"]', `${c.h5Lit} / ${c.hTot}`);
     setText('[data-ach-stat="souvenirs"]', `${c.sLit} / ${c.sTot}`);
     setText('[data-ach-stat="antiques"]', `${c.aLit} / ${c.aTot}`);
 
     setText('[data-ach-sec-frac="heroes"]', `${c.hLit} / ${c.hTot}`);
+    setText('[data-ach-sec-d5="heroes"]', t.diff5TagFmt(c.h5Lit, c.hTot));
     setText('[data-ach-sec-frac="souvenirs"]', `${c.sLit} / ${c.sTot}`);
     setText('[data-ach-sec-frac="antiques"]', `${c.aLit} / ${c.aTot}`);
 
@@ -703,9 +729,19 @@
     }
   }
 
+  function heroLevel(id) {
+    if (state.lit.heroes5.has(id)) return 2;
+    if (state.lit.heroes.has(id)) return 1;
+    return 0;
+  }
+
   function badgeTitle(cat, item, isLit) {
     const t = tr();
     const name = itemName(item);
+    if (cat === 'heroes') {
+      const lvl = typeof isLit === 'number' ? isLit : heroLevel(item.id);
+      return `${name} · ${t.heroStates[lvl] || t.heroStates[0]}`;
+    }
     const status = isLit ? t.litWord : t.unlitWord;
     if (cat === 'souvenirs' && item.kind && t.svKind[item.kind]) {
       return `${name} · ${t.svKind[item.kind]} · ${status}`;
@@ -814,28 +850,38 @@
 
   function buildSectionHtml(cat, title, iconSvg, items, isHero) {
     const c = getCounts();
+    const t = tr();
     const litCount = cat === 'heroes' ? c.hLit : (cat === 'souvenirs' ? c.sLit : c.aLit);
     const totCount = items.length;
     const pct = totCount ? (litCount / totCount) * 100 : 0;
 
     const gridHtml = items.map((item) => {
       const isLit = state.lit[cat].has(item.id);
+      const isDiff5 = isHero && state.lit.heroes5.has(item.id);
       const imgUrl = isHero ? item.portrait : item.icon;
       const kindCls = cat === 'souvenirs' && item.kind ? ` kind-${item.kind}` : '';
       const name = itemName(item);
-      return `<button type="button" class="ach-badge ach-cat-${cat}${kindCls}${isLit ? ' is-lit' : ''}" data-ach-cat="${cat}" data-ach-id="${esc(item.id)}" aria-pressed="${isLit ? 'true' : 'false'}" title="${esc(badgeTitle(cat, item, isLit))}">
-        <span class="ach-orb"><img src="${esc(imgUrl)}" data-color-src="${esc(imgUrl)}" alt="${esc(name)}" loading="lazy" decoding="async"></span>
+      const d5Pin = isHero ? '<span class="ach-d5-pin" aria-hidden="true">5</span>' : '';
+      return `<button type="button" class="ach-badge ach-cat-${cat}${kindCls}${isLit ? ' is-lit' : ''}${isDiff5 ? ' is-diff5' : ''}" data-ach-cat="${cat}" data-ach-id="${esc(item.id)}" aria-pressed="${isLit ? 'true' : 'false'}" title="${esc(badgeTitle(cat, item, isHero ? heroLevel(item.id) : isLit))}">
+        <span class="ach-orb"><img src="${esc(imgUrl)}" data-color-src="${esc(imgUrl)}" alt="${esc(name)}" loading="lazy" decoding="async">${d5Pin}</span>
         <span class="ach-name">${esc(name)}</span>
       </button>`;
     }).join('');
+
+    const subHtml = isHero ? `<span class="ach-sec-sub">${esc(t.secHeroesSub)}</span>` : '';
+    const d5PillHtml = isHero
+      ? `<span class="ach-sec-d5-pill" data-ach-sec-d5="heroes">${esc(t.diff5TagFmt(c.h5Lit, totCount))}</span>`
+      : '';
 
     return `<section class="ach-section ach-sec-${cat}" id="ach-sec-${cat}">
       <div class="ach-sec-head">
         <div class="ach-sec-title-wrap">
           <span class="ach-sec-ico">${iconSvg}</span>
           <h3 class="ach-sec-title">${esc(title)}</h3>
+          ${subHtml}
         </div>
         <div class="ach-sec-progress">
+          ${d5PillHtml}
           <span class="ach-sec-bar-track"><span class="ach-sec-bar-fill" data-ach-sec-bar="${cat}" style="width:${pct.toFixed(1)}%"></span></span>
           <span class="ach-sec-frac" data-ach-sec-frac="${cat}">${litCount} / ${totCount}</span>
         </div>
@@ -888,6 +934,9 @@
                   <button type="button" class="ach-stat-pill is-heroes" data-ach-jump="heroes">
                     <span class="ach-stat-dot"></span><span>${esc(t.secHeroes)}</span><strong data-ach-stat="heroes">${c.hLit} / ${c.hTot}</strong>
                   </button>
+                  <button type="button" class="ach-stat-pill is-heroes5" data-ach-jump="heroes">
+                    <span class="ach-stat-dot"></span><span>${esc(t.secHeroes5)}</span><strong data-ach-stat="heroes5">${c.h5Lit} / ${c.hTot}</strong>
+                  </button>
                   <button type="button" class="ach-stat-pill is-souvenirs" data-ach-jump="souvenirs">
                     <span class="ach-stat-dot"></span><span>${esc(t.secSouvenirs)}</span><strong data-ach-stat="souvenirs">${c.sLit} / ${c.sTot}</strong>
                   </button>
@@ -902,6 +951,9 @@
               <div class="ach-poster-actions">
                 <button type="button" class="ach-share-btn" data-ach-share>
                   ${SVGS.camera}<span>${esc(t.shareBtn)}</span>
+                </button>
+                <button type="button" class="ach-link-btn" data-ach-share-link>
+                  ${SVGS.link}<span data-ach-link-label>${esc(t.shareLinkBtn)}</span>
                 </button>
                 <button type="button" class="ach-reset-btn" data-ach-reset ${!c.hasAnyProgress ? 'disabled' : ''}>
                   ${SVGS.reset}<span data-ach-reset-label>${esc(t.resetBtn)}</span>
@@ -1164,11 +1216,13 @@
       title = itemName(item);
       let hLit = 0;
       const icons = heroes.map((h) => {
-        const isLit = state.lit.heroes.has(h.id);
+        const lvl = heroLevel(h.id);
+        const isLit = lvl >= 1;
+        const isD5 = lvl >= 2;
         if (isLit) hLit += 1;
         const nm = itemName(h);
-        const tip = `${nm} · ${isLit ? t.litWord : t.unlitWord}`;
-        return `<button type="button" class="ach-pop-icon is-hero${isLit ? ' is-lit' : ''}" data-ach-nav-tab="skills" data-ach-nav-hero="${esc(h.id)}" data-ach-nav-target="${esc(h.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(h.portrait, nm, isLit)}</button>`;
+        const tip = `${nm} · ${t.heroStates[lvl]}`;
+        return `<button type="button" class="ach-pop-icon is-hero${isLit ? ' is-lit' : ''}${isD5 ? ' is-diff5' : ''}" data-ach-nav-tab="skills" data-ach-nav-hero="${esc(h.id)}" data-ach-nav-target="${esc(h.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(h.portrait, nm, isLit)}</button>`;
       }).join('');
       bodyHtml = `<div class="ach-pop-group">
         <div class="ach-pop-ghead"><span>${esc(t.popHeroes)}</span><strong>${hLit} / ${heroes.length}</strong></div>
@@ -1265,11 +1319,12 @@
     state.difficulty = 0;
     UPGRADE_ROWS.forEach((r) => { state.upgrades[r.id] = 0; });
     state.lit.heroes.clear();
+    state.lit.heroes5.clear();
     state.lit.souvenirs.clear();
     state.lit.antiques.clear();
     saveProgress();
-    state.host.querySelectorAll('.ach-badge.is-lit').forEach((btn) => {
-      btn.classList.remove('is-lit');
+    state.host.querySelectorAll('.ach-badge.is-lit, .ach-badge.is-diff5').forEach((btn) => {
+      btn.classList.remove('is-lit', 'is-diff5');
       btn.setAttribute('aria-pressed', 'false');
       applyBadgeBitmap(btn, false);
     });
@@ -1315,21 +1370,79 @@
     const cat = btn.dataset.achCat;
     const id = btn.dataset.achId;
     if (!cat || !id || !state.lit[cat]) return;
-    const set = state.lit[cat];
-    const nextLit = !set.has(id);
-    if (nextLit) set.add(id);
-    else set.delete(id);
-    btn.classList.toggle('is-lit', nextLit);
-    btn.setAttribute('aria-pressed', nextLit ? 'true' : 'false');
-    applyBadgeBitmap(btn, nextLit);
-
     const list = state.data[cat] || [];
     const item = list.find((x) => x.id === id);
-    if (item) btn.title = badgeTitle(cat, item, nextLit);
+
+    if (cat === 'heroes') {
+      const nextLvl = (heroLevel(id) + 1) % 3; // 0 locked -> 1 unlocked -> 2 diff5+ -> 0
+      if (nextLvl === 0) {
+        state.lit.heroes.delete(id);
+        state.lit.heroes5.delete(id);
+      } else if (nextLvl === 1) {
+        state.lit.heroes.add(id);
+        state.lit.heroes5.delete(id);
+      } else {
+        state.lit.heroes.add(id);
+        state.lit.heroes5.add(id);
+      }
+      const isLit = nextLvl >= 1;
+      btn.classList.toggle('is-lit', isLit);
+      btn.classList.toggle('is-diff5', nextLvl >= 2);
+      btn.setAttribute('aria-pressed', isLit ? 'true' : 'false');
+      applyBadgeBitmap(btn, isLit);
+      if (item) btn.title = badgeTitle(cat, item, nextLvl);
+    } else {
+      const set = state.lit[cat];
+      const nextLit = !set.has(id);
+      if (nextLit) set.add(id);
+      else set.delete(id);
+      btn.classList.toggle('is-lit', nextLit);
+      btn.setAttribute('aria-pressed', nextLit ? 'true' : 'false');
+      applyBadgeBitmap(btn, nextLit);
+      if (item) btn.title = badgeTitle(cat, item, nextLit);
+    }
 
     saveProgress();
     updateProgressDom();
     if (state.resetArmed) disarmReset();
+  }
+
+  async function handleShareLinkClick() {
+    const tok = exportSyncToken(state.data);
+    if (!tok) return;
+    const base = `${window.location.origin}${window.location.pathname}`;
+    const url = `${base}#tab=achievements&ach=${tok}`;
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        ta.remove();
+      } catch (_) {}
+    }
+    const btn = state.host && state.host.querySelector('[data-ach-share-link]');
+    const lbl = state.host && state.host.querySelector('[data-ach-link-label]');
+    if (btn && lbl) {
+      btn.classList.add('is-copied');
+      lbl.textContent = tr().shareLinkCopied;
+      if (state.linkCopiedTimer) clearTimeout(state.linkCopiedTimer);
+      state.linkCopiedTimer = setTimeout(() => {
+        state.linkCopiedTimer = 0;
+        btn.classList.remove('is-copied');
+        lbl.textContent = tr().shareLinkBtn;
+      }, 2200);
+    }
   }
 
   function bindHostEvents(host) {
@@ -1373,6 +1486,10 @@
       }
       if (ev.target.closest('[data-ach-reset]')) {
         handleResetClick();
+        return;
+      }
+      if (ev.target.closest('[data-ach-share-link]')) {
+        handleShareLinkClick();
         return;
       }
       if (ev.target.closest('[data-ach-share]')) {
@@ -1802,6 +1919,7 @@
       { label: t.secDifficulty, val: diffText, dot: '#e05760' },
       { label: t.secUpgrades, val: t.upgShortFmt(c.upg.spent, c.upg.max), dot: '#f7d88b' },
       { label: t.secHeroes, val: `${c.hLit}/${c.hTot}`, dot: '#e2bd78' },
+      { label: t.secHeroes5, val: `${c.h5Lit}/${c.hTot}`, dot: '#e65864' },
       { label: t.secSouvenirs, val: `${c.sLit}/${c.sTot}`, dot: '#b79cf7' },
       { label: t.secAntiques, val: `${c.aLit}/${c.aTot}`, dot: '#f5c86b' },
     ];
@@ -2002,7 +2120,10 @@
     };
 
     sections.forEach((sec) => {
-      drawCardFrame(y, sec.cardH, sec.accent, sec.hairline, sec.title, `${sec.litCount} / ${sec.totCount}`);
+      const rightTxt = sec.isHero
+        ? `${sec.litCount} / ${sec.totCount}   ·   ${t.diff5TagFmt(c.h5Lit, sec.totCount)}`
+        : `${sec.litCount} / ${sec.totCount}`;
+      drawCardFrame(y, sec.cardH, sec.accent, sec.hairline, sec.title, rightTxt);
 
       const innerPadX = 24;
       const cellW = (CARD_W - innerPadX * 2) / sec.cols;
@@ -2014,14 +2135,22 @@
         const cx = PAD + innerPadX + cellW * (col + 0.5);
         const cy = y + SEC_HEAD_H + row * sec.rowH + sec.radius + 6;
         const isLit = litSet.has(item.id);
+        const isD5 = sec.isHero && state.lit.heroes5.has(item.id);
         const img = imgMap.get(sec.isHero ? item.portrait : item.icon);
         let ringColor = sec.accent;
         let glowColor = sec.accentGlow;
-        if (sec.cat === 'souvenirs' && item.kind && svRing[item.kind]) {
+        if (isD5) {
+          ringColor = '#f26d75';
+          glowColor = 'rgba(232, 78, 90, 0.72)';
+        } else if (sec.cat === 'souvenirs' && item.kind && svRing[item.kind]) {
           ringColor = svRing[item.kind].ring;
           glowColor = svRing[item.kind].glow;
         }
         drawCircleIcon(ctx, img, cx, cy, sec.radius, isLit, sec.isHero ? 0.18 : 0.5, ringColor, glowColor);
+
+        if (isD5) {
+          drawPentagonShield(ctx, cx + sec.radius * 0.68, cy - sec.radius * 0.68, 11.5, true, true, 5, fontFamily);
+        }
 
         ctx.font = `${isLit ? 700 : 500} 11.5px ${fontFamily}`;
         ctx.fillStyle = isLit ? '#f3eee6' : '#736c82';
@@ -2197,8 +2326,8 @@
     const hBytes = Math.ceil(hIds.length / 8);
     const sBytes = Math.ceil(sIds.length / 8);
     const aBytes = Math.ceil(aIds.length / 8);
-    const buf = new Uint8Array(6 + hBytes + sBytes + aBytes);
-    buf[0] = 1; // format v1
+    const buf = new Uint8Array(6 + hBytes * 2 + sBytes + aBytes);
+    buf[0] = 2; // format v2 (adds heroes5 bitmask)
     buf[1] = Math.max(0, Math.min(99, state.difficulty || 0));
     for (let i = 0; i < 4; i += 1) {
       const r0 = UPGRADE_ROWS[i * 2];
@@ -2217,6 +2346,7 @@
     writeBits(hIds, state.lit.heroes);
     writeBits(sIds, state.lit.souvenirs);
     writeBits(aIds, state.lit.antiques);
+    writeBits(hIds, state.lit.heroes5);
     return bytesToBase64Url(buf);
   }
 
@@ -2227,9 +2357,14 @@
       const id = btn.dataset.achId;
       if (!cat || !id || !state.lit[cat]) return;
       const lit = state.lit[cat].has(id);
+      const d5 = cat === 'heroes' && state.lit.heroes5.has(id);
       btn.classList.toggle('is-lit', lit);
+      btn.classList.toggle('is-diff5', d5);
       btn.setAttribute('aria-pressed', lit ? 'true' : 'false');
       applyBadgeBitmap(btn, lit);
+      const list = (state.data && state.data[cat]) || [];
+      const item = list.find((x) => x.id === id);
+      if (item) btn.title = badgeTitle(cat, item, cat === 'heroes' ? heroLevel(id) : lit);
     });
   }
 
@@ -2241,8 +2376,15 @@
       const hIds = sortedIds(d.heroes);
       const sIds = sortedIds(d.souvenirs);
       const aIds = sortedIds(d.antiques);
-      const expected = 6 + Math.ceil(hIds.length / 8) + Math.ceil(sIds.length / 8) + Math.ceil(aIds.length / 8);
-      if (buf.length !== expected || buf[0] !== 1) return false;
+      const hBytes = Math.ceil(hIds.length / 8);
+      const sBytes = Math.ceil(sIds.length / 8);
+      const aBytes = Math.ceil(aIds.length / 8);
+      const ver = buf[0];
+      const expectedV1 = 6 + hBytes + sBytes + aBytes;
+      const expectedV2 = expectedV1 + hBytes;
+      if ((ver === 1 && buf.length !== expectedV1) || (ver === 2 && buf.length !== expectedV2) || (ver !== 1 && ver !== 2)) {
+        return false;
+      }
 
       state.difficulty = Math.max(0, Math.min(99, buf[1]));
       for (let i = 0; i < 4; i += 1) {
@@ -2263,6 +2405,11 @@
       readBits(hIds, state.lit.heroes);
       readBits(sIds, state.lit.souvenirs);
       readBits(aIds, state.lit.antiques);
+      state.lit.heroes5.clear();
+      if (ver === 2) {
+        readBits(hIds, state.lit.heroes5);
+        state.lit.heroes5.forEach((id) => state.lit.heroes.add(id));
+      }
 
       state.loadedFromStorage = true;
       saveProgress();
