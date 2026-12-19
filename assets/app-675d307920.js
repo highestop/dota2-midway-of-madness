@@ -18,14 +18,15 @@
       tabSouvenirs: '纪念品',
       tabAugments: '技能',
       tabAchievements: '成就墙',
-      rarities: ['普通', '罕见', '稀有', '传说'],
+      tabGeneric: '通用强化',
+      rarities: ['普通', '罕见', '稀有', '传说', '远古'],
       augCountFmt: (n) => (n ? `${n} 条` : '无词条'),
       emptyAugments: '暂无技能强化词条',
       svAugTitle: '强化词条',
       skillAugSection: '技能强化词条',
       antAugSection: '适用通用强化词条',
       genericPill: '通用',
-      genericAmpLabel: '强化增幅器（同装备词条）',
+      genericAmpLabel: '强化增幅器',
       genericAmpShort: '强化增幅器',
       genericAmpTip: '与该专属词条镶嵌在同一件装备/古董槽位时，按比例放大该词条数值',
       genericItemStatLabel: '物品基础属性 / 被动',
@@ -33,22 +34,27 @@
       genericItemActiveLabel: '物品主动技能',
       genericItemActiveTip: '提升所镶嵌装备/古董的主动技能数值效果',
       genericItemChargeLabel: '主动额外使用点数',
-      genericItemChargeTip: '仅传说档：为所镶嵌装备/古董的主动技能增加 1 点额外充能',
+      genericItemChargeTip: '为所镶嵌装备/古董的主动技能提供额外充能次数（传说 +1，升级为远古后 +2）',
       genericItemAmpLabel: '强化增幅器（同装备其余词条）',
       genericItemAmpTip: '放大镶嵌在这件装备/古董内其余所有词条（含技能词条、纪念品词条与物品词条）的效果',
-      guideBarTitle: '词条镶嵌机制 & 通用 / 事件 / 邪异词条速查',
-      guideBarMeta: '4 通用物品 · 4 镶嵌工具 · 20 事件 NPC · 11 邪异词条',
-      guideToggleOpen: '展开',
-      guideToggleClose: '收起',
+      genPageTitle: '通用强化词条与镶嵌机制',
+      genPageSub: '除英雄技能与纪念品专属词条外，以下通用物品强化、镶嵌工具、事件房间 NPC 词条与邪异词条均作用于装备 / 古董槽位。',
+      genSecTiers: '强化品质等级（普通 → 远古 + 邪异）',
+      genSecTiersSub: '商店/宝箱/附魔卷轴最高直接掉落「传说」；「远古」为 5 级词条，仅可通过词条升级器、波戈或强化调校师由传说升级获得。',
       guideFlowCarrier: '装备 / 古董（提供槽位）',
       guideFlowTarget: '镶嵌 5 类词条：通用物品（强本件）· 技能（强技能）· 纪念品（强纪念品）· 事件 NPC / 邪异（全局）',
       guideFlowAmp: '强化增幅器：放大同件装备内其余所有词条',
       guideSecGeneric: '通用物品强化（4）',
+      guideSecGenericSub: '直接强化所镶嵌的这件装备或古董本身；鼠标悬浮数值胶囊可查看普通至远古 5 档品质。',
       guideSecTools: '镶嵌工具（4）',
-      guideSecNpc: '事件房间 NPC 词条（20）',
+      guideSecToolsSub: '用于提取、升级、复制或净化装备槽位中的强化词条。',
+      guideSecNpc: '事件房间 NPC 特殊词条（20）',
+      guideSecNpcSub: '游乐场事件房间获取的特殊词条，同样需镶嵌于装备槽位生效。',
       guideSecEldritch: '邪异负面词条（11 · 难度 3+）',
+      guideSecEldritchSub: '难度 3（宫廷小丑）起出现，装备携带时生效并随品质（普通 → 远古）递增，可用词条净化器清除。',
       guideReqActive: '需主动技能',
-      guideAllItems: '全部装备/古董',
+      guideAllItems: '全部装备 / 古董',
+      footerSrcMidwayWiki: 'Midway Wiki（图标与机制交叉核验）',
       skillSlot: { ultimate: '终极', innate: '先天', scepter: 'A 杖新增', shard: '魔晶新增' },
       modeBadge: { reworked: '奇境重做', changed: '奇境改动', numeric: '数值调整' },
       modeReplaces: (name) => `奇境改动 · 替换常规技能「${name}」`,
@@ -110,7 +116,8 @@
       tabSouvenirs: 'Souvenirs',
       tabAugments: 'Skills',
       tabAchievements: 'Trophies',
-      rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
+      tabGeneric: 'Augments',
+      rarities: ['Common', 'Uncommon', 'Rare', 'Legendary', 'Ancient'],
       augCountFmt: (n) => (n ? `${n}` : '0'),
       emptyAugments: 'No skill augments found',
       svAugTitle: 'Augments',
@@ -125,22 +132,27 @@
       genericItemActiveLabel: 'Active Ability',
       genericItemActiveTip: 'Increases active ability values of the socketed item or Antique',
       genericItemChargeLabel: 'Extra Active Charge',
-      genericItemChargeTip: 'Legendary only: grants +1 extra charge to the socketed item active ability',
+      genericItemChargeTip: 'Grants extra charges to the socketed item active ability (+1 Legendary, +2 when upgraded to Ancient)',
       genericItemAmpLabel: 'Augment Amplifier (Other Sockets)',
       genericItemAmpTip: 'Boosts every other augment socketed in the same item (Skill, Souvenir, or Item augments)',
-      guideBarTitle: 'Socketing Mechanics & Generic / Event / Eldritch Augments',
-      guideBarMeta: '4 Generic Item · 4 Socket Tools · 20 Event NPC · 11 Eldritch',
-      guideToggleOpen: 'Expand',
-      guideToggleClose: 'Collapse',
+      genPageTitle: 'Generic Augments & Socketing Guide',
+      genPageSub: 'Beyond hero-specific Skill and Souvenir augments, all generic item augments, socket tools, Event NPC affixes, and Eldritch curses operate inside item & Antique sockets.',
+      genSecTiers: 'Augment Rarity Tiers (Common → Ancient + Eldritch)',
+      genSecTiersSub: 'Shops, chests, and scrolls drop up to Legendary; Ancient (Tier 5) is upgrade-only via Augment Upgrader, Pogo, or Augment Tuner.',
       guideFlowCarrier: 'Items / Antiques (Socket Carriers)',
       guideFlowTarget: 'Socket 5 Augment Types: Generic Item (this item) · Skill (hero skill) · Souvenir (souvenir) · Event NPC / Eldritch (hero)',
       guideFlowAmp: 'Augment Amplifier: boosts all other augments in the same item',
       guideSecGeneric: 'Generic Item Augments (4)',
+      guideSecGenericSub: 'Boost the socketed item or Antique directly. Hover any pill to view rarity tiers through Ancient.',
       guideSecTools: 'Socket Tools (4)',
+      guideSecToolsSub: 'Extract, upgrade (including Legendary → Ancient), duplicate, or cleanse socketed augments.',
       guideSecNpc: 'Event NPC Augments (20)',
+      guideSecNpcSub: 'Special trade-off or global augments granted by Funhouse event NPCs; socket into any item.',
       guideSecEldritch: 'Eldritch Negative Augments (11 · Diff 3+)',
+      guideSecEldritchSub: 'Appear starting at Difficulty 3 (Jester), scaling across Common → Ancient until removed with Augment Cleanser.',
       guideReqActive: 'Active Items',
       guideAllItems: 'All Items / Antiques',
+      footerSrcMidwayWiki: 'Midway Wiki (Icons & Mechanics Cross-Ref)',
       skillSlot: { ultimate: 'Ultimate', innate: 'Innate', scepter: 'Scepter', shard: 'Shard' },
       modeBadge: { reworked: 'Mode Rework', changed: 'Mode Changed', numeric: 'Mode Tuned' },
       modeReplaces: (name) => `Mode Change · Replaces ${name}`,
@@ -220,33 +232,136 @@
     'item_dc_minotaur_horn',
   ]);
 
-  const GENERIC_AMP_TIERS = [null, '+15%', '+25%', '+35%'];
+  // Bundled official Valve in-game icons for generic augments, tools, rarity gears, and Event NPC affixes.
+  const AUG_ICONS = {
+    item_stat_bonus: './assets/augments/item_stat_bonus-95723c8f.png',
+    item_active_bonus: './assets/augments/item_active_bonus-dac24a8b.png',
+    item_extra_charge: './assets/augments/item_extra_charge-fe3cf4d7.png',
+    support_all: './assets/augments/support_all-cb1e1fcf.png',
+    tool_extract: './assets/augments/tool_extract-5c289a95.png',
+    tool_upgrade: './assets/augments/tool_upgrade-50037bb7.png',
+    tool_duplicate: './assets/augments/tool_duplicate-5f50ee73.png',
+    tool_cleanse: './assets/augments/tool_cleanse-c3875e2e.png',
+    gear_common: './assets/augments/gear_common-3fd3e1d4.png',
+    gear_uncommon: './assets/augments/gear_uncommon-ce753e69.png',
+    gear_rare: './assets/augments/gear_rare-275e8053.png',
+    gear_legendary: './assets/augments/gear_legendary-0b467a29.png',
+    gear_ancient: './assets/augments/gear_ancient-966da9f1.png',
+    gear_eldritch: './assets/augments/gear_eldritch-853cd7ab.png',
+    npc_grow: './assets/augments/npc_grow-f6a37782.png',
+    npc_shrink: './assets/augments/npc_shrink-8ff317d2.png',
+    npc_cdr: './assets/augments/npc_cdr-c75b372f.svg',
+    npc_aoe: './assets/augments/npc_aoe-ab3fd409.svg',
+    npc_glasscannon: './assets/augments/npc_glasscannon-347768f5.svg',
+    npc_hexed: './assets/augments/npc_hexed-7b3abd85.png',
+    npc_spell_amp: './assets/augments/npc_spell_amp-aa17249a.svg',
+    npc_magic_resist: './assets/augments/npc_magic_resist-8ee8a7ff.svg',
+    npc_plunge_str_agi: './assets/augments/npc_plunge_str_agi-5b8ea407.png',
+    npc_plunge_agi_int: './assets/augments/npc_plunge_agi_int-fe156478.png',
+    eldritch: './assets/augments/eldritch-3d845ed7.svg',
+  };
+
+  const AUGMENT_TIERS_META = [
+    {
+      cls: 't0',
+      icon: AUG_ICONS.gear_common,
+      zh: '普通',
+      en: 'Common',
+      lvl: 'T1',
+      oddsZh: '商店 ~61% · 卷轴 60%',
+      oddsEn: 'Shop ~61% · Scroll 60%',
+      howZh: '商店（500 金 / 附带 250 金）、宝箱、附魔卷轴',
+      howEn: 'Shop (500g / 250g socketed), chests, enchantment scrolls',
+    },
+    {
+      cls: 't1',
+      icon: AUG_ICONS.gear_uncommon,
+      zh: '罕见',
+      en: 'Uncommon',
+      lvl: 'T2',
+      oddsZh: '商店 30% · 卷轴 25%',
+      oddsEn: 'Shop 30% · Scroll 25%',
+      howZh: '商店（第 2 回合起，1000 / 500 金）、宝箱、卷轴',
+      howEn: 'Shop (Round 2+, 1000g / 500g), chests, scrolls',
+    },
+    {
+      cls: 't2',
+      icon: AUG_ICONS.gear_rare,
+      zh: '稀有',
+      en: 'Rare',
+      lvl: 'T3',
+      oddsZh: '商店 8% · 卷轴 12.5%',
+      oddsEn: 'Shop 8% · Scroll 12.5%',
+      howZh: '商店（第 2 回合起，1600 / 800 金）、宝箱、卷轴',
+      howEn: 'Shop (Round 2+, 1600g / 800g), chests, scrolls',
+    },
+    {
+      cls: 't3',
+      icon: AUG_ICONS.gear_legendary,
+      zh: '传说',
+      en: 'Legendary',
+      lvl: 'T4',
+      oddsZh: '商店 1% 保底递增 · 卷轴 2.5%',
+      oddsEn: 'Shop 1% escalating · Scroll 2.5%',
+      howZh: '商店（2400 / 1200 金，升级树可翻倍概率）、宝箱',
+      howEn: 'Shop (2400g / 1200g, ×2 with Upgrade Tree), chests',
+    },
+    {
+      cls: 't4',
+      icon: AUG_ICONS.gear_ancient,
+      zh: '远古',
+      en: 'Ancient',
+      lvl: 'T5',
+      oddsZh: '仅升级获取（无法直接刷出）',
+      oddsEn: 'Upgrade-only (no direct drop)',
+      howZh: '对传说词条使用「词条升级器」/ 波戈 / 强化调校师升级获得',
+      howEn: 'Upgrade a Legendary augment via Augment Upgrader, Pogo, or Augment Tuner',
+    },
+    {
+      cls: 'eld',
+      icon: AUG_ICONS.gear_eldritch,
+      zh: '邪异',
+      en: 'Eldritch',
+      lvl: '诅咒',
+      lvlEn: 'Curse',
+      oddsZh: '难度 3（宫廷小丑）起出现',
+      oddsEn: 'Appears from Diff 3 (Jester)',
+      howZh: '附着在普通词条或独占槽位；可用「词条净化器」清除',
+      howEn: 'Taints normal augments or fills a socket; remove with Augment Cleanser',
+    },
+  ];
+
+  const GENERIC_AMP_TIERS = [null, '+15%', '+25%', '+35%', '+45%'];
 
   // Official AffixPool="Item" active augments from npc_items_affixes.txt & dark_carnival_game_mode.vdata.
   const GENERIC_ITEM_AUGMENTS = [
     {
       id: 'item_stat_bonus',
+      icon: AUG_ICONS.item_stat_bonus,
       requiresActive: false,
       labelKey: 'genericItemStatLabel',
       tipKey: 'genericItemStatTip',
-      tiers: ['+25%', '+50%', '+75%', '+100%'],
+      tiers: ['+25%', '+50%', '+75%', '+100%', '+125%'],
     },
     {
       id: 'item_active_bonus',
+      icon: AUG_ICONS.item_active_bonus,
       requiresActive: true,
       labelKey: 'genericItemActiveLabel',
       tipKey: 'genericItemActiveTip',
-      tiers: ['+30%', '+55%', '+80%', '+105%'],
+      tiers: ['+30%', '+55%', '+80%', '+105%', '+130%'],
     },
     {
       id: 'item_extra_charge',
+      icon: AUG_ICONS.item_extra_charge,
       requiresActive: true,
       labelKey: 'genericItemChargeLabel',
       tipKey: 'genericItemChargeTip',
-      tiers: [null, null, null, '+1'],
+      tiers: [null, null, null, '+1', '+2'],
     },
     {
       id: 'support_all',
+      icon: AUG_ICONS.support_all,
       requiresActive: false,
       labelKey: 'genericItemAmpLabel',
       tipKey: 'genericItemAmpTip',
@@ -257,24 +372,28 @@
   // Official socket tools from npc_items_custom.txt.
   const SOCKET_TOOLS = [
     {
+      icon: AUG_ICONS.tool_extract,
       zh: '词条提取器',
       en: 'Augment Extractor',
       descZh: '将已镶嵌的词条从装备槽位取下并放回背包。',
       descEn: 'Removes a socketed augment from an item and returns it to your inventory.',
     },
     {
+      icon: AUG_ICONS.tool_upgrade,
       zh: '词条升级器',
       en: 'Augment Upgrader',
-      descZh: '提升指定词条的稀有度（普通 → 罕见 → 稀有 → 传说）。',
-      descEn: 'Upgrades the rarity tier of a selected augment.',
+      descZh: '提升指定词条 1 级稀有度（普通 → 罕见 → 稀有 → 传说 → 远古）。',
+      descEn: 'Upgrades a selected augment by 1 rarity tier (Common → Uncommon → Rare → Legendary → Ancient).',
     },
     {
+      icon: AUG_ICONS.tool_duplicate,
       zh: '词条复制器',
       en: 'Augment Duplicator',
       descZh: '复制一个指定的强化词条。',
       descEn: 'Creates a duplicate copy of a selected augment.',
     },
     {
+      icon: AUG_ICONS.tool_cleanse,
       zh: '词条净化器',
       en: 'Augment Cleanser',
       descZh: '清除普通词条附带的邪异效果；若对纯邪异词条使用则将其直接摧毁。',
@@ -282,35 +401,74 @@
     },
   ];
 
-  // Official 20 Event NPC affixes from npc_items_affixes_event_npcs.txt (grouped cleanly into 8 entries).
+  // Official 20 Event NPC affixes from npc_items_affixes_event_npcs.txt (10 clean icon cards).
   const EVENT_NPC_AUGMENTS = [
-    { zh: '小小 · 变大', en: 'Tiny · Grow', valZh: '+25% 最大生命 / -15 移速', valEn: '+25% Max HP / -15 Move Speed' },
-    { zh: '小小 · 变小', en: 'Tiny · Shrink', valZh: '+65 移速 / -10% 最大生命', valEn: '+65 Move Speed / -10% Max HP' },
-    { zh: '基诺 · 冷却缩减', en: "Keeno's Cooldown Reduction", valZh: '+9% 冷却缩减 / -30 作用范围', valEn: '+9% Cooldown Reduction / -30 AoE' },
-    { zh: '基诺 · 作用范围', en: "Keeno's Area of Effect", valZh: '+65 作用范围 / -8% 冷却缩减', valEn: '+65 AoE / -8% Cooldown Reduction' },
-    { zh: '玻璃大炮', en: 'Glass Cannon', valZh: '+10% 造成伤害 / +10% 受到伤害', valEn: '+10% Outgoing / +10% Incoming Damage' },
-    { zh: '斯普拉希 · 深潜 / 溅射（12 组合）', en: 'Splashy · Plunge / Splash (12 combos)', valZh: '深潜 +30 / -20 属性；溅射 +10 / -5 属性（力/敏/智互换）', valEn: 'Plunge +30/-20 or Splash +10/-5 (STR/AGI/INT pairs)' },
-    { zh: '生命掮客 · 诅咒交易', en: 'Life Broker · Hexed Bargain', valZh: '-10% 商店价格 / -15% 最大魔法', valEn: '-10% Shop Cost / -15% Max Mana' },
-    { zh: '扎皮 · 法强 / 魔抗（2 种）', en: "Zappy's Spell Amp / Magic Resist (2)", valZh: '+8% 技能增强 或 +15% 魔法抗性', valEn: '+8% Spell Amp or +15% Magic Resistance' },
+    { icon: AUG_ICONS.npc_grow, zh: '小小 · 变大', en: 'Tiny · Grow', valZh: '+25% 最大生命 · -15 移动速度', valEn: '+25% Max HP · -15 Move Speed' },
+    { icon: AUG_ICONS.npc_shrink, zh: '小小 · 变小', en: 'Tiny · Shrink', valZh: '+65 移动速度 · -10% 最大生命', valEn: '+65 Move Speed · -10% Max HP' },
+    { icon: AUG_ICONS.npc_cdr, isSvg: true, zh: '基诺 · 冷却缩减', en: "Keeno's Cooldown Reduction", valZh: '+9% 冷却缩减 · -30 作用范围', valEn: '+9% Cooldown Reduction · -30 AoE' },
+    { icon: AUG_ICONS.npc_aoe, isSvg: true, zh: '基诺 · 作用范围', en: "Keeno's Area of Effect", valZh: '+65 作用范围 · -8% 冷却缩减', valEn: '+65 AoE · -8% Cooldown Reduction' },
+    { icon: AUG_ICONS.npc_glasscannon, isSvg: true, zh: '玻璃大炮', en: 'Glass Cannon', valZh: '+10% 造成伤害 · +10% 受到伤害', valEn: '+10% Outgoing · +10% Incoming Damage' },
+    { icon: AUG_ICONS.npc_hexed, zh: '生命掮客 · 诅咒交易', en: 'Life Broker · Hexed Bargain', valZh: '-10% 商店价格 · -15% 最大魔法', valEn: '-10% Shop Cost · -15% Max Mana' },
+    { icon: AUG_ICONS.npc_spell_amp, isSvg: true, zh: '扎皮 · 技能增强', en: "Zappy's Spell Amplification", valZh: '+8% 技能增强', valEn: '+8% Spell Amplification' },
+    { icon: AUG_ICONS.npc_magic_resist, isSvg: true, zh: '扎皮 · 魔法抗性', en: "Zappy's Magic Resistance", valZh: '+15% 魔法抗性', valEn: '+15% Magic Resistance' },
+    { icon: AUG_ICONS.npc_plunge_str_agi, zh: '斯普拉希 · 深潜（6 组合）', en: 'Splashy · Plunge (6 pairs)', valZh: '+30 指定属性 · -20 另一属性（力/敏/智互换）', valEn: '+30 one stat · -20 another (STR/AGI/INT pairs)' },
+    { icon: AUG_ICONS.npc_plunge_agi_int, zh: '斯普拉希 · 溅射（6 组合）', en: 'Splashy · Splash (6 pairs)', valZh: '+10 指定属性 · -5 另一属性（力/敏/智互换）', valEn: '+10 one stat · -5 another (STR/AGI/INT pairs)' },
   ];
 
-  // Official 11 Eldritch negative augments from dark_carnival_game_mode_modifiers.vdata (base + per-rarity step).
+  // Official 11 Eldritch negative augments from dark_carnival_game_mode_modifiers.vdata (Common → Ancient).
   const ELDRITCH_AUGMENTS = [
-    { zh: '移动速度', en: 'Move Speed', tiers: ['-4', '-8', '-12', '-16'] },
-    { zh: '攻击力', en: 'Attack Damage', tiers: ['-5', '-10', '-15', '-20'] },
-    { zh: '技能增强', en: 'Spell Amp', tiers: ['-1%', '-2%', '-3%', '-4%'] },
-    { zh: '攻击速度', en: 'Attack Speed', tiers: ['-5', '-10', '-15', '-20'] },
-    { zh: '最大生命', en: 'Max Health', tiers: ['-30', '-60', '-90', '-120'] },
-    { zh: '最大魔法', en: 'Max Mana', tiers: ['-30', '-60', '-90', '-120'] },
-    { zh: '商店物品涨价', en: 'Item Cost Increase', tiers: ['+1%', '+2%', '+3%', '+4%'] },
-    { zh: '力量', en: 'Strength', tiers: ['-3', '-6', '-9', '-12'] },
-    { zh: '敏捷', en: 'Agility', tiers: ['-3', '-6', '-9', '-12'] },
-    { zh: '智力', en: 'Intelligence', tiers: ['-3', '-6', '-9', '-12'] },
-    { zh: '全属性', en: 'All Stats', tiers: ['-2', '-4', '-6', '-8'] },
+    { zh: '移动速度', en: 'Move Speed', tiers: ['-4', '-8', '-12', '-16', '-20'] },
+    { zh: '攻击力', en: 'Attack Damage', tiers: ['-5', '-10', '-15', '-20', '-25'] },
+    { zh: '技能增强', en: 'Spell Amp', tiers: ['-1%', '-2%', '-3%', '-4%', '-5%'] },
+    { zh: '攻击速度', en: 'Attack Speed', tiers: ['-5', '-10', '-15', '-20', '-25'] },
+    { zh: '最大生命', en: 'Max Health', tiers: ['-30', '-60', '-90', '-120', '-150'] },
+    { zh: '最大魔法', en: 'Max Mana', tiers: ['-30', '-60', '-90', '-120', '-150'] },
+    { zh: '商店物品涨价', en: 'Item Cost Increase', tiers: ['+1%', '+2%', '+3%', '+4%', '+5%'] },
+    { zh: '力量', en: 'Strength', tiers: ['-3', '-6', '-9', '-12', '-15'] },
+    { zh: '敏捷', en: 'Agility', tiers: ['-3', '-6', '-9', '-12', '-15'] },
+    { zh: '智力', en: 'Intelligence', tiers: ['-3', '-6', '-9', '-12', '-15'] },
+    { zh: '全属性', en: 'All Stats', tiers: ['-2', '-4', '-6', '-8', '-10'] },
   ];
+
+  function parseTierNum(raw) {
+    if (!raw) return null;
+    const m = /^([+-]?)(\d+(?:\.\d+)?)(.*)$/.exec(String(raw).trim());
+    if (!m) return null;
+    const sign = m[1] === '-' ? -1 : 1;
+    return { signChar: m[1], val: sign * parseFloat(m[2]), suffix: m[3] || '' };
+  }
+
+  function formatExtrapolatedNum(n) {
+    const r = Math.round(n * 100) / 100;
+    return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/\.?0+$/, '');
+  }
+
+  // Mirror Dota 2 Source 2 linear extrapolation for Tier 5 Ancient (upgrade-only from Legendary).
+  function calcAncientTier(tiers) {
+    if (!Array.isArray(tiers) || tiers.length !== 4) return null;
+    const t3 = parseTierNum(tiers[3]);
+    if (!t3) return null;
+    const t2 = parseTierNum(tiers[2]);
+    const t1 = parseTierNum(tiers[1]);
+    const t0 = parseTierNum(tiers[0]);
+    let step = 0;
+    if (t2 && t3.val !== t2.val) {
+      step = t3.val - t2.val;
+    } else if (t1 && t3.val !== t1.val) {
+      step = (t3.val - t1.val) / 2;
+    } else if (!t2 && !t1 && !t0) {
+      step = t3.val;
+    } else {
+      return null;
+    }
+    const nextVal = t3.val + step;
+    const prefix = nextVal > 0 && t3.signChar === '+' ? '+' : '';
+    return `${prefix}${formatExtrapolatedNum(nextVal)}${t3.suffix}`;
+  }
 
   function renderTierPills(tiers, tr) {
-    return tiers
+    const full = Array.isArray(tiers) && tiers.length === 4 ? [...tiers, calcAncientTier(tiers)] : (tiers || []);
+    return full
       .map((val, idx) => {
         if (!val) return '';
         const rName = tr.rarities[idx] || '';
@@ -324,7 +482,7 @@
     const itemCls = compact ? 'sv-aug-item is-generic' : 'aug-item is-generic';
     return `<div class="${itemCls}" title="${esc(tr.genericAmpTip)}">
       <div class="aug-stat-row">
-        <span class="aug-stat-label aug-label-with-tag"><span class="aug-generic-tag">${esc(tr.genericPill)}</span><span>${esc(label)}</span></span>
+        <span class="aug-stat-label aug-label-with-tag"><img class="aug-row-ico" src="${esc(AUG_ICONS.support_all)}" alt="" decoding="async"><span class="aug-generic-tag">${esc(tr.genericPill)}</span><span>${esc(label)}</span></span>
         <div class="tier-pills">${renderTierPills(GENERIC_AMP_TIERS, tr)}</div>
       </div>
     </div>`;
@@ -336,7 +494,7 @@
     const rowsHtml = applicable
       .map((g) => `<div class="aug-item is-generic" title="${esc(tr[g.tipKey])}">
         <div class="aug-stat-row">
-          <span class="aug-stat-label aug-label-with-tag"><span class="aug-generic-tag">${esc(tr.genericPill)}</span><span>${esc(tr[g.labelKey])}</span></span>
+          <span class="aug-stat-label aug-label-with-tag"><img class="aug-row-ico" src="${esc(g.icon)}" alt="" decoding="async"><span class="aug-generic-tag">${esc(tr.genericPill)}</span><span>${esc(tr[g.labelKey])}</span></span>
           <div class="tier-pills">${renderTierPills(g.tiers, tr)}</div>
         </div>
       </div>`)
@@ -350,53 +508,69 @@
     </div>`;
   }
 
-  function buildGenericAugmentGuide(tr) {
+  function buildGenericAugmentsTab(tr) {
     const isEn = state.lang === 'en';
-    const el = document.createElement('details');
-    el.className = 'generic-aug-guide';
+    const wrap = document.createElement('div');
+    wrap.className = 'gen-page';
+
+    const tierCards = AUGMENT_TIERS_META.map((tm) => `
+      <div class="gen-tier-card is-${tm.cls}">
+        <div class="gen-tier-head">
+          <span class="gen-tier-ico"><img src="${esc(tm.icon)}" alt="" decoding="async"></span>
+          <div class="gen-tier-head-txt">
+            <div class="gen-tier-name-row">
+              <span class="gen-tier-name">${esc(isEn ? tm.en : tm.zh)}</span>
+              <span class="gen-tier-lvl">${esc(isEn && tm.lvlEn ? tm.lvlEn : tm.lvl)}</span>
+            </div>
+            <div class="gen-tier-odds">${esc(isEn ? tm.oddsEn : tm.oddsZh)}</div>
+          </div>
+        </div>
+        <div class="gen-tier-how">${esc(isEn ? tm.howEn : tm.howZh)}</div>
+      </div>`).join('');
 
     const genericCards = GENERIC_ITEM_AUGMENTS.map((g) => `
-      <div class="guide-aug-card">
-        <div class="guide-aug-top">
-          <span class="guide-aug-name">${esc(tr[g.labelKey])}</span>
-          <span class="guide-scope-pill${g.requiresActive ? ' is-active-only' : ''}">${esc(g.requiresActive ? tr.guideReqActive : tr.guideAllItems)}</span>
+      <article class="gen-card">
+        <div class="gen-card-head">
+          <span class="gen-card-ico"><img src="${esc(g.icon)}" alt="" decoding="async"></span>
+          <div class="gen-card-title-wrap">
+            <div class="gen-card-title">${esc(tr[g.labelKey])}</div>
+            <span class="guide-scope-pill${g.requiresActive ? ' is-active-only' : ''}">${esc(g.requiresActive ? tr.guideReqActive : tr.guideAllItems)}</span>
+          </div>
         </div>
-        <div class="guide-aug-desc">${esc(tr[g.tipKey])}</div>
-        <div class="tier-pills">${renderTierPills(g.tiers, tr)}</div>
-      </div>`).join('');
+        <p class="gen-card-desc">${esc(tr[g.tipKey])}</p>
+        <div class="gen-card-pills"><div class="tier-pills">${renderTierPills(g.tiers, tr)}</div></div>
+      </article>`).join('');
 
     const toolCards = SOCKET_TOOLS.map((tool) => `
-      <div class="guide-mini-card">
-        <div class="guide-mini-name">${esc(isEn ? tool.en : tool.zh)}</div>
-        <div class="guide-mini-desc">${esc(isEn ? tool.descEn : tool.descZh)}</div>
-      </div>`).join('');
+      <article class="gen-card is-tool">
+        <div class="gen-card-head">
+          <span class="gen-card-ico is-tool"><img src="${esc(tool.icon)}" alt="" decoding="async"></span>
+          <div class="gen-card-title">${esc(isEn ? tool.en : tool.zh)}</div>
+        </div>
+        <p class="gen-card-desc">${esc(isEn ? tool.descEn : tool.descZh)}</p>
+      </article>`).join('');
 
-    const npcRows = EVENT_NPC_AUGMENTS.map((n) => `
-      <div class="guide-mini-card">
-        <div class="guide-mini-name">${esc(isEn ? n.en : n.zh)}</div>
-        <div class="guide-mini-desc is-num">${esc(isEn ? n.valEn : n.valZh)}</div>
-      </div>`).join('');
+    const npcCards = EVENT_NPC_AUGMENTS.map((n) => `
+      <article class="gen-npc-card">
+        <span class="gen-npc-ico${n.isSvg ? ' is-svg' : ''}"><img src="${esc(n.icon)}" alt="" decoding="async"></span>
+        <div class="gen-npc-txt">
+          <div class="gen-npc-name">${esc(isEn ? n.en : n.zh)}</div>
+          <div class="gen-npc-val">${esc(isEn ? n.valEn : n.valZh)}</div>
+        </div>
+      </article>`).join('');
 
     const eldRows = ELDRITCH_AUGMENTS.map((e) => `
       <div class="guide-eld-row">
-        <span class="guide-eld-label">${esc(isEn ? e.en : e.zh)}</span>
+        <span class="guide-eld-head"><img class="guide-eld-ico" src="${esc(AUG_ICONS.eldritch)}" alt="" decoding="async"><span class="guide-eld-label">${esc(isEn ? e.en : e.zh)}</span></span>
         <div class="tier-pills">${renderTierPills(e.tiers, tr)}</div>
       </div>`).join('');
 
-    el.innerHTML = `
-      <summary class="generic-aug-summary">
-        <span class="generic-aug-sum-left">
-          <span class="generic-aug-sum-ico">${UI_SVGS.sparkle}</span>
-          <span class="generic-aug-sum-title">${esc(tr.guideBarTitle)}</span>
-          <span class="generic-aug-sum-meta">${esc(tr.guideBarMeta)}</span>
-        </span>
-        <span class="generic-aug-sum-toggle">
-          <span class="lbl-open">${esc(tr.guideToggleOpen)}</span>
-          <span class="lbl-close">${esc(tr.guideToggleClose)}</span>
-          <span class="guide-chev" aria-hidden="true">${UI_SVGS.chevron}</span>
-        </span>
-      </summary>
-      <div class="generic-aug-body">
+    wrap.innerHTML = `
+      <section class="gen-section gen-hero-sec">
+        <div class="gen-sec-head">
+          <h2 class="gen-page-title">${esc(tr.genPageTitle)}</h2>
+          <p class="gen-page-sub">${esc(tr.genPageSub)}</p>
+        </div>
         <div class="guide-flow">
           <span class="guide-flow-chip is-carrier">${esc(tr.guideFlowCarrier)}</span>
           <span class="guide-flow-arrow" aria-hidden="true">←</span>
@@ -404,24 +578,41 @@
           <span class="guide-flow-arrow" aria-hidden="true">·</span>
           <span class="guide-flow-chip is-amp">${esc(tr.guideFlowAmp)}</span>
         </div>
-        <div class="guide-block">
-          <div class="guide-block-title">${esc(tr.guideSecGeneric)}</div>
-          <div class="guide-grid-4">${genericCards}</div>
+        <div class="gen-sub-head">
+          <h3 class="gen-sub-title">${esc(tr.genSecTiers)}</h3>
+          <p class="gen-sub-desc">${esc(tr.genSecTiersSub)}</p>
         </div>
-        <div class="guide-block">
-          <div class="guide-block-title">${esc(tr.guideSecTools)}</div>
-          <div class="guide-grid-4">${toolCards}</div>
+        <div class="gen-tier-grid">${tierCards}</div>
+      </section>
+      <section class="gen-section">
+        <div class="gen-sub-head">
+          <h3 class="gen-sub-title">${esc(tr.guideSecGeneric)}</h3>
+          <p class="gen-sub-desc">${esc(tr.guideSecGenericSub)}</p>
         </div>
-        <div class="guide-block">
-          <div class="guide-block-title">${esc(tr.guideSecNpc)}</div>
-          <div class="guide-grid-4">${npcRows}</div>
+        <div class="gen-grid-2">${genericCards}</div>
+      </section>
+      <section class="gen-section">
+        <div class="gen-sub-head">
+          <h3 class="gen-sub-title">${esc(tr.guideSecTools)}</h3>
+          <p class="gen-sub-desc">${esc(tr.guideSecToolsSub)}</p>
         </div>
-        <div class="guide-block">
-          <div class="guide-block-title is-eldritch">${esc(tr.guideSecEldritch)}</div>
-          <div class="guide-eld-grid">${eldRows}</div>
+        <div class="gen-grid-4">${toolCards}</div>
+      </section>
+      <section class="gen-section">
+        <div class="gen-sub-head">
+          <h3 class="gen-sub-title">${esc(tr.guideSecNpc)}</h3>
+          <p class="gen-sub-desc">${esc(tr.guideSecNpcSub)}</p>
         </div>
-      </div>`;
-    return el;
+        <div class="gen-npc-grid">${npcCards}</div>
+      </section>
+      <section class="gen-section is-eldritch">
+        <div class="gen-sub-head">
+          <h3 class="gen-sub-title is-eldritch">${esc(tr.guideSecEldritch)}</h3>
+          <p class="gen-sub-desc">${esc(tr.guideSecEldritchSub)}</p>
+        </div>
+        <div class="guide-eld-grid">${eldRows}</div>
+      </section>`;
+    return wrap;
   }
 
   // Safely render skill descriptions while preserving <mark class="dc-change"> and <strong> tags.
@@ -461,16 +652,20 @@
   let scrollSaveTimer = 0;
   let isRestoringScroll = false;
 
+  function isModeWideTab(tab) {
+    return tab === 'achievements' || tab === 'generic';
+  }
+
   function normalizeTab(raw) {
     const k = String(raw || '').toLowerCase();
-    if (k === 'achievements' || k === 'skills' || k === 'souvenirs' || k === 'antiques') return k;
+    if (k === 'achievements' || k === 'skills' || k === 'souvenirs' || k === 'antiques' || k === 'generic') return k;
     if (k === 'heroes' || k === 'augments') return 'skills';
     return 'achievements';
   }
 
   function buildHash(heroId, subtab) {
     const tab = normalizeTab(subtab);
-    return tab === 'achievements' ? '#tab=achievements' : `#hero=${heroId}&tab=${tab}`;
+    return isModeWideTab(tab) ? `#tab=${tab}` : `#hero=${heroId}&tab=${tab}`;
   }
 
   function snapshotScrollY() {
@@ -522,7 +717,10 @@
     tabAugCount: null,
     tabAchBtn: null,
     tabAchLabel: null,
+    tabGenBtn: null,
+    tabGenLabel: null,
     achHost: null,
+    genPanels: new Map(),
     panelCache: new Map(),  // `${lang}:${heroId}:${subtab}` -> { root, cards, emptyEl }
   };
 
@@ -677,6 +875,8 @@
           <a href="https://store.steampowered.com/app/570/Dota_2/" target="_blank" rel="noopener noreferrer">${esc(tr.footerSrcSteamCdn)}</a>
           <span>·</span>
           <a href="https://dota2-event-guide.momen.vip/" target="_blank" rel="noopener noreferrer">${esc(tr.footerSrcMomen)}</a>
+          <span>·</span>
+          <a href="https://midwaywiki.com/" target="_blank" rel="noopener noreferrer">${esc(tr.footerSrcMidwayWiki)}</a>
         </div>
         <div class="footer-disclaimer">${esc(tr.footerDisclaimer)}</div>`;
     }
@@ -746,6 +946,8 @@
     dom.tabAugCount = el('tab-aug-count');
     dom.tabAchBtn = el('tab-ach-btn');
     dom.tabAchLabel = el('tab-ach-label');
+    dom.tabGenBtn = el('tab-gen-btn');
+    dom.tabGenLabel = el('tab-gen-label');
     dom.tabsBound = true;
   }
 
@@ -1263,7 +1465,6 @@
     if (subtab === 'antiques') {
       root.className = 'antiques-list';
       emptyEl.textContent = tr.emptyAntiques;
-      root.appendChild(buildGenericAugmentGuide(tr));
       const list = heroAntiques(hero);
       const onPage = new Set(list.map((x) => x.id));
       list.forEach((a) => {
@@ -1453,13 +1654,7 @@
             const statRows = aug.stats
               .map((st) => {
                 const lbl = state.lang === 'en' ? st.labelEn : st.label;
-                const pills = st.tiers
-                  .map((val, idx) => {
-                    if (!val) return '';
-                    const rName = tr.rarities[idx] || '';
-                    return `<span class="tier-pill t${idx}" tabindex="0" aria-label="${esc(rName)} ${esc(val)}">${esc(val)}<span class="tier-tip t${idx}" role="tooltip">${esc(rName)}</span></span>`;
-                  })
-                  .join('');
+                const pills = renderTierPills(st.tiers, tr);
                 return `<div class="aug-stat-row"><span class="aug-stat-label">${esc(lbl)}</span><div class="tier-pills">${pills}</div></div>`;
               })
               .join('');
@@ -1568,6 +1763,7 @@
     dom.tabSvLabel.textContent = tr.tabSouvenirs;
     dom.tabAugLabel.textContent = tr.tabAugments;
     if (dom.tabAchLabel) dom.tabAchLabel.textContent = tr.tabAchievements;
+    if (dom.tabGenLabel) dom.tabGenLabel.textContent = tr.tabGeneric;
 
     const heroAnts = heroAntiques(hero);
     const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
@@ -1581,6 +1777,7 @@
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
     dom.tabAugBtn.classList.toggle('active', state.subtab === 'skills');
     if (dom.tabAchBtn) dom.tabAchBtn.classList.toggle('active', state.subtab === 'achievements');
+    if (dom.tabGenBtn) dom.tabGenBtn.classList.toggle('active', state.subtab === 'generic');
 
     const heroAbs = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || heroSkills;
     preloadUrls(heroAbs.map((sk) => sk.icon));
@@ -1596,10 +1793,11 @@
     if (!hero) return;
 
     updateTopTabs(hero);
+    const modeWide = isModeWideTab(state.subtab);
     const roster = el('hero-roster');
-    if (roster) roster.hidden = state.subtab === 'achievements';
+    if (roster) roster.hidden = modeWide;
     const stageEl = document.querySelector('.hero-stage');
-    if (stageEl) stageEl.classList.toggle('is-achievements', state.subtab === 'achievements');
+    if (stageEl) stageEl.classList.toggle('is-achievements', modeWide);
 
     const host = el('stage-content');
     if (state.subtab === 'achievements') {
@@ -1615,6 +1813,17 @@
           lang: state.lang,
           onNavigate: navigateFromAchievement,
         });
+      }
+      return;
+    }
+    if (state.subtab === 'generic') {
+      let genEl = dom.genPanels.get(state.lang);
+      if (!genEl) {
+        genEl = buildGenericAugmentsTab(t());
+        dom.genPanels.set(state.lang, genEl);
+      }
+      if (host.firstElementChild !== genEl) {
+        host.replaceChildren(genEl);
       }
       return;
     }
@@ -1638,7 +1847,7 @@
     if (hasHero) {
       state.selectedHeroId = m[1];
     }
-    const tm = /tab=(antiques|souvenirs|skills|heroes|augments|achievements)/i.exec(h);
+    const tm = /tab=(antiques|souvenirs|skills|heroes|augments|achievements|generic)/i.exec(h);
     if (tm) state.subtab = normalizeTab(tm[1]);
     else if (importedSync) state.subtab = 'achievements';
     else if (hasHero) state.subtab = 'skills';
@@ -1695,7 +1904,7 @@
         state.subtab = nextTab;
         renderStage();
         measureStickyTopbar();
-        if (nextTab !== 'achievements') revealActiveHero();
+        if (!isModeWideTab(nextTab)) revealActiveHero();
         restoreScrollY(savedY);
         return;
       }
@@ -1728,7 +1937,7 @@
       updateHeroRosterState();
       renderStage();
       measureStickyTopbar();
-      if (state.subtab !== 'achievements') revealActiveHero();
+      if (!isModeWideTab(state.subtab)) revealActiveHero();
       restoreScrollY(targetY);
     });
 

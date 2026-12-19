@@ -14,7 +14,7 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ### 1. Navigation & Language
 
-- **Switch tabs**: Navigate across `Trophies` (`成就墙`, default), `Skills` (`技能`), `Souvenirs`, and `Antiques` from the single-row top bar. Hero badge counts update per hero on hero-scoped tabs.
+- **Switch tabs**: Navigate across `Trophies` (`成就墙`, default), `Skills` (`技能`), `Souvenirs`, `Antiques`, and `Augments` (`通用强化`) from the single-row top bar. Hero badge counts update per hero on hero-scoped tabs.
 - **Select any hero**: On `Skills`, `Souvenirs`, and `Antiques`, pick from all `31` playable heroes in the top portrait roster.
 - **Switch language (`中文 / EN`)**: Toggle instantly between official Chinese and English localization; your choice is saved locally.
 - **Share direct links & browser history**: URL hashes preserve the active tab and hero (for example, `#tab=achievements` or `#hero=timbersaw&tab=skills`), and browser Back/Forward remembers each tab's exact scroll position.
@@ -37,20 +37,24 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
     - Mode-changed abilities carry warm amber badges (`Mode Rework`, `Mode Changed`, or `Mode Tuned`).
     - Replaced abilities display a top banner naming the regular Dota 2 skill they replace, and heroes with removed skills (such as Oracle and Spirit Breaker) show a top notice banner.
     - Modified mechanics inside skill and Scepter/Shard descriptions are highlighted inline, while changed cooldowns, mana costs, cast ranges, and stat values show strikethrough regular-mode baselines (`Reg ...`) or `New` tags.
-- **Vertical card flow with hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `555` color-coded 4-tier Skill Augments vertically; hover or focus any tier pill to see its exact rarity (`Common`, `Uncommon`, `Rare`, `Legendary`).
+- **Vertical card flow with 5-tier hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `555` color-coded Skill Augments vertically across all 5 tiers (`Common`, `Uncommon`, `Rare`, `Legendary`, and upgrade-only `Ancient`), plus the applicable generic `Augment Amplifier` row; hover or focus any tier pill to see its exact rarity.
 
 ### 4. Souvenirs (`Souvenirs`)
 
 - Browse all `184` active Souvenirs eligible for the selected hero; each card's top-right icon distinguishes its pool (`Hero`, `Shared`, `Flex`).
-- Each card shows structured stats, full passive/active effects, and inline **Souvenir Augments** with hover rarity tooltips at the bottom.
+- Each card shows structured stats, full passive/active effects, and inline **Souvenir Augments** (5 tiers including `Ancient`) plus the generic `Augment Amplifier` row at the bottom.
 
 ### 5. Antiques (`Antiques`)
 
-- View every craftable Antique for the selected hero in a flat list with component icons, individual gold prices, recipe cost, and total cost (`component + ... + recipe = total`).
+- View every craftable Antique for the selected hero in a flat list with component icons, individual gold prices, recipe cost, total cost (`component + ... + recipe = total`), and applicable **Generic Item Augments** (all 4 for active-cooldown Antiques; Base Stats/Passives + Augment Amplifier for passive/toggle Antiques).
 - **Interactive crafting tree popovers**:
     - Hover any non-scroll item to inspect its attributes, sub-recipe, and `Also builds into` upgrades.
     - Click regular items inside a card or popover to pin the popover and step deeper through multi-level crafting trees.
     - Click an Antique belonging to the current hero to jump directly to its card; click an off-hero Antique under `Also builds into` to view all eligible heroes and jump straight to that hero's Antique card.
+
+### 6. Generic Augments & Socketing (`Augments` / `通用强化`)
+
+- Mode-wide reference tab with official in-game icons covering the item socketing flow, all **6 augment rarity gears** (`Common` through upgrade-only `Ancient` + `Eldritch` curse) with drop odds and shop costs, the **4 Generic Item Augments**, **4 Socket Tools** (Extractor, Upgrader, Duplicator, Cleanser), **20 Event NPC Augments**, and **11 Eldritch Negative Augments** (Diff 3+, scaling through `Ancient`).
 
 ## Data Sources & Version
 
@@ -62,6 +66,7 @@ Game data is cross-verified strictly from public sources:
 | [Official Dota 2 Datafeed](https://www.dota2.com/) | Official Chinese and English hero ability descriptions, base stats, and Scepter/Shard text |
 | [Steam Static Image CDN](https://store.steampowered.com/app/570/Dota_2/) | Bundled static hero portraits, skill icons, and item icons |
 | [Midway Community Guide](https://dota2-event-guide.momen.vip/) | Community compendium cross-reference |
+| [Midway Wiki](https://midwaywiki.com/) | Official client augment/tool icons and rarity mechanics cross-reference |
 
 - **Current game data version**: Patch `7.42a`, client build `7041`, updated `2026-12-18` ([GameTracking commit `6b7e8b1`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/6b7e8b19cf7bc6bec917a9c9b6a3adef253d7edc)).
 - The site header always displays this build tag next to the patch badge, because Valve gameplay updates do not always increment the patch version.
