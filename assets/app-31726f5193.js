@@ -7,8 +7,8 @@
       htmlLang: 'zh-CN',
       docTitle: '迷乱奇境速查 · 英雄古董、纪念品与技能强化',
       brandTitle: '迷乱奇境速查',
-      patchBadge: '7.42a 版本',
-      buildBadge: (m) => `数据 ${m.buildDate} · #${m.build}`,
+      patchBadge: '7.42a',
+      buildBadge: (m) => `${m.buildDate} · #${m.build}`,
       buildTitle: (m) => `游戏数据对应客户端构建 ${m.build}（${m.buildDate} 更新），点击查看该次更新记录`,
       rosterAria: '选择英雄',
       noHero: '没有匹配的英雄',
@@ -164,8 +164,8 @@
       htmlLang: 'en',
       docTitle: 'DOTA 2 Midway of Madness · Antiques & Souvenirs',
       brandTitle: 'DOTA 2 Midway of Madness',
-      patchBadge: 'Patch 7.42a',
-      buildBadge: (m) => `Data ${m.buildDate} · #${m.build}`,
+      patchBadge: '7.42a',
+      buildBadge: (m) => `${m.buildDate} · #${m.build}`,
       buildTitle: (m) => `Game data matches client build ${m.build} (updated ${m.buildDate}). Click to view that update.`,
       rosterAria: 'Select hero',
       noHero: 'No matching heroes',
@@ -1039,14 +1039,14 @@
     return urls;
   }
 
-  // Recipe component inside a card: only Antique components open a hover popover and click-to-locate;
-  // regular items keep pure hover icon motion without popover or click actions.
+  // Recipe component inside a card: only Antique components support click-to-locate;
+  // all non-scroll items keep hover icon motion with no hover popovers.
   function renderCompNode(item) {
     const label = primaryName(item);
     const qtyTag = item.qty > 1 ? `<span class="qty-badge">×${item.qty}</span>` : '';
     const cls = item.isAntique ? 'recipe-icon-wrap is-ant' : 'recipe-icon-wrap';
     const interactive = item.isAntique
-      ? ` data-pop-item="${esc(item.id)}" data-jump-antique="${esc(item.id)}" role="link" tabindex="0"`
+      ? ` data-jump-antique="${esc(item.id)}" role="link" tabindex="0"`
       : '';
     return `
       <div class="recipe-node${item.isAntique ? ' is-link' : ''}"${interactive}>
@@ -1601,13 +1601,77 @@
     }
   }
 
+  let smoothScrollRaf = 0;
+  let smoothScrollCleanup = null;
+
+  function cancelSmoothScroll() {
+    if (smoothScrollRaf) {
+      cancelAnimationFrame(smoothScrollRaf);
+      smoothScrollRaf = 0;
+    }
+    if (smoothScrollCleanup) {
+      smoothScrollCleanup();
+      smoothScrollCleanup = null;
+    }
+  }
+
+  function smoothScrollTo(rawTop, durationOverride) {
+    cancelSmoothScroll();
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const destY = Math.max(0, Math.min(maxY, Math.round(rawTop || 0)));
+    const startY = window.scrollY || window.pageYOffset || 0;
+    const delta = destY - startY;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || Math.abs(delta) < 2) {
+      window.scrollTo({ top: destY, behavior: 'instant' });
+      return;
+    }
+    const duration = durationOverride || Math.min(760, Math.max(400, Math.round(340 + Math.abs(delta) * 0.22)));
+    const startTime = performance.now();
+    const easeInOutCubic = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+
+    const onUserInterrupt = () => cancelSmoothScroll();
+    const onKeyInterrupt = (ev) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(ev.key)) {
+        cancelSmoothScroll();
+      }
+    };
+    window.addEventListener('wheel', onUserInterrupt, { passive: true });
+    window.addEventListener('touchstart', onUserInterrupt, { passive: true });
+    window.addEventListener('keydown', onKeyInterrupt, { passive: true });
+    smoothScrollCleanup = () => {
+      window.removeEventListener('wheel', onUserInterrupt);
+      window.removeEventListener('touchstart', onUserInterrupt);
+      window.removeEventListener('keydown', onKeyInterrupt);
+    };
+
+    const step = (now) => {
+      const p = Math.min(1, (now - startTime) / duration);
+      const y = Math.round(startY + delta * easeInOutCubic(p));
+      window.scrollTo({ top: y, behavior: 'instant' });
+      if (p < 1) {
+        smoothScrollRaf = requestAnimationFrame(step);
+      } else {
+        smoothScrollRaf = 0;
+        if (smoothScrollCleanup) {
+          smoothScrollCleanup();
+          smoothScrollCleanup = null;
+        }
+      }
+    };
+    smoothScrollRaf = requestAnimationFrame(step);
+  }
+
+  window.__smoothScrollTo = smoothScrollTo;
+
   function flashElement(node) {
     if (!node) return;
     node.classList.remove('is-flash');
     void node.offsetWidth;
     node.classList.add('is-flash');
     clearTimeout(node._flashTimer);
-    node._flashTimer = setTimeout(() => node.classList.remove('is-flash'), 1600);
+    const ms = node.classList.contains('hero-tile') ? 1800 : 3300;
+    node._flashTimer = setTimeout(() => node.classList.remove('is-flash'), ms);
   }
 
   function scrollOffsetTop() {
@@ -1624,8 +1688,7 @@
     const targetTop = rect.height >= availH - 28
       ? rect.top + window.scrollY - topbarH - 14
       : rect.top + window.scrollY - topbarH - (availH - rect.height) / 2;
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: Math.max(0, Math.round(targetTop)), behavior: reduced ? 'auto' : 'smooth' });
+    smoothScrollTo(Math.max(0, Math.round(targetTop)));
   }
 
   function jumpToAntique(id) {
@@ -1706,6 +1769,7 @@
       nextAntScope = 'all';
     }
 
+    const changedTab = state.subtab !== nextTab;
     pushNavHistory(nextHeroId, nextTab, 0, nextSvScope, nextAntScope);
     state.selectedHeroId = nextHeroId;
     state.souvenirScope = nextSvScope;
@@ -1714,18 +1778,19 @@
     updateHeroRosterState();
     renderStage();
     measureStickyTopbar();
-    requestAnimationFrame(() => {
+    if (changedTab) window.scrollTo({ top: 0, behavior: 'instant' });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
       if (!isModeWideTab(state.subtab)) revealActiveHero();
       if (state.subtab === 'souvenirs' && targetId) {
         jumpToSouvenir(targetId);
       } else if (state.subtab === 'antiques' && targetId) {
         jumpToAntique(targetId);
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        smoothScrollTo(0);
         const tile = dom.heroTiles.get(state.selectedHeroId);
         if (tile && tile.btn) flashElement(tile.btn);
       }
-    });
+    }));
   }
 
   function jumpToSkill(id) {
@@ -1880,7 +1945,7 @@
         const effectText = state.lang === 'en' ? a.effectEn : a.effect;
         const buildsHtml = isPrecursor && (a.upgradesInto || []).length
           ? `<div class="ant-builds"><span class="ant-builds-label">${esc(tr.precursorBuilds)}</span>${a.upgradesInto
-              .map((u) => `<button type="button" class="ant-builds-chip" data-pop-item="${esc(u.id)}" data-jump-antique="${esc(u.id)}"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</button>`)
+              .map((u) => `<button type="button" class="ant-builds-chip" data-jump-antique="${esc(u.id)}"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</button>`)
               .join('')}</div>`
           : '';
         const card = document.createElement('article');
@@ -2513,6 +2578,7 @@
       nextTab = 'generic';
     }
 
+    const changedTab = state.subtab !== nextTab;
     pushNavHistory(nextHeroId, nextTab, 0, nextSvScope, nextAntScope);
     state.selectedHeroId = nextHeroId;
     state.souvenirScope = nextSvScope;
@@ -2521,11 +2587,12 @@
     updateHeroRosterState();
     renderStage();
     measureStickyTopbar();
+    if (changedTab) window.scrollTo({ top: 0, behavior: 'instant' });
 
-    requestAnimationFrame(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
       if (!isModeWideTab(state.subtab)) revealActiveHero();
       if (item.kind === 'hero') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        smoothScrollTo(0);
         const tile = dom.heroTiles.get(item.heroId);
         if (tile && tile.btn) flashElement(tile.btn);
       } else if (item.kind === 'skill') {
@@ -2537,7 +2604,7 @@
       } else if (item.kind === 'generic') {
         jumpToGenericAugment(item.id);
       }
-    });
+    }));
   }
 
   function bindSearchEvents() {
@@ -2619,8 +2686,7 @@
     document.addEventListener('click', (ev) => {
       const btt = ev.target.closest('#back-to-top');
       if (btt) {
-        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        smoothScrollTo(0);
         return;
       }
       const jump = ev.target.closest('[data-jump-antique]');
