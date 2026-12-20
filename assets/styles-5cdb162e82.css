@@ -736,6 +736,8 @@ html[lang="en"] .subtab-btn { padding: 0 7.5px 0 7px; font-size: 12px; gap: 4.5p
   width: 28px;
   height: 28px;
   border-radius: 9px;
+  border: 1px solid transparent;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -756,13 +758,15 @@ html[lang="en"] .subtab-btn { padding: 0 7.5px 0 7px; font-size: 12px; gap: 4.5p
 .card-unlock-badge.is-unlocked {
   color: #ffe399;
   background: rgba(226, 189, 120, 0.18);
-  box-shadow: inset 0 0 0 1.5px rgba(232, 189, 110, 0.68), 0 0 14px -4px rgba(226, 189, 120, 0.55);
+  border-color: rgba(232, 189, 110, 0.72);
+  box-shadow: 0 0 14px -4px rgba(226, 189, 120, 0.55);
 }
 .card-unlock-badge.is-unlocked .unlock-ico-off { display: none; }
 .card-unlock-badge.is-locked {
   color: rgba(154, 146, 170, 0.62);
   background: rgba(255, 255, 255, 0.04);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
 }
 .card-unlock-badge.is-locked .unlock-ico-on { display: none; }
 .unlock-tip {
@@ -1191,14 +1195,13 @@ html[lang="en"] .subtab-btn { padding: 0 7.5px 0 7px; font-size: 12px; gap: 4.5p
   100% { transform: none; }
 }
 
-/* Recipe component interactions: all non-scroll items keep hover icon motion; only Antiques open popovers & jump */
+/* Recipe component interactions: only clickable Antique nodes show hover feedback */
 .recipe-node { cursor: default; }
-.recipe-node:not(.is-scroll-node) .recipe-icon-wrap { transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease); }
-.recipe-node:not(.is-scroll-node) .recipe-icon-wrap img { transition: filter 0.18s var(--ease); }
-.recipe-node:not(.is-scroll-node):hover .recipe-icon-wrap img { filter: brightness(1.18) saturate(1.15); }
-.recipe-node:not(.is-scroll-node):hover .recipe-icon-wrap { transform: translateY(-3px) scale(1.1); box-shadow: 0 10px 16px -8px rgba(0, 0, 0, 0.9); }
-.recipe-node:not(.is-scroll-node):hover .recipe-node-name { color: var(--gold-bright); }
 .recipe-node.is-link { cursor: default; }
+.recipe-node.is-link .recipe-icon-wrap { transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease); }
+.recipe-node.is-link .recipe-icon-wrap img { transition: filter 0.18s var(--ease); }
+.recipe-node.is-link:hover .recipe-icon-wrap img { filter: brightness(1.18) saturate(1.15); }
+.recipe-node.is-link:hover .recipe-icon-wrap { transform: translateY(-3px) scale(1.1); box-shadow: 0 10px 16px -8px rgba(0, 0, 0, 0.9); }
 .recipe-node.is-link:hover .recipe-node-name { color: #bfe3ff; }
 
 /* Recipe popover */
