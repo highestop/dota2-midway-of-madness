@@ -1196,11 +1196,14 @@
     const target = state.host.querySelector(`.ach-badge[data-ach-cat="${escAttr(cat)}"][data-ach-id="${escAttr(id)}"]`);
     if (!target) return;
     const topbar = document.querySelector('.topbar');
-    const topbarH = topbar ? topbar.getBoundingClientRect().height : 64;
+    const topbarH = topbar ? Math.round(topbar.getBoundingClientRect().height) : 64;
+    const secHead = target.closest('.ach-section') && target.closest('.ach-section').querySelector('.ach-sec-head');
+    const secHeadH = secHead ? Math.round(secHead.getBoundingClientRect().height) : 56;
     const rect = target.getBoundingClientRect();
-    const desiredOffset = Math.max(topbarH + 28, Math.round(window.innerHeight * 0.36));
-    const targetTop = Math.max(0, Math.round(rect.top + window.scrollY - desiredOffset));
-    window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    const availH = Math.max(120, window.innerHeight - topbarH - secHeadH);
+    const targetTop = Math.max(0, Math.round(rect.top + window.scrollY - topbarH - secHeadH - (availH - rect.height) / 2));
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: targetTop, behavior: reduced ? 'auto' : 'smooth' });
     if (target._flashTimer) clearTimeout(target._flashTimer);
     target.classList.remove('is-flash');
     void target.offsetWidth;

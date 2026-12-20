@@ -121,13 +121,25 @@
       footerDisclaimer: '免责声明：本站为非营利社区参考工具，与 Valve Corporation 无关。Dota 2 及所有相关游戏图像、英雄与物品名称版权均归 Valve Corporation 所有。',
       antHeroesTitle: '适用英雄',
       antAllHeroes: (n) => `全部 ${n} 位英雄`,
+      antPoolAll: '所有',
+      antPoolAllTitle: (n) => `查看全部 ${n} 件古董`,
       svHeroesTitle: '共享英雄',
       svPoolHybridTitle: '查看所有共享纪念品',
       svPoolFlexTitle: '查看所有通用纪念品',
       unlockYes: '已解锁',
       unlockNo: '未解锁',
-      unlockTipYes: '已解锁 · 点击切换为未解锁',
-      unlockTipNo: '未解锁 · 点击点亮',
+      backToTop: '回到顶部',
+      searchPlaceholder: '搜索英雄、技能、物品…',
+      searchAria: '搜索',
+      searchClear: '清空搜索',
+      searchEmpty: '未找到匹配结果',
+      searchCat: {
+        hero: '英雄',
+        skill: '技能',
+        souvenir: '纪念品',
+        antique: '古董',
+        generic: '通用强化',
+      },
       all: '全部',
       popRecipe: '合成配方',
       popBuildsInto: '还可合成',
@@ -266,13 +278,25 @@
       footerDisclaimer: 'Disclaimer: Unofficial non-commercial fan reference tool, not affiliated with Valve Corporation. Dota 2 and all related imagery and names are copyright Valve Corporation.',
       antHeroesTitle: 'Eligible Heroes',
       antAllHeroes: (n) => `All ${n} Heroes`,
+      antPoolAll: 'All',
+      antPoolAllTitle: (n) => `Browse all ${n} Antiques`,
       svHeroesTitle: 'Shared Heroes',
       svPoolHybridTitle: 'Browse all Shared Souvenirs',
       svPoolFlexTitle: 'Browse all Flex Souvenirs',
       unlockYes: 'Unlocked',
       unlockNo: 'Locked',
-      unlockTipYes: 'Unlocked · Click to dim',
-      unlockTipNo: 'Locked · Click to unlock',
+      backToTop: 'Back to top',
+      searchPlaceholder: 'Search…',
+      searchAria: 'Search',
+      searchClear: 'Clear search',
+      searchEmpty: 'No matching results',
+      searchCat: {
+        hero: 'Hero',
+        skill: 'Skill',
+        souvenir: 'Souvenir',
+        antique: 'Antique',
+        generic: 'Augment',
+      },
       all: 'All',
       popRecipe: 'Recipe',
       popBuildsInto: 'Also builds into',
@@ -299,6 +323,7 @@
     specific: '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 1.4l1.95 3.95 4.36.63-3.15 3.07.74 4.34L8 11.34l-3.9 2.05.74-4.34-3.15-3.07 4.36-.63L8 1.4z"/></svg>',
     hybrid: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.3" r="2.2"/><path d="M1.8 13.2c.4-2.2 2-3.4 4.2-3.4s3.8 1.2 4.2 3.4"/><circle cx="11.2" cy="5.8" r="1.7"/><path d="M11.6 9.8c1.4.2 2.4 1.2 2.7 3.1"/></svg>',
     flex: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2.2 8h11.6M8 2a9.2 9.2 0 0 1 2.4 6A9.2 9.2 0 0 1 8 14a9.2 9.2 0 0 1-2.4-6A9.2 9.2 0 0 1 8 2z"/></svg>',
+    allAntiques: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1.1"/><rect x="9.2" y="2.2" width="4.6" height="4.6" rx="1.1"/><rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1.1"/><rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1.1"/></svg>',
   };
 
   const UI_SVGS = {
@@ -321,27 +346,26 @@
 
   function renderUnlockBadgeHtml(cat, id, tr, extraCls) {
     const lit = isItemUnlocked(cat, id);
-    const tip = lit ? tr.unlockTipYes : tr.unlockTipNo;
     const statusLabel = lit ? tr.unlockYes : tr.unlockNo;
-    const cls = `card-unlock-btn${lit ? ' is-unlocked' : ' is-locked'}${extraCls ? ` ${extraCls}` : ''}`;
-    return `<button type="button" class="${cls}" data-unlock-cat="${esc(cat)}" data-unlock-id="${esc(id)}" aria-pressed="${lit ? 'true' : 'false'}" aria-label="${esc(statusLabel)}">
+    const cls = `card-unlock-badge${lit ? ' is-unlocked' : ' is-locked'}${extraCls ? ` ${extraCls}` : ''}`;
+    return `<span class="${cls}" data-unlock-cat="${esc(cat)}" data-unlock-id="${esc(id)}" role="img" aria-label="${esc(statusLabel)}">
       <span class="unlock-ico-on">${UNLOCK_SVGS.unlocked}</span>
       <span class="unlock-ico-off">${UNLOCK_SVGS.locked}</span>
-      <span class="unlock-tip" role="tooltip">${esc(tip)}</span>
-    </button>`;
+      <span class="unlock-tip" role="tooltip">${esc(statusLabel)}</span>
+    </span>`;
   }
 
   function syncVisibleUnlockBadges(container) {
     if (!container) return;
     const tr = t();
-    container.querySelectorAll('.card-unlock-btn[data-unlock-cat]').forEach((btn) => {
-      const lit = isItemUnlocked(btn.dataset.unlockCat, btn.dataset.unlockId);
-      btn.classList.toggle('is-unlocked', lit);
-      btn.classList.toggle('is-locked', !lit);
-      btn.setAttribute('aria-pressed', lit ? 'true' : 'false');
-      btn.setAttribute('aria-label', lit ? tr.unlockYes : tr.unlockNo);
-      const tip = btn.querySelector('.unlock-tip');
-      if (tip) tip.textContent = lit ? tr.unlockTipYes : tr.unlockTipNo;
+    container.querySelectorAll('.card-unlock-badge[data-unlock-cat]').forEach((badge) => {
+      const lit = isItemUnlocked(badge.dataset.unlockCat, badge.dataset.unlockId);
+      const statusLabel = lit ? tr.unlockYes : tr.unlockNo;
+      badge.classList.toggle('is-unlocked', lit);
+      badge.classList.toggle('is-locked', !lit);
+      badge.setAttribute('aria-label', statusLabel);
+      const tip = badge.querySelector('.unlock-tip');
+      if (tip) tip.textContent = statusLabel;
     });
   }
 
@@ -738,7 +762,7 @@
           ? ' is-sockets2'
           : '';
       return `
-      <article class="gen-card">
+      <article class="gen-card" id="gen-aug-${esc(g.id)}">
         <div class="gen-card-head">
           <span class="gen-card-ico"><img src="${esc(g.icon)}" alt="" decoding="async"></span>
           <div class="gen-card-title-wrap">
@@ -860,6 +884,7 @@
     lang: detectInitialLang(),
     selectedHeroId: 'legion-commander',
     souvenirScope: 'hero', // 'hero' | 'hybrid' | 'flex'
+    antiqueScope: 'hero',  // 'hero' | 'all'
     subtab: 'achievements',
   };
 
@@ -869,7 +894,7 @@
   let isRestoringScroll = false;
 
   function isModeWideTab(tab) {
-    return tab === 'achievements' || tab === 'generic' || tab === 'antiques';
+    return tab === 'achievements' || tab === 'generic';
   }
 
   function normalizeTab(raw) {
@@ -879,11 +904,14 @@
     return 'achievements';
   }
 
-  function buildHash(heroId, subtab, svScope) {
+  function buildHash(heroId, subtab, svScope, antScope) {
     const tab = normalizeTab(subtab);
     if (isModeWideTab(tab)) return `#tab=${tab}`;
     if (tab === 'souvenirs' && (svScope === 'hybrid' || svScope === 'flex')) {
       return `#pool=${svScope}&tab=souvenirs`;
+    }
+    if (tab === 'antiques' && antScope === 'all') {
+      return '#pool=all&tab=antiques';
     }
     return `#hero=${heroId}&tab=${tab}`;
   }
@@ -897,18 +925,24 @@
     const y = snapshotScrollY();
     tabScrollMap.set(state.subtab, y);
     try {
-      const hash = window.location.hash || buildHash(state.selectedHeroId, state.subtab, state.souvenirScope);
-      history.replaceState({ heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, scrollY: y }, '', hash);
+      const hash = window.location.hash || buildHash(state.selectedHeroId, state.subtab, state.souvenirScope, state.antiqueScope);
+      history.replaceState({
+        heroId: state.selectedHeroId,
+        subtab: state.subtab,
+        souvenirScope: state.souvenirScope,
+        antiqueScope: state.antiqueScope,
+        scrollY: y,
+      }, '', hash);
     } catch (_) {}
   }
 
-  function pushNavHistory(nextHeroId, nextTab, initialScrollY = 0, nextSvScope = state.souvenirScope) {
+  function pushNavHistory(nextHeroId, nextTab, initialScrollY = 0, nextSvScope = state.souvenirScope, nextAntScope = state.antiqueScope) {
     saveCurrentScrollToHistory();
     try {
       history.pushState(
-        { heroId: nextHeroId, subtab: nextTab, souvenirScope: nextSvScope, scrollY: initialScrollY },
+        { heroId: nextHeroId, subtab: nextTab, souvenirScope: nextSvScope, antiqueScope: nextAntScope, scrollY: initialScrollY },
         '',
-        buildHash(nextHeroId, nextTab, nextSvScope)
+        buildHash(nextHeroId, nextTab, nextSvScope, nextAntScope)
       );
     } catch (_) {}
   }
@@ -926,6 +960,7 @@
   const dom = {
     heroTiles: new Map(),   // heroId -> { btn, nameEl, imgEl, hero }
     svPoolTiles: new Map(), // 'hybrid'|'flex' -> { btn, nameEl, countEl }
+    antAllTile: null,       // { btn, nameEl, countEl }
     tabsBound: false,
     tabAntBtn: null,
     tabAntLabel: null,
@@ -1004,14 +1039,17 @@
     return urls;
   }
 
-  // Recipe component inside a card: hover shows the item's recipe tree; antiques also jump to their card.
+  // Recipe component inside a card: only Antique components open a hover popover and click-to-locate;
+  // regular items keep pure hover icon motion without popover or click actions.
   function renderCompNode(item) {
     const label = primaryName(item);
     const qtyTag = item.qty > 1 ? `<span class="qty-badge">×${item.qty}</span>` : '';
     const cls = item.isAntique ? 'recipe-icon-wrap is-ant' : 'recipe-icon-wrap';
-    const jump = item.isAntique ? ` data-jump-antique="${esc(item.id)}" role="link" tabindex="0"` : '';
+    const interactive = item.isAntique
+      ? ` data-pop-item="${esc(item.id)}" data-jump-antique="${esc(item.id)}" role="link" tabindex="0"`
+      : '';
     return `
-      <div class="recipe-node${item.isAntique ? ' is-link' : ''}" data-pop-item="${esc(item.id)}"${jump}>
+      <div class="recipe-node${item.isAntique ? ' is-link' : ''}"${interactive}>
         <div class="${cls}">
           <img src="${esc(item.icon)}" alt="${esc(label)}" decoding="async">
           ${qtyTag}
@@ -1041,7 +1079,7 @@
 
     if (rec.recipeCost > 0) {
       parts.push(`
-        <div class="recipe-node">
+        <div class="recipe-node is-scroll-node">
           <div class="recipe-icon-wrap is-scroll">
             <img src="${esc(rec.recipeIcon)}" alt="${esc(tr.scroll)}" decoding="async">
           </div>
@@ -1084,6 +1122,17 @@
     el('patch-pill').textContent = tr.patchBadge;
     renderBuildPill();
     el('hero-roster').setAttribute('aria-label', tr.rosterAria);
+    const searchInput = el('nav-search-input');
+    if (searchInput) {
+      searchInput.placeholder = tr.searchPlaceholder;
+      searchInput.setAttribute('aria-label', tr.searchAria);
+    }
+    const searchClear = el('nav-search-clear');
+    if (searchClear) searchClear.setAttribute('aria-label', tr.searchClear);
+    const btt = el('back-to-top');
+    if (btt) btt.setAttribute('aria-label', tr.backToTop);
+    const bttTip = el('back-to-top-tip');
+    if (bttTip) bttTip.textContent = tr.backToTop;
     const ft = el('site-footer');
     if (ft) {
       ft.innerHTML = `
@@ -1155,13 +1204,33 @@
       frag.appendChild(btn);
     });
 
+    // Antiques-tab-only "All" tile sitting at the end of the roster (31 heroes + All = 32).
+    const allAntBtn = document.createElement('button');
+    allAntBtn.type = 'button';
+    allAntBtn.className = 'hero-tile is-sv-pool is-ant-pool pool-all';
+    allAntBtn.dataset.antPool = 'all';
+    allAntBtn.hidden = true;
+    allAntBtn.innerHTML = `
+      <div class="hero-pool-bg" aria-hidden="true">${SV_KIND_SVGS.allAntiques}</div>
+      <div class="hero-tile-meta">
+        <span class="hero-tile-name"></span>
+        <span class="hero-tile-counts">${state.data.antiques.length}</span>
+      </div>`;
+    dom.antAllTile = {
+      btn: allAntBtn,
+      nameEl: allAntBtn.querySelector('.hero-tile-name'),
+      countEl: allAntBtn.querySelector('.hero-tile-counts'),
+    };
+    frag.appendChild(allAntBtn);
+
     roster.replaceChildren(frag);
   }
 
   function updateHeroRosterState() {
     const tr = t();
     const isSvTab = state.subtab === 'souvenirs';
-    const heroActive = !isSvTab || state.souvenirScope === 'hero';
+    const isAntTab = state.subtab === 'antiques';
+    const heroActive = (!isSvTab || state.souvenirScope === 'hero') && (!isAntTab || state.antiqueScope === 'hero');
     dom.heroTiles.forEach(({ btn, nameEl, imgEl, hero }, hid) => {
       const label = primaryName(hero);
       if (nameEl.textContent !== label) nameEl.textContent = label;
@@ -1176,13 +1245,23 @@
       btn.title = poolKey === 'hybrid' ? tr.svPoolHybridTitle : tr.svPoolFlexTitle;
       btn.classList.toggle('active', isSvTab && state.souvenirScope === poolKey);
     });
+    if (dom.antAllTile) {
+      const { btn, nameEl } = dom.antAllTile;
+      btn.hidden = !isAntTab;
+      if (nameEl.textContent !== tr.antPoolAll) nameEl.textContent = tr.antPoolAll;
+      btn.title = tr.antPoolAllTitle(state.data.antiques.length);
+      btn.classList.toggle('active', isAntTab && state.antiqueScope === 'all');
+    }
   }
 
   function revealActiveHero() {
     const roster = el('hero-roster');
-    const tile = (state.subtab === 'souvenirs' && state.souvenirScope !== 'hero')
-      ? dom.svPoolTiles.get(state.souvenirScope)
-      : dom.heroTiles.get(state.selectedHeroId);
+    let tile = dom.heroTiles.get(state.selectedHeroId);
+    if (state.subtab === 'souvenirs' && state.souvenirScope !== 'hero') {
+      tile = dom.svPoolTiles.get(state.souvenirScope);
+    } else if (state.subtab === 'antiques' && state.antiqueScope === 'all') {
+      tile = dom.antAllTile;
+    }
     if (!roster || !tile || roster.scrollWidth <= roster.clientWidth) return;
     const r = roster.getBoundingClientRect();
     const b = tile.btn.getBoundingClientRect();
@@ -1223,7 +1302,22 @@
     return state.antById.get(id);
   }
 
+  function heroAntiques(hero) {
+    if (!hero) return allAntiquesSorted();
+    return state.data.antiques
+      .filter((a) => (a.heroes || []).includes(hero.name))
+      .sort((x, y) => y.cost - x.cost);
+  }
+
+  function getAntiquesForSelection(hero, scope) {
+    if (scope === 'all') return allAntiquesSorted();
+    return heroAntiques(hero);
+  }
+
   function isCurrentHeroAntique(id) {
+    if (state.subtab === 'antiques' && state.antiqueScope === 'all') {
+      return Boolean(antiqueById(id));
+    }
     const hero = state.data.heroes.find((h) => h.id === state.selectedHeroId);
     return Boolean(hero && heroAntiques(hero).some((x) => x.id === id));
   }
@@ -1234,17 +1328,11 @@
     if (!it) return '';
     const label = primaryName(it);
     const unit = a ? a.cost : it.cost;
-    const inHero = Boolean(a && isCurrentHeroAntique(id));
-    const onPage = Boolean(a && document.getElementById(`ant-${id}`));
-    let attrs;
+    let attrs = '';
     let extraCls = '';
-    if (inBuildsInto && a && !inHero) {
-      attrs = ` data-pop-heroes="${esc(id)}" role="button" tabindex="0"`;
-    } else if (inHero || onPage) {
+    if (a) {
       extraCls = ' is-link';
       attrs = ` data-pop-item="${esc(id)}" data-jump-antique="${esc(id)}" role="link" tabindex="0"`;
-    } else {
-      attrs = ` data-pop-item="${esc(id)}" role="button" tabindex="0"`;
     }
     return `
       <div class="pop-node${a ? ' is-ant' : ''}${extraCls}"${attrs}>
@@ -1258,7 +1346,7 @@
     const tr = t();
     const icon = state.data.antiques[0].recipe.recipeIcon;
     return `
-      <div class="pop-node">
+      <div class="pop-node is-scroll-node">
         <div class="pop-icon is-scroll"><img src="${esc(icon)}" alt="" decoding="async"></div>
         <div class="pop-node-name">${esc(tr.scroll)}</div>
         <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(cost)}</div>
@@ -1501,8 +1589,9 @@
   function selectHeroAntiques(heroId, antiqueId) {
     if (!state.data.heroes.some((h) => h.id === heroId)) return;
     hidePop();
-    pushNavHistory(heroId, 'antiques', 0);
+    pushNavHistory(heroId, 'antiques', 0, state.souvenirScope, 'hero');
     state.selectedHeroId = heroId;
+    state.antiqueScope = 'hero';
     state.subtab = 'antiques';
     updateHeroRosterState();
     revealActiveHero();
@@ -1524,7 +1613,19 @@
   function scrollOffsetTop() {
     const tb = document.querySelector('.topbar');
     const h = tb ? tb.getBoundingClientRect().height : 64;
-    return Math.max(stickyMetrics.stageTop || 0, Math.round(h)) + 14;
+    return Math.max(stickyMetrics.stageTop || 0, Math.round(h));
+  }
+
+  function scrollElementToCenter(node) {
+    if (!node) return;
+    const topbarH = scrollOffsetTop();
+    const rect = node.getBoundingClientRect();
+    const availH = Math.max(120, window.innerHeight - topbarH);
+    const targetTop = rect.height >= availH - 28
+      ? rect.top + window.scrollY - topbarH - 14
+      : rect.top + window.scrollY - topbarH - (availH - rect.height) / 2;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: Math.max(0, Math.round(targetTop)), behavior: reduced ? 'auto' : 'smooth' });
   }
 
   function jumpToAntique(id) {
@@ -1532,11 +1633,26 @@
       state.subtab = 'antiques';
       renderStage();
     }
-    const card = document.getElementById(`ant-${id}`);
+    let card = document.getElementById(`ant-${id}`);
+    if (!card || !el('stage-content').contains(card)) {
+      if (state.antiqueScope !== 'all') {
+        state.antiqueScope = 'all';
+        try {
+          history.replaceState(
+            { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, antiqueScope: state.antiqueScope, scrollY: snapshotScrollY() },
+            '',
+            buildHash(state.selectedHeroId, state.subtab, state.souvenirScope, state.antiqueScope)
+          );
+        } catch (_) {}
+        updateHeroRosterState();
+        renderStage();
+        revealActiveHero();
+        card = document.getElementById(`ant-${id}`);
+      }
+    }
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
-    const top = Math.max(0, Math.round(card.getBoundingClientRect().top + window.scrollY - scrollOffsetTop()));
-    window.scrollTo({ top, behavior: 'smooth' });
+    scrollElementToCenter(card);
     flashElement(card);
   }
 
@@ -1548,8 +1664,19 @@
     const card = document.getElementById(`sv-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
-    const top = Math.max(0, Math.round(card.getBoundingClientRect().top + window.scrollY - scrollOffsetTop()));
-    window.scrollTo({ top, behavior: 'smooth' });
+    scrollElementToCenter(card);
+    flashElement(card);
+  }
+
+  function jumpToGenericAugment(id) {
+    if (state.subtab !== 'generic') {
+      state.subtab = 'generic';
+      renderStage();
+    }
+    const card = document.getElementById(`gen-aug-${id}`);
+    if (!card || !el('stage-content').contains(card)) return;
+    hidePop();
+    scrollElementToCenter(card);
     flashElement(card);
   }
 
@@ -1560,6 +1687,7 @@
     const nextTab = (normTab === 'souvenirs' || normTab === 'antiques' || normTab === 'skills') ? normTab : 'skills';
     let nextHeroId = (heroId && state.data.heroes.some((h) => h.id === heroId)) ? heroId : state.selectedHeroId;
     let nextSvScope = state.souvenirScope;
+    let nextAntScope = state.antiqueScope;
 
     if (nextTab === 'souvenirs' && targetId) {
       const sv = state.data.souvenirs.find((s) => s.id === targetId);
@@ -1574,11 +1702,14 @@
           if (owner) nextHeroId = owner.id;
         }
       }
+    } else if (nextTab === 'antiques') {
+      nextAntScope = 'all';
     }
 
-    pushNavHistory(nextHeroId, nextTab, 0, nextSvScope);
+    pushNavHistory(nextHeroId, nextTab, 0, nextSvScope, nextAntScope);
     state.selectedHeroId = nextHeroId;
     state.souvenirScope = nextSvScope;
+    state.antiqueScope = nextAntScope;
     state.subtab = nextTab;
     updateHeroRosterState();
     renderStage();
@@ -1600,8 +1731,8 @@
   function jumpToSkill(id) {
     const card = document.getElementById(`skill-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
-    const offset = stickyMetrics.stageTop + 12;
-    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+    hidePop();
+    scrollElementToCenter(card);
     flashElement(card);
   }
 
@@ -1728,7 +1859,7 @@
 
   function getOrBuildPanel(hero, subtab) {
     const scopeKey = subtab === 'antiques'
-      ? 'all'
+      ? (state.antiqueScope === 'all' ? 'all' : hero.id)
       : (subtab === 'souvenirs' ? (state.souvenirScope === 'hero' ? hero.id : `pool:${state.souvenirScope}`) : hero.id);
     const key = `${state.lang}:${scopeKey}:${subtab}`;
     if (dom.panelCache.has(key)) return dom.panelCache.get(key);
@@ -1742,16 +1873,14 @@
     if (subtab === 'antiques') {
       root.className = 'antiques-list';
       emptyEl.textContent = tr.emptyAntiques;
-      const list = allAntiquesSorted();
+      const list = getAntiquesForSelection(hero, state.antiqueScope);
       const onPage = new Set(list.map((x) => x.id));
       list.forEach((a) => {
         const isPrecursor = a.tier !== 'final';
         const effectText = state.lang === 'en' ? a.effectEn : a.effect;
         const buildsHtml = isPrecursor && (a.upgradesInto || []).length
           ? `<div class="ant-builds"><span class="ant-builds-label">${esc(tr.precursorBuilds)}</span>${a.upgradesInto
-              .map((u) => (onPage.has(u.id)
-                ? `<button type="button" class="ant-builds-chip" data-pop-item="${esc(u.id)}" data-jump-antique="${esc(u.id)}"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</button>`
-                : `<span class="ant-builds-chip is-static" data-pop-item="${esc(u.id)}"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</span>`))
+              .map((u) => `<button type="button" class="ant-builds-chip" data-pop-item="${esc(u.id)}" data-jump-antique="${esc(u.id)}"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</button>`)
               .join('')}</div>`
           : '';
         const card = document.createElement('article');
@@ -1759,22 +1888,18 @@
         card.id = `ant-${a.id}`;
         card.dataset.filterKey = 'all';
         card.innerHTML = `
-          <div class="ant-col-left">
-            <div>
-              <div class="ant-head">
-                <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
-                <div class="item-title">${esc(primaryName(a))}</div>
-                ${renderUnlockBadgeHtml('antiques', a.id, tr, 'ant-unlock-btn')}
-              </div>
-              ${buildsHtml}
+          <div class="ant-top-block">
+            <div class="ant-head">
+              <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
+              <div class="item-title">${esc(primaryName(a))}</div>
+              ${renderUnlockBadgeHtml('antiques', a.id, tr, 'ant-unlock-btn')}
             </div>
-            <div>${renderRecipeFlow(a.recipe)}</div>
-            <div class="effect-box">${formatEffect(effectText)}</div>
+            ${buildsHtml}
           </div>
-          <div class="ant-col-right">
-            ${renderAntiqueHeroesSection(a, tr)}
-            ${renderAntiqueGenericAugments(a, tr)}
-          </div>`;
+          ${renderRecipeFlow(a.recipe)}
+          <div class="effect-box">${formatEffect(effectText)}</div>
+          ${renderAntiqueHeroesSection(a, tr)}
+          ${renderAntiqueGenericAugments(a, tr)}`;
         cards.push(card);
         root.appendChild(card);
       });
@@ -2022,12 +2147,12 @@
     if (dom.tabAchLabel) dom.tabAchLabel.textContent = tr.tabAchievements;
     if (dom.tabGenLabel) dom.tabGenLabel.textContent = tr.tabGeneric;
 
-    const allAntsCount = state.data.antiques.length;
+    const shownAnts = getAntiquesForSelection(hero, state.subtab === 'antiques' ? state.antiqueScope : 'hero');
     const shownSvs = getSouvenirsForSelection(hero, state.subtab === 'souvenirs' ? state.souvenirScope : 'hero');
     const heroSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
     const augTotal = heroSkills.reduce((acc, sk) => acc + sk.augments.length, 0);
 
-    dom.tabAntCount.textContent = String(allAntsCount);
+    dom.tabAntCount.textContent = String(shownAnts.length);
     dom.tabSvCount.textContent = String(shownSvs.length);
     dom.tabAugCount.textContent = String(augTotal);
     dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
@@ -2108,9 +2233,10 @@
     if (hasHero) {
       state.selectedHeroId = m[1];
     }
-    const pm = /pool=(hybrid|flex)/i.exec(h);
-    if (pm) {
-      state.souvenirScope = pm[1].toLowerCase();
+    const pm = /pool=(hybrid|flex|all)/i.exec(h);
+    const poolVal = pm ? pm[1].toLowerCase() : '';
+    if (poolVal === 'hybrid' || poolVal === 'flex') {
+      state.souvenirScope = poolVal;
     } else if (hasHero) {
       state.souvenirScope = 'hero';
     }
@@ -2118,6 +2244,11 @@
     if (tm) state.subtab = normalizeTab(tm[1]);
     else if (importedSync) state.subtab = 'achievements';
     else if (hasHero) state.subtab = 'skills';
+    if (poolVal === 'all' || (state.subtab === 'antiques' && !hasHero)) {
+      state.antiqueScope = 'all';
+    } else if (hasHero) {
+      state.antiqueScope = 'hero';
+    }
     return importedSync;
   }
 
@@ -2129,22 +2260,367 @@
     applyStaticChromeLanguage();
     updateHeroRosterState();
     renderStage();
+    refreshSearchDropdownIfOpen();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Global navbar search across Heroes, Skills, Souvenirs, Antiques, and
+  // Generic Item Augments (AffixPool = Item only).
+  // ---------------------------------------------------------------------------
+  const searchState = {
+    index: [],
+    matches: [],
+    activeIdx: -1,
+    open: false,
+  };
+
+  function buildSearchIndex() {
+    if (!state.data) return;
+    const idx = [];
+    const heroes = state.data.heroes || [];
+    const heroByName = new Map(heroes.map((h) => [h.name, h]));
+
+    heroes.forEach((h) => {
+      const antCnt = heroAntiques(h).length;
+      idx.push({
+        kind: 'hero',
+        id: h.id,
+        heroId: h.id,
+        nameZh: h.name,
+        nameEn: h.nameEn,
+        icon: h.portrait,
+        iconShape: 'hero',
+        metaZh: `${antCnt} 古董 · ${h.souvenirCount} 纪念品`,
+        metaEn: `${antCnt} Antiques · ${h.souvenirCount} Souvenirs`,
+        searchText: `${h.name} ${h.nameEn}`.toLowerCase(),
+      });
+
+      const abilities = (state.data.heroAbilities && state.data.heroAbilities[h.id])
+        || (state.data.skillAugments && state.data.skillAugments[h.id])
+        || [];
+      abilities.forEach((sk) => {
+        idx.push({
+          kind: 'skill',
+          id: sk.id,
+          heroId: h.id,
+          nameZh: sk.name || sk.nameEn,
+          nameEn: sk.nameEn || sk.name,
+          icon: sk.icon,
+          iconShape: 'round',
+          metaZh: h.name,
+          metaEn: h.nameEn,
+          searchText: `${sk.name || ''} ${sk.nameEn || ''}`.toLowerCase(),
+        });
+      });
+    });
+
+    (state.data.souvenirs || []).forEach((sv) => {
+      let heroId = '';
+      let metaZh = I18N.zh.svFlex;
+      let metaEn = I18N.en.svFlex;
+      if (sv.kind === 'hybrid') {
+        metaZh = I18N.zh.svHybrid;
+        metaEn = I18N.en.svHybrid;
+      } else if (sv.kind === 'specific') {
+        const owner = (sv.heroes || []).map((nm) => heroByName.get(nm)).find(Boolean);
+        if (owner) {
+          heroId = owner.id;
+          metaZh = owner.name;
+          metaEn = owner.nameEn;
+        } else {
+          metaZh = I18N.zh.svSpecific;
+          metaEn = I18N.en.svSpecific;
+        }
+      }
+      idx.push({
+        kind: 'souvenir',
+        id: sv.id,
+        heroId,
+        svKind: sv.kind,
+        nameZh: sv.name,
+        nameEn: sv.nameEn,
+        icon: sv.icon,
+        iconShape: 'round',
+        metaZh,
+        metaEn,
+        searchText: `${sv.name} ${sv.nameEn}`.toLowerCase(),
+      });
+    });
+
+    (state.data.antiques || []).forEach((a) => {
+      idx.push({
+        kind: 'antique',
+        id: a.id,
+        nameZh: a.name,
+        nameEn: a.nameEn,
+        icon: a.icon,
+        iconShape: 'round',
+        metaZh: `${fmtGold(a.cost)} ${I18N.zh.goldUnit}`,
+        metaEn: `${fmtGold(a.cost)}${I18N.en.goldUnit}`,
+        searchText: `${a.name} ${a.nameEn}`.toLowerCase(),
+      });
+    });
+
+    GENERIC_ITEM_AUGMENTS.forEach((g) => {
+      const nameZh = I18N.zh[g.labelKey] || g.id;
+      const nameEn = I18N.en[g.labelKey] || g.id;
+      idx.push({
+        kind: 'generic',
+        id: g.id,
+        nameZh,
+        nameEn,
+        icon: g.icon,
+        iconShape: 'round',
+        metaZh: I18N.zh.guideSecGeneric,
+        metaEn: I18N.en.guideSecGeneric,
+        searchText: `${nameZh} ${nameEn}`.toLowerCase(),
+      });
+    });
+
+    searchState.index = idx;
+  }
+
+  function highlightMatch(label, query) {
+    const raw = String(label || '');
+    const q = String(query || '').trim();
+    if (!q) return esc(raw);
+    const pos = raw.toLowerCase().indexOf(q.toLowerCase());
+    if (pos < 0) return esc(raw);
+    return `${esc(raw.slice(0, pos))}<mark class="nav-search-mark">${esc(raw.slice(pos, pos + q.length))}</mark>${esc(raw.slice(pos + q.length))}`;
+  }
+
+  function querySearchIndex(rawQuery) {
+    const q = String(rawQuery || '').trim().toLowerCase();
+    if (!q) return [];
+    const kindOrder = { hero: 0, antique: 1, souvenir: 2, skill: 3, generic: 4 };
+    const scored = [];
+    for (let i = 0; i < searchState.index.length; i += 1) {
+      const item = searchState.index[i];
+      if (!item.searchText.includes(q)) continue;
+      const primary = (state.lang === 'en' ? item.nameEn : item.nameZh).toLowerCase();
+      const secondary = (state.lang === 'en' ? item.nameZh : item.nameEn).toLowerCase();
+      let rank = 3;
+      if (primary === q || secondary === q) rank = 0;
+      else if (primary.startsWith(q) || secondary.startsWith(q)) rank = 1;
+      else if (primary.includes(q)) rank = 2;
+      scored.push({ item, rank, kOrd: kindOrder[item.kind] ?? 9 });
+    }
+    scored.sort((a, b) => (a.rank - b.rank) || (a.kOrd - b.kOrd));
+    return scored.slice(0, 24).map((s) => s.item);
+  }
+
+  function closeSearchPanel() {
+    const panel = el('nav-search-panel');
+    const input = el('nav-search-input');
+    searchState.open = false;
+    searchState.activeIdx = -1;
+    if (panel) panel.hidden = true;
+    if (input) input.setAttribute('aria-expanded', 'false');
+  }
+
+  function updateSearchActiveRow() {
+    const panel = el('nav-search-panel');
+    if (!panel) return;
+    const rows = panel.querySelectorAll('.nav-search-item');
+    rows.forEach((row, i) => {
+      const isAct = i === searchState.activeIdx;
+      row.classList.toggle('is-active', isAct);
+      row.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      if (isAct) row.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function renderSearchPanel(rawQuery) {
+    const panel = el('nav-search-panel');
+    const input = el('nav-search-input');
+    const clearBtn = el('nav-search-clear');
+    if (!panel || !input) return;
+    const q = String(rawQuery || '').trim();
+    if (clearBtn) clearBtn.hidden = !q;
+    if (!q) {
+      searchState.matches = [];
+      closeSearchPanel();
+      return;
+    }
+    const tr = t();
+    const matches = querySearchIndex(q);
+    searchState.matches = matches;
+    searchState.activeIdx = matches.length ? 0 : -1;
+    searchState.open = true;
+    input.setAttribute('aria-expanded', 'true');
+
+    if (!matches.length) {
+      panel.innerHTML = `<div class="nav-search-empty">${esc(tr.searchEmpty)}</div>`;
+      panel.hidden = false;
+      return;
+    }
+
+    const isEn = state.lang === 'en';
+    panel.innerHTML = matches.map((item, i) => {
+      const title = isEn ? item.nameEn : item.nameZh;
+      const meta = isEn ? item.metaEn : item.metaZh;
+      const catLabel = (tr.searchCat && tr.searchCat[item.kind]) || item.kind;
+      return `<button type="button" class="nav-search-item${i === 0 ? ' is-active' : ''}" role="option" aria-selected="${i === 0 ? 'true' : 'false'}" data-search-idx="${i}">
+        <span class="nav-search-thumb is-${esc(item.iconShape)}"><img src="${esc(item.icon)}" alt="" decoding="async"></span>
+        <span class="nav-search-body">
+          <span class="nav-search-name">${highlightMatch(title, q)}</span>
+          ${meta ? `<span class="nav-search-meta">${esc(meta)}</span>` : ''}
+        </span>
+        <span class="nav-search-cat cat-${esc(item.kind)}">${esc(catLabel)}</span>
+      </button>`;
+    }).join('');
+    panel.hidden = false;
+  }
+
+  function refreshSearchDropdownIfOpen() {
+    const input = el('nav-search-input');
+    if (searchState.open && input && input.value.trim()) {
+      renderSearchPanel(input.value);
+    }
+  }
+
+  function navigateFromSearch(item) {
+    if (!item || !state.data) return;
+    const input = el('nav-search-input');
+    closeSearchPanel();
+    if (input) input.blur();
+
+    let nextTab = 'skills';
+    let nextHeroId = state.selectedHeroId;
+    let nextSvScope = state.souvenirScope;
+    let nextAntScope = state.antiqueScope;
+
+    if (item.kind === 'hero') {
+      nextTab = 'skills';
+      nextHeroId = item.heroId;
+    } else if (item.kind === 'skill') {
+      nextTab = 'skills';
+      nextHeroId = item.heroId;
+    } else if (item.kind === 'souvenir') {
+      nextTab = 'souvenirs';
+      if (item.svKind === 'hybrid') {
+        nextSvScope = 'hybrid';
+      } else if (item.svKind === 'flex') {
+        nextSvScope = 'flex';
+      } else {
+        nextSvScope = 'hero';
+        if (item.heroId) nextHeroId = item.heroId;
+      }
+    } else if (item.kind === 'antique') {
+      nextTab = 'antiques';
+      nextAntScope = 'all';
+    } else if (item.kind === 'generic') {
+      nextTab = 'generic';
+    }
+
+    pushNavHistory(nextHeroId, nextTab, 0, nextSvScope, nextAntScope);
+    state.selectedHeroId = nextHeroId;
+    state.souvenirScope = nextSvScope;
+    state.antiqueScope = nextAntScope;
+    state.subtab = nextTab;
+    updateHeroRosterState();
+    renderStage();
+    measureStickyTopbar();
+
+    requestAnimationFrame(() => {
+      if (!isModeWideTab(state.subtab)) revealActiveHero();
+      if (item.kind === 'hero') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const tile = dom.heroTiles.get(item.heroId);
+        if (tile && tile.btn) flashElement(tile.btn);
+      } else if (item.kind === 'skill') {
+        jumpToSkill(item.id);
+      } else if (item.kind === 'souvenir') {
+        jumpToSouvenir(item.id);
+      } else if (item.kind === 'antique') {
+        jumpToAntique(item.id);
+      } else if (item.kind === 'generic') {
+        jumpToGenericAugment(item.id);
+      }
+    });
+  }
+
+  function bindSearchEvents() {
+    const wrap = el('nav-search');
+    const input = el('nav-search-input');
+    const clearBtn = el('nav-search-clear');
+    const panel = el('nav-search-panel');
+    if (!wrap || !input || !panel) return;
+
+    input.addEventListener('input', () => {
+      renderSearchPanel(input.value);
+    });
+    input.addEventListener('focus', () => {
+      if (input.value.trim()) renderSearchPanel(input.value);
+    });
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        if (searchState.open) {
+          ev.preventDefault();
+          closeSearchPanel();
+        } else if (input.value) {
+          input.value = '';
+          if (clearBtn) clearBtn.hidden = true;
+        }
+        input.blur();
+        return;
+      }
+      if (!searchState.open || !searchState.matches.length) return;
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        searchState.activeIdx = (searchState.activeIdx + 1) % searchState.matches.length;
+        updateSearchActiveRow();
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        searchState.activeIdx = (searchState.activeIdx - 1 + searchState.matches.length) % searchState.matches.length;
+        updateSearchActiveRow();
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        const pick = searchState.matches[searchState.activeIdx >= 0 ? searchState.activeIdx : 0];
+        if (pick) navigateFromSearch(pick);
+      }
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        renderSearchPanel('');
+        input.focus();
+      });
+    }
+
+    panel.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-search-idx]');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.searchIdx, 10);
+      if (Number.isInteger(idx) && searchState.matches[idx]) {
+        navigateFromSearch(searchState.matches[idx]);
+      }
+    });
+
+    panel.addEventListener('pointermove', (ev) => {
+      const btn = ev.target.closest('[data-search-idx]');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.searchIdx, 10);
+      if (Number.isInteger(idx) && idx !== searchState.activeIdx) {
+        searchState.activeIdx = idx;
+        updateSearchActiveRow();
+      }
+    });
+
+    document.addEventListener('pointerdown', (ev) => {
+      if (searchState.open && !wrap.contains(ev.target)) {
+        closeSearchPanel();
+      }
+    });
   }
 
   function bindEvents() {
     document.addEventListener('click', (ev) => {
-      const unlockBtn = ev.target.closest('.card-unlock-btn[data-unlock-cat]');
-      if (unlockBtn && window.MidwayAchievements && window.MidwayAchievements.toggleLit) {
-        const cat = unlockBtn.dataset.unlockCat;
-        const id = unlockBtn.dataset.unlockId;
-        const nextLit = window.MidwayAchievements.toggleLit(cat, id, state.data);
-        const tr = t();
-        unlockBtn.classList.toggle('is-unlocked', nextLit);
-        unlockBtn.classList.toggle('is-locked', !nextLit);
-        unlockBtn.setAttribute('aria-pressed', nextLit ? 'true' : 'false');
-        unlockBtn.setAttribute('aria-label', nextLit ? tr.unlockYes : tr.unlockNo);
-        const tip = unlockBtn.querySelector('.unlock-tip');
-        if (tip) tip.textContent = nextLit ? tr.unlockTipYes : tr.unlockTipNo;
+      const btt = ev.target.closest('#back-to-top');
+      if (btt) {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
         return;
       }
       const jump = ev.target.closest('[data-jump-antique]');
@@ -2162,6 +2638,23 @@
         setLang(langBtn.dataset.lang);
         return;
       }
+      const antPoolBtn = ev.target.closest('[data-ant-pool]');
+      if (antPoolBtn) {
+        if (state.subtab === 'antiques' && state.antiqueScope === 'all') return;
+        state.antiqueScope = 'all';
+        const y = snapshotScrollY();
+        try {
+          history.replaceState(
+            { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, antiqueScope: state.antiqueScope, scrollY: y },
+            '',
+            buildHash(state.selectedHeroId, state.subtab, state.souvenirScope, state.antiqueScope)
+          );
+        } catch (_) {}
+        updateHeroRosterState();
+        revealActiveHero();
+        renderStage();
+        return;
+      }
       const poolBtn = ev.target.closest('[data-sv-pool]');
       if (poolBtn) {
         const nextPool = poolBtn.dataset.svPool;
@@ -2170,9 +2663,9 @@
         const y = snapshotScrollY();
         try {
           history.replaceState(
-            { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, scrollY: y },
+            { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, antiqueScope: state.antiqueScope, scrollY: y },
             '',
-            buildHash(state.selectedHeroId, state.subtab, state.souvenirScope)
+            buildHash(state.selectedHeroId, state.subtab, state.souvenirScope, state.antiqueScope)
           );
         } catch (_) {}
         updateHeroRosterState();
@@ -2183,16 +2676,18 @@
       const hBtn = ev.target.closest('[data-hero-id]');
       if (hBtn) {
         const nextId = hBtn.dataset.heroId;
-        const needScopeReset = state.subtab === 'souvenirs' && state.souvenirScope !== 'hero';
-        if (nextId === state.selectedHeroId && !needScopeReset) return;
+        const needSvReset = state.subtab === 'souvenirs' && state.souvenirScope !== 'hero';
+        const needAntReset = state.subtab === 'antiques' && state.antiqueScope !== 'hero';
+        if (nextId === state.selectedHeroId && !needSvReset && !needAntReset) return;
         state.selectedHeroId = nextId;
         if (state.subtab === 'souvenirs') state.souvenirScope = 'hero';
+        if (state.subtab === 'antiques') state.antiqueScope = 'hero';
         const y = snapshotScrollY();
         try {
           history.replaceState(
-            { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, scrollY: y },
+            { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, antiqueScope: state.antiqueScope, scrollY: y },
             '',
-            buildHash(state.selectedHeroId, state.subtab, state.souvenirScope)
+            buildHash(state.selectedHeroId, state.subtab, state.souvenirScope, state.antiqueScope)
           );
         } catch (_) {}
         updateHeroRosterState();
@@ -2205,7 +2700,7 @@
         const nextTab = tabBtn.dataset.subtab;
         if (nextTab === state.subtab) return;
         const savedY = tabScrollMap.get(nextTab) || 0;
-        pushNavHistory(state.selectedHeroId, nextTab, savedY);
+        pushNavHistory(state.selectedHeroId, nextTab, savedY, state.souvenirScope, state.antiqueScope);
         state.subtab = nextTab;
         renderStage();
         measureStickyTopbar();
@@ -2223,15 +2718,16 @@
           state.selectedHeroId = st.heroId;
         }
         state.souvenirScope = (st.souvenirScope === 'hybrid' || st.souvenirScope === 'flex') ? st.souvenirScope : 'hero';
+        state.antiqueScope = st.antiqueScope === 'all' ? 'all' : 'hero';
         state.subtab = normalizeTab(st.subtab);
       } else {
         state.subtab = 'achievements';
         if (readHash()) {
           try {
             history.replaceState(
-              { heroId: state.selectedHeroId, subtab: state.subtab, scrollY: 0 },
+              { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, antiqueScope: state.antiqueScope, scrollY: 0 },
               '',
-              buildHash(state.selectedHeroId, state.subtab)
+              buildHash(state.selectedHeroId, state.subtab, state.souvenirScope, state.antiqueScope)
             );
           } catch (_) {}
         }
@@ -2276,11 +2772,13 @@
 
   function setupStickyObserver() {
     const topbar = document.querySelector('.topbar');
+    const btt = el('back-to-top');
     if (!topbar) return;
     let queued = false;
     const update = () => {
       queued = false;
       topbar.classList.toggle('is-stuck', window.scrollY > 2);
+      if (btt) btt.classList.toggle('is-visible', window.scrollY > 360);
     };
     const schedule = () => {
       if (queued) return;
@@ -2303,16 +2801,18 @@
     }
     applyStaticChromeLanguage();
     bindEvents();
+    bindSearchEvents();
     bindPopEvents();
     try {
       state.data = await window.__loadDataJson('CODEX_DATA_URL');
       renderBuildPill();
+      buildSearchIndex();
       readHash();
       try {
         history.replaceState(
-          { heroId: state.selectedHeroId, subtab: state.subtab, scrollY: snapshotScrollY() },
+          { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, antiqueScope: state.antiqueScope, scrollY: snapshotScrollY() },
           '',
-          buildHash(state.selectedHeroId, state.subtab)
+          buildHash(state.selectedHeroId, state.subtab, state.souvenirScope, state.antiqueScope)
         );
       } catch (_) {}
       buildHeroRosterOnce();
