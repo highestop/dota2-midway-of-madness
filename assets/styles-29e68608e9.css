@@ -42,6 +42,7 @@
   --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 36px -18px rgba(0, 0, 0, 0.75);
   --shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
   --font: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --font-display: "Cinzel", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
@@ -135,6 +136,23 @@ button { font-family: inherit; }
 .topbar.is-stuck::before {
   background: rgba(10, 9, 14, 0.9);
   box-shadow: 0 1px 0 var(--line), 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+}
+.topbar-progress {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 100vw;
+  height: 2px;
+  transform: translateX(-50%) scaleX(var(--scroll-p, 0));
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(226, 189, 120, 0.35), #f7dfab 65%, #ffe9b8);
+  box-shadow: 0 0 10px rgba(247, 223, 171, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease);
+}
+.topbar.is-stuck .topbar-progress {
+  opacity: 0.92;
 }
 .brand {
   display: flex;
@@ -305,6 +323,8 @@ html[lang="en"] .nav-search:focus-within { width: 204px; }
   display: flex;
   flex-direction: column;
   gap: 2px;
+  transform-origin: top center;
+  animation: pop-reveal 0.17s var(--ease-spring);
 }
 .nav-search-panel[hidden] { display: none; }
 .nav-search-empty {
@@ -1195,13 +1215,20 @@ html[lang="en"] .subtab-btn { padding: 0 7.5px 0 7px; font-size: 12px; gap: 4.5p
   100% { transform: none; }
 }
 
-/* Recipe component interactions: only clickable Antique nodes show hover feedback */
+/* Recipe component interactions: only clickable Antique nodes use unified circular orb lift & halo */
 .recipe-node { cursor: default; }
 .recipe-node.is-link { cursor: default; }
-.recipe-node.is-link .recipe-icon-wrap { transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease); }
-.recipe-node.is-link .recipe-icon-wrap img { transition: filter 0.18s var(--ease); }
-.recipe-node.is-link:hover .recipe-icon-wrap img { filter: brightness(1.18) saturate(1.15); }
-.recipe-node.is-link:hover .recipe-icon-wrap { transform: translateY(-3px) scale(1.1); box-shadow: 0 10px 16px -8px rgba(0, 0, 0, 0.9); }
+.recipe-node.is-link .recipe-icon-wrap {
+  --orb-glow: 116, 191, 245;
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease);
+}
+.recipe-node.is-link:hover .recipe-icon-wrap {
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.8), 0 0 16px -2px rgba(var(--orb-glow), 0.65);
+}
+.recipe-node.is-link:active .recipe-icon-wrap {
+  transform: translateY(0) scale(0.96);
+}
 .recipe-node.is-link:hover .recipe-node-name { color: #bfe3ff; }
 
 /* Recipe popover */
@@ -2465,16 +2492,17 @@ mark.dc-change {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-/* Round icon rings: painted on top of the clipped art so the ring stays an even width */
+/* Round icon rings: pixel-snapped integer 2px border painted on top of clipped art */
 .item-icon, .recipe-icon-wrap, .pop-head-icon, .pop-icon, .sv-icon, .skill-icon { position: relative; }
 .item-icon::after, .recipe-icon-wrap::after, .pop-head-icon::after, .pop-icon::after, .sv-icon::after, .skill-icon::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--ring-w, var(--bw)) var(--ring, transparent);
+  border: var(--ring-w, 2px) solid var(--ring, transparent);
+  box-sizing: border-box;
   pointer-events: none;
-  transition: box-shadow 0.16s var(--ease);
+  transition: border-color 0.2s var(--ease);
 }
 
 /* No hand cursor anywhere; hover glow signals interactivity */
@@ -3118,7 +3146,8 @@ html[lang="en"] .ach-diff-ribbon { font-size: 12px; letter-spacing: 0.04em; }
   position: relative;
   z-index: 1;
   appearance: none;
-  border: 0;
+  border: 2px solid rgba(176, 188, 218, 0.36);
+  box-sizing: border-box;
   width: 38px;
   height: 38px;
   margin: 4px 0;
@@ -3128,27 +3157,22 @@ html[lang="en"] .ach-diff-ribbon { font-size: 12px; letter-spacing: 0.04em; }
   justify-content: center;
   color: #838da8;
   background: radial-gradient(circle at 50% 35%, #1c2235 0%, #0e121e 85%);
-  box-shadow:
-    inset 0 0 0 2px rgba(176, 188, 218, 0.34),
-    0 2px 6px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease), border-color 0.2s var(--ease), color 0.18s var(--ease);
 }
 .ach-upg-slot.is-major .ach-upg-node {
   width: 44px;
   height: 44px;
   margin: 1px 0;
-  box-shadow:
-    inset 0 0 0 2px rgba(196, 208, 236, 0.42),
-    0 0 0 2px rgba(255, 255, 255, 0.06),
-    0 2px 8px rgba(0, 0, 0, 0.6);
+  border-color: rgba(196, 208, 236, 0.46);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 .ach-upg-slot.is-capstone .ach-upg-node {
   width: 46px;
   height: 46px;
   margin: 0;
-  box-shadow:
-    inset 0 0 0 2px rgba(212, 220, 244, 0.46),
-    0 0 0 2.5px rgba(255, 255, 255, 0.07),
-    0 2px 10px rgba(0, 0, 0, 0.65);
+  border-color: rgba(212, 220, 244, 0.52);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08), 0 2px 10px rgba(0, 0, 0, 0.65);
 }
 .ach-upg-node svg {
   width: 21px;
@@ -3163,17 +3187,23 @@ html[lang="en"] .ach-diff-ribbon { font-size: 12px; letter-spacing: 0.04em; }
   height: 25px;
 }
 .ach-upg-node:hover {
-  color: #e4eaf8;
-  box-shadow:
-    inset 0 0 0 2px rgba(242, 208, 138, 0.78),
-    0 0 12px -2px rgba(226, 189, 120, 0.42);
+  color: #f0f4ff;
+  border-color: rgba(242, 208, 138, 0.82);
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.8), 0 0 16px -2px rgba(226, 189, 120, 0.58);
+}
+.ach-upg-node:active {
+  transform: translateY(0) scale(0.96);
 }
 .ach-upg-slot.is-lit .ach-upg-node {
   color: #ffffff;
+  border-color: #fff2cc;
   background: radial-gradient(circle at 42% 32%, #ead4a0 0%, #b59254 58%, #6d5227 100%);
-  box-shadow:
-    inset 0 0 0 2px #fff2cc,
-    0 0 16px -1px rgba(242, 198, 108, 0.78);
+  box-shadow: 0 0 16px -1px rgba(242, 198, 108, 0.78);
+}
+.ach-upg-slot.is-lit .ach-upg-node:hover {
+  border-color: #fff8e2;
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.8), 0 0 20px rgba(247, 211, 128, 0.82);
 }
 .ach-upg-slot.is-lit .ach-upg-node svg {
   filter: drop-shadow(0 1px 2px rgba(42, 24, 4, 0.48));
@@ -3325,6 +3355,7 @@ html[lang="en"] .ach-grid-souvenirs {
   height: 62px;
   border-radius: 50%;
   background: #0c0a12;
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease);
 }
 .ach-grid-souvenirs .ach-orb {
   width: 54px;
@@ -3350,14 +3381,16 @@ html[lang="en"] .ach-grid-souvenirs {
 .ach-cat-heroes .ach-orb img {
   object-position: center 18%;
 }
-/* Inner circular ring painted cleanly on top of art */
+/* Uniform pixel-snapped integer 2px circular ring across all Achievement Wall orbs (lit & unlit) */
 .ach-orb::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  box-sizing: border-box;
   pointer-events: none;
+  transition: border-color 0.2s var(--ease);
 }
 
 .ach-name {
@@ -3406,24 +3439,35 @@ html[lang="en"] .ach-name {
   display: inline-flex;
 }
 
-/* Lightweight hover cue (zero layout, zero filter, zero shadow repaint) */
-.ach-badge:hover {
-  background: rgba(255, 255, 255, 0.045);
+/* Unified circular orb lift & semantic halo on hover (zero filter repaint, compositor-only) */
+.ach-badge:hover .ach-orb {
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.8), 0 0 16px -2px rgba(var(--ach-rgb), 0.52);
+}
+.ach-badge:hover .ach-orb::after {
+  border-color: rgba(var(--ach-rgb), 0.65);
+}
+.ach-badge:active .ach-orb {
+  transform: translateY(0) scale(0.96);
 }
 .ach-badge:hover .ach-name {
-  color: var(--text-soft);
+  color: var(--text);
 }
 
-/* Lit / Collected state: vivid full-color + luminous semantic inner ring & soft aura */
+/* Lit / Collected state: vivid full-color + uniform 2px semantic ring & soft aura */
 .ach-badge.is-lit .ach-orb {
-  box-shadow: 0 0 12px -2px rgba(var(--ach-rgb), 0.5);
+  box-shadow: 0 0 12px -2px rgba(var(--ach-rgb), 0.46);
+}
+.ach-badge.is-lit:hover .ach-orb {
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.82), 0 0 18px -1px rgba(var(--ach-rgb), 0.72);
 }
 .ach-badge.is-lit .ach-orb img {
   filter: none;
   opacity: 1;
 }
-.ach-badge.is-lit .ach-orb::after {
-  box-shadow: inset 0 0 0 2.5px var(--ach-ring);
+.ach-badge.is-lit .ach-orb::after,
+.ach-badge.is-lit:hover .ach-orb::after {
+  border-color: var(--ach-ring);
 }
 .ach-badge.is-lit .ach-name {
   color: var(--text);
@@ -3440,9 +3484,12 @@ html[lang="en"] .ach-name {
   padding: 12px 14px 13px;
   border-radius: 15px;
   background: rgba(16, 13, 24, 0.97);
+  backdrop-filter: saturate(1.3) blur(14px);
+  -webkit-backdrop-filter: saturate(1.3) blur(14px);
   box-shadow:
-    inset 0 0 0 1.5px rgba(226, 189, 120, 0.42),
+    inset 0 0 0 1px rgba(226, 189, 120, 0.42),
     0 22px 48px -12px rgba(0, 0, 0, 0.92);
+  animation: pop-reveal 0.16s var(--ease-spring);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -3564,6 +3611,9 @@ html[lang="en"] .ach-name {
   gap: 6px;
 }
 .ach-pop-icon {
+  --pop-ring: rgba(255, 255, 255, 0.18);
+  --pop-rgb: 226, 189, 120;
+  position: relative;
   appearance: none;
   border: 0;
   padding: 0;
@@ -3572,24 +3622,39 @@ html[lang="en"] .ach-name {
   border-radius: 50%;
   overflow: hidden;
   background: #0d0b14;
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.16);
   flex: 0 0 auto;
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease);
+}
+.ach-pop-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--pop-ring);
+  box-sizing: border-box;
+  pointer-events: none;
+  transition: border-color 0.2s var(--ease);
 }
 .ach-pop-icon.is-hero {
   width: 38px;
   height: 38px;
 }
 .ach-pop-icon.is-lit {
-  box-shadow: 0 0 0 1.8px rgba(242, 208, 138, 0.88), 0 0 10px -2px rgba(226, 189, 120, 0.52);
+  --pop-ring: rgba(242, 208, 138, 0.92);
+  --pop-rgb: 226, 189, 120;
+  box-shadow: 0 0 10px -2px rgba(var(--pop-rgb), 0.48);
 }
 .ach-pop-icon.is-lit.is-diff5 {
-  box-shadow: 0 0 0 1.8px rgba(242, 109, 117, 0.95), 0 0 10px -2px rgba(232, 78, 90, 0.65);
+  --pop-ring: rgba(242, 109, 117, 0.96);
+  --pop-rgb: 232, 78, 90;
 }
 .ach-pop-icon.is-lit.kind-hybrid {
-  box-shadow: 0 0 0 1.8px rgba(196, 174, 252, 0.9), 0 0 10px -2px rgba(183, 156, 247, 0.52);
+  --pop-ring: rgba(196, 174, 252, 0.92);
+  --pop-rgb: 183, 156, 247;
 }
 .ach-pop-icon.is-lit.kind-flex {
-  box-shadow: 0 0 0 1.8px rgba(120, 224, 178, 0.9), 0 0 10px -2px rgba(98, 211, 164, 0.52);
+  --pop-ring: rgba(120, 224, 178, 0.92);
+  --pop-rgb: 98, 211, 164;
 }
 .ach-pop-icon img {
   width: 100%;
@@ -3605,8 +3670,14 @@ html[lang="en"] .ach-name {
   object-position: center 18%;
 }
 .ach-pop-icon:hover {
-  outline: 2px solid #ffe399;
-  outline-offset: 2px;
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.82), 0 0 16px -2px rgba(var(--pop-rgb), 0.68);
+}
+.ach-pop-icon:not(.is-lit):hover::after {
+  border-color: rgba(242, 208, 138, 0.72);
+}
+.ach-pop-icon:active {
+  transform: translateY(0) scale(0.96);
 }
 
 /* Floating rich tooltip for Upgrade Points nodes */
@@ -3618,11 +3689,14 @@ html[lang="en"] .ach-name {
   padding: 10px 13px 11px;
   border-radius: 13px;
   background: rgba(16, 13, 24, 0.97);
+  backdrop-filter: saturate(1.3) blur(12px);
+  -webkit-backdrop-filter: saturate(1.3) blur(12px);
   box-shadow:
-    inset 0 0 0 1.5px rgba(226, 189, 120, 0.45),
+    inset 0 0 0 1px rgba(226, 189, 120, 0.45),
     0 18px 40px -10px rgba(0, 0, 0, 0.9);
   pointer-events: none;
   display: flex;
+  animation: pop-reveal 0.14s var(--ease-spring);
   flex-direction: column;
   gap: 5px;
 }
@@ -4152,18 +4226,34 @@ html[lang="en"] .ach-name {
   gap: 6px;
 }
 .ant-hero-avatar {
+  --avatar-ring: rgba(226, 189, 120, 0.5);
+  --avatar-rgb: 226, 189, 120;
+  position: relative;
   width: 34px;
   height: 34px;
   border-radius: 50%;
   overflow: hidden;
   background: #0a0910;
-  box-shadow: inset 0 0 0 1.5px rgba(226, 189, 120, 0.42), 0 3px 8px -3px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 3px 8px -3px rgba(0, 0, 0, 0.75);
   flex-shrink: 0;
-  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease);
+}
+.ant-hero-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--avatar-ring);
+  box-sizing: border-box;
+  pointer-events: none;
+  transition: border-color 0.2s var(--ease);
 }
 .ant-hero-avatar:hover {
   transform: translateY(-2px) scale(1.08);
-  box-shadow: inset 0 0 0 1.5px var(--gold-bright), 0 6px 12px -4px rgba(226, 189, 120, 0.5);
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.8), 0 0 16px -2px rgba(var(--avatar-rgb), 0.6);
+}
+.ant-hero-avatar:hover::after {
+  border-color: rgba(var(--avatar-rgb), 0.92);
 }
 .ant-hero-avatar img {
   width: 100%;
@@ -4191,7 +4281,8 @@ html[lang="en"] .ach-name {
 .sv-heroes-avatars .ant-hero-avatar {
   width: 28px;
   height: 28px;
-  box-shadow: inset 0 0 0 1.5px rgba(183, 156, 247, 0.48);
+  --avatar-ring: rgba(183, 156, 247, 0.56);
+  --avatar-rgb: 183, 156, 247;
 }
 
 .ant-aug-section {
@@ -4781,4 +4872,96 @@ html[lang="en"] .ach-name {
     border-radius: 11px;
   }
   .btt-tip { display: none; }
+}
+
+/* ==========================================================================
+   Silky micro-interactions, overlay reveals, stage transitions & card spotlight
+   ========================================================================== */
+@keyframes pop-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stage-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.stage-content-host.is-entering {
+  animation: stage-enter 0.22s var(--ease-spring);
+}
+
+/* Tactile press feedback on primary interactive controls */
+.subtab-btn:active,
+.lang-btn:active,
+.hero-tile:active,
+.ach-share-btn:active,
+.ach-link-btn:active,
+.ant-builds-chip:active,
+.back-to-top:active {
+  transform: scale(0.97);
+}
+
+/* Ambient pointer-following spotlight & subtle elevation on content cards */
+.ant-card,
+.sv-card,
+.skill-card,
+.gen-card {
+  transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease);
+}
+.ant-card:not(.is-flash)::after,
+.sv-card:not(.is-flash)::after,
+.skill-card:not(.is-flash)::after,
+.gen-card:not(.is-flash)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(242, 208, 138, 0.085), transparent 64%);
+  transition: opacity 0.26s var(--ease);
+  z-index: 1;
+}
+.sv-card.hybrid:not(.is-flash)::after {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(183, 156, 247, 0.1), transparent 64%);
+}
+.sv-card.flex:not(.is-flash)::after {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(98, 211, 164, 0.1), transparent 64%);
+}
+.skill-card.origin-innate:not(.is-flash)::after {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(98, 211, 164, 0.095), transparent 64%);
+}
+.skill-card.origin-shard:not(.is-flash)::after {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(183, 156, 247, 0.1), transparent 64%);
+}
+.skill-card.origin-scepter:not(.is-flash)::after {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(116, 191, 245, 0.1), transparent 64%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ant-card:not(.is-flash):hover,
+  .sv-card:not(.is-flash):hover,
+  .skill-card:not(.is-flash):hover,
+  .gen-card:not(.is-flash):hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 var(--bw) rgba(255, 255, 255, 0.17), 0 18px 36px -14px rgba(0, 0, 0, 0.85);
+  }
+  .ant-card:not(.is-flash):hover::after,
+  .sv-card:not(.is-flash):hover::after,
+  .skill-card:not(.is-flash):hover::after,
+  .gen-card:not(.is-flash):hover::after {
+    opacity: 1;
+  }
 }
