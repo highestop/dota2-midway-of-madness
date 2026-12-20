@@ -17,7 +17,8 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 ### 1. Navigation & Language
 
 - **Switch tabs**: Navigate across `Trophies` (default), `Skills`, `Souvenirs`, `Antiques`, and `Augments` from the single-row top bar. Hero badge counts update per hero on hero-scoped tabs.
-- **Select any hero or pool**: On `Skills` and `Souvenirs`, pick from all `31` playable heroes in the top portrait roster; on `Souvenirs`, two extra tiles (`Shared` and `Flex`) sit in the final slots to browse Shared (`52`) and Flex (`7`) Souvenirs cleanly while hero selections show Hero-Specific Souvenirs only. `Antiques` lists all `31` Antiques directly without hero filtering.
+- **Select any hero or pool**: On `Skills`, `Souvenirs`, and `Antiques`, pick from all `31` playable heroes in the top portrait roster. `Souvenirs` adds `Shared` (`52`) and `Flex` (`7`) pool tiles at the end of the roster, while `Antiques` adds an `All` (`31`) tile at the end to view every Antique together.
+- **Global navbar search & back-to-top**: Search directly from the top bar across Heroes, Skills, Souvenirs, Antiques, and Generic Item Augments — selecting a result jumps to the target tab and centers the matching card. A floating back-to-top button appears in the bottom-right corner after scrolling down on any page.
 - **Switch language**: Toggle instantly between English and Chinese localization from the top bar; your choice is saved locally.
 - **Share direct links & browser history**: URL hashes preserve the active tab and hero (for example, `#tab=achievements` or `#hero=timbersaw&tab=skills`), and browser Back/Forward remembers each tab's exact scroll position.
 
@@ -48,11 +49,9 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ### 5. Antiques (`Antiques`)
 
-- Lists all `31` craftable Antiques directly (sorted by total gold cost) with no hero filter: the left column stacks header, recipe flow, and full item effects, while the right column displays the eligible hero portrait list above each Antique's exact socket count (`2–8` sockets) and all applicable **Generic Item Augments** (`Common → Ancient`).
-- **Interactive crafting tree popovers**:
-    - Hover any non-scroll item to inspect its attributes, sub-recipe, and `Also builds into` upgrades.
-    - Click regular items inside a card or popover to pin the popover and step deeper through multi-level crafting trees.
-    - Click an Antique belonging to the current hero to jump directly to its card; click an off-hero Antique under `Also builds into` to view all eligible heroes and jump straight to that hero's Antique card.
+- **Lists `31` craftable Antiques in a 3-column vertical card grid** (filtered by selected hero or all `31` via the `All` tile, sorted by total gold cost): each card stacks the header and read-only unlock badge, recipe flow, full item effects, eligible hero portraits, socket count (`2–8` sockets), and applicable **Generic Item Augments** (`Common → Ancient`).
+- **Antique recipe preview & jump**:
+    - Hover any Antique component icon inside a recipe to preview its details, and click it to locate and center its card on the page; regular recipe items keep subtle icon hover motion without opening popovers.
 
 ### 6. Generic Augments & Socketing (`Augments`)
 

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="./assets/styles-67118aeca0.css">
+  <link rel="stylesheet" href="./assets/styles-64a1293835.css">
 </head>
 <body>
   <div class="wrap">
@@ -24,6 +24,12 @@
         </div>
       </div>
       <div class="topbar-right">
+        <div class="nav-search" id="nav-search" role="search">
+          <span class="nav-search-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.2" cy="7.2" r="4.6"/><path d="M10.8 10.8 14 14"/></svg></span>
+          <input type="search" id="nav-search-input" class="nav-search-input" placeholder="搜索英雄、技能、物品…" autocomplete="off" spellcheck="false" aria-label="搜索" aria-autocomplete="list" aria-controls="nav-search-panel" aria-expanded="false">
+          <button type="button" class="nav-search-clear" id="nav-search-clear" aria-label="清空搜索" hidden>×</button>
+          <div class="nav-search-panel" id="nav-search-panel" role="listbox" hidden></div>
+        </div>
         <div class="subtab-group" id="main-tabs" role="tablist">
           <button type="button" class="subtab-btn active" data-subtab="achievements" id="tab-ach-btn">
             <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.4h7v3.4a3.5 3.5 0 0 1-7 0V2.4z"/><path d="M4.5 3.6H2.3a1.4 1.4 0 0 0 0 2.8h2.2M11.5 3.6h2.2a1.4 1.4 0 0 1 0 2.8h-2.2"/><path d="M8 9.3v3.3M5.4 13.6h5.2"/></svg></span><span id="tab-ach-label">成就墙</span>
@@ -59,6 +65,11 @@
     <footer class="site-footer" id="site-footer"></footer>
   </div>
 
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="回到顶部">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.8V3.6"/><path d="M3.8 7.6 8 3.4l4.2 4.2"/></svg>
+    <span class="btt-tip" id="back-to-top-tip" role="tooltip">回到顶部</span>
+  </button>
+
   <script>
     // Hashed data files are renamed on every deploy. A page opened before a deploy (or a cached index.html)
     // can point at a file that no longer exists, so on 404 look up the current file name and retry once.
@@ -79,7 +90,7 @@
   </script>
   <script>window.__CODEX_DATA_URL__ = "./assets/lookup-data-be7baaf4c2.json";</script>
   <script src="./assets/ach-import-dbafd374ba.js"></script>
-  <script src="./assets/achievements-5edddb14a4.js"></script>
-  <script src="./assets/app-9f8da8902e.js"></script>
+  <script src="./assets/achievements-cbbce98774.js"></script>
+  <script src="./assets/app-8ee247d82b.js"></script>
 </body>
 </html>
