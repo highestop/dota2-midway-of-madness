@@ -137,23 +137,6 @@ button { font-family: inherit; }
   background: rgba(10, 9, 14, 0.9);
   box-shadow: 0 1px 0 var(--line), 0 10px 30px -12px rgba(0, 0, 0, 0.8);
 }
-.topbar-progress {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 100vw;
-  height: 2px;
-  transform: translateX(-50%) scaleX(var(--scroll-p, 0));
-  transform-origin: left center;
-  background: linear-gradient(90deg, rgba(226, 189, 120, 0.35), #f7dfab 65%, #ffe9b8);
-  box-shadow: 0 0 10px rgba(247, 223, 171, 0.55);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.22s var(--ease);
-}
-.topbar.is-stuck .topbar-progress {
-  opacity: 0.92;
-}
 .brand {
   display: flex;
   align-items: center;
@@ -1126,14 +1109,13 @@ html[lang="en"] .subtab-btn { padding: 0 7.5px 0 7px; font-size: 12px; gap: 4.5p
 .ant-builds-chip.is-static { cursor: default; color: var(--text-soft); background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 var(--bw) var(--line); }
 .ant-builds-chip img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; transition: transform 0.16s var(--ease); }
 
-/* Jump target highlight */
+/* Jump target highlight: single lightweight GPU-composited opacity flash */
 .ant-card.is-flash,
 .sv-card.is-flash,
 .skill-card.is-flash,
 .gen-card.is-flash {
   position: relative;
   z-index: 4;
-  animation: card-locate-flash 3.2s var(--ease);
 }
 .ant-card.is-flash::after,
 .sv-card.is-flash::after,
@@ -1145,7 +1127,11 @@ html[lang="en"] .subtab-btn { padding: 0 7.5px 0 7px; font-size: 12px; gap: 4.5p
   border-radius: inherit;
   pointer-events: none;
   z-index: 3;
-  animation: card-locate-sheen 3.2s var(--ease);
+  border: 2px solid #ffe399;
+  background: rgba(242, 208, 138, 0.14);
+  box-shadow: 0 0 22px rgba(247, 211, 128, 0.52);
+  opacity: 0;
+  animation: card-locate-flash 1.3s var(--ease);
 }
 .hero-tile.is-flash { animation: hero-flash 1.8s var(--ease); }
 .ach-badge.is-flash .ach-orb { animation: ach-orb-flash 1.8s var(--ease); }
@@ -1161,53 +1147,9 @@ html[lang="en"] .subtab-btn { padding: 0 7.5px 0 7px; font-size: 12px; gap: 4.5p
   100% { color: inherit; }
 }
 @keyframes card-locate-flash {
-  0% {
-    transform: translateY(0) scale(1);
-    box-shadow: inset 0 0 0 var(--bw) var(--line), var(--card-shadow);
-  }
-  12%, 34% {
-    transform: translateY(-4px) scale(1.014);
-    box-shadow:
-      inset 0 0 0 2.5px #ffebb0,
-      0 0 0 2.5px rgba(255, 227, 153, 0.9),
-      0 0 40px rgba(247, 211, 128, 0.85),
-      0 20px 48px -8px rgba(226, 189, 120, 0.68);
-  }
-  50% {
-    transform: translateY(-2px) scale(1.006);
-    box-shadow:
-      inset 0 0 0 2px rgba(255, 227, 153, 0.74),
-      0 0 0 1.5px rgba(255, 227, 153, 0.48),
-      0 0 24px rgba(247, 211, 128, 0.52),
-      0 14px 36px -10px rgba(226, 189, 120, 0.44);
-  }
-  66% {
-    transform: translateY(-3px) scale(1.01);
-    box-shadow:
-      inset 0 0 0 2.5px #ffe6a0,
-      0 0 0 2px rgba(255, 227, 153, 0.78),
-      0 0 34px rgba(247, 211, 128, 0.74),
-      0 16px 42px -10px rgba(226, 189, 120, 0.56);
-  }
-  100% {
-    transform: none;
-    box-shadow: inset 0 0 0 var(--bw) var(--line), var(--card-shadow);
-  }
-}
-@keyframes card-locate-sheen {
   0% { opacity: 0; }
-  12%, 34% {
-    opacity: 1;
-    background: radial-gradient(ellipse 96% 78% at 50% 0%, rgba(255, 232, 166, 0.3), rgba(226, 189, 120, 0.11) 62%, transparent 92%);
-  }
-  50% {
-    opacity: 0.45;
-    background: radial-gradient(ellipse 96% 78% at 50% 0%, rgba(255, 232, 166, 0.22), rgba(226, 189, 120, 0.08) 62%, transparent 92%);
-  }
-  66% {
-    opacity: 0.85;
-    background: radial-gradient(ellipse 96% 78% at 50% 0%, rgba(255, 232, 166, 0.25), rgba(226, 189, 120, 0.09) 62%, transparent 92%);
-  }
+  15% { opacity: 1; }
+  45% { opacity: 0.82; }
   100% { opacity: 0; }
 }
 @keyframes hero-flash {
@@ -4875,7 +4817,7 @@ html[lang="en"] .ach-name {
 }
 
 /* ==========================================================================
-   Silky micro-interactions, overlay reveals, stage transitions & card spotlight
+   Lightweight overlay reveal & tactile button press feedback
    ========================================================================== */
 @keyframes pop-reveal {
   from {
@@ -4888,21 +4830,6 @@ html[lang="en"] .ach-name {
   }
 }
 
-@keyframes stage-enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.stage-content-host.is-entering {
-  animation: stage-enter 0.22s var(--ease-spring);
-}
-
 /* Tactile press feedback on primary interactive controls */
 .subtab-btn:active,
 .lang-btn:active,
@@ -4912,56 +4839,4 @@ html[lang="en"] .ach-name {
 .ant-builds-chip:active,
 .back-to-top:active {
   transform: scale(0.97);
-}
-
-/* Ambient pointer-following spotlight & subtle elevation on content cards */
-.ant-card,
-.sv-card,
-.skill-card,
-.gen-card {
-  transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease);
-}
-.ant-card:not(.is-flash)::after,
-.sv-card:not(.is-flash)::after,
-.skill-card:not(.is-flash)::after,
-.gen-card:not(.is-flash)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(242, 208, 138, 0.085), transparent 64%);
-  transition: opacity 0.26s var(--ease);
-  z-index: 1;
-}
-.sv-card.hybrid:not(.is-flash)::after {
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(183, 156, 247, 0.1), transparent 64%);
-}
-.sv-card.flex:not(.is-flash)::after {
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(98, 211, 164, 0.1), transparent 64%);
-}
-.skill-card.origin-innate:not(.is-flash)::after {
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(98, 211, 164, 0.095), transparent 64%);
-}
-.skill-card.origin-shard:not(.is-flash)::after {
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(183, 156, 247, 0.1), transparent 64%);
-}
-.skill-card.origin-scepter:not(.is-flash)::after {
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(116, 191, 245, 0.1), transparent 64%);
-}
-@media (hover: hover) and (pointer: fine) {
-  .ant-card:not(.is-flash):hover,
-  .sv-card:not(.is-flash):hover,
-  .skill-card:not(.is-flash):hover,
-  .gen-card:not(.is-flash):hover {
-    transform: translateY(-2px);
-    box-shadow: inset 0 0 0 var(--bw) rgba(255, 255, 255, 0.17), 0 18px 36px -14px rgba(0, 0, 0, 0.85);
-  }
-  .ant-card:not(.is-flash):hover::after,
-  .sv-card:not(.is-flash):hover::after,
-  .skill-card:not(.is-flash):hover::after,
-  .gen-card:not(.is-flash):hover::after {
-    opacity: 1;
-  }
 }
