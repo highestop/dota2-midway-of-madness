@@ -1615,7 +1615,7 @@
     }
   }
 
-  function smoothScrollTo(rawTop, durationOverride) {
+  function smoothScrollTo(rawTop, onDone) {
     cancelSmoothScroll();
     const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     const destY = Math.max(0, Math.min(maxY, Math.round(rawTop || 0)));
@@ -1623,12 +1623,13 @@
     const delta = destY - startY;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || Math.abs(delta) < 2) {
-      window.scrollTo({ top: destY, behavior: 'instant' });
+      window.scrollTo(0, destY);
+      if (typeof onDone === 'function') onDone();
       return;
     }
-    const duration = durationOverride || Math.min(760, Math.max(400, Math.round(340 + Math.abs(delta) * 0.22)));
+    const duration = Math.min(480, Math.max(240, Math.round(200 + Math.abs(delta) * 0.14)));
     const startTime = performance.now();
-    const easeInOutCubic = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+    const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
 
     const onUserInterrupt = () => cancelSmoothScroll();
     const onKeyInterrupt = (ev) => {
@@ -1647,8 +1648,8 @@
 
     const step = (now) => {
       const p = Math.min(1, (now - startTime) / duration);
-      const y = Math.round(startY + delta * easeInOutCubic(p));
-      window.scrollTo({ top: y, behavior: 'instant' });
+      const y = Math.round(startY + delta * easeOutCubic(p));
+      window.scrollTo(0, y);
       if (p < 1) {
         smoothScrollRaf = requestAnimationFrame(step);
       } else {
@@ -1657,6 +1658,7 @@
           smoothScrollCleanup();
           smoothScrollCleanup = null;
         }
+        if (typeof onDone === 'function') onDone();
       }
     };
     smoothScrollRaf = requestAnimationFrame(step);
@@ -1670,7 +1672,7 @@
     void node.offsetWidth;
     node.classList.add('is-flash');
     clearTimeout(node._flashTimer);
-    const ms = (node.classList.contains('hero-tile') || node.classList.contains('ach-badge')) ? 1850 : 1350;
+    const ms = (node.classList.contains('hero-tile') || node.classList.contains('ach-badge')) ? 1850 : 1250;
     node._flashTimer = setTimeout(() => node.classList.remove('is-flash'), ms);
   }
 
@@ -1680,7 +1682,7 @@
     return Math.max(stickyMetrics.stageTop || 0, Math.round(h));
   }
 
-  function scrollElementToCenter(node) {
+  function scrollElementToCenter(node, onDone) {
     if (!node) return;
     const topbarH = scrollOffsetTop();
     const rect = node.getBoundingClientRect();
@@ -1688,7 +1690,7 @@
     const targetTop = rect.height >= availH - 28
       ? rect.top + window.scrollY - topbarH - 14
       : rect.top + window.scrollY - topbarH - (availH - rect.height) / 2;
-    smoothScrollTo(Math.max(0, Math.round(targetTop)));
+    smoothScrollTo(Math.max(0, Math.round(targetTop)), onDone);
   }
 
   function jumpToAntique(id) {
@@ -1715,8 +1717,7 @@
     }
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
-    scrollElementToCenter(card);
-    flashElement(card);
+    scrollElementToCenter(card, () => flashElement(card));
   }
 
   function jumpToSouvenir(id) {
@@ -1727,8 +1728,7 @@
     const card = document.getElementById(`sv-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
-    scrollElementToCenter(card);
-    flashElement(card);
+    scrollElementToCenter(card, () => flashElement(card));
   }
 
   function jumpToGenericAugment(id) {
@@ -1739,8 +1739,7 @@
     const card = document.getElementById(`gen-aug-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
-    scrollElementToCenter(card);
-    flashElement(card);
+    scrollElementToCenter(card, () => flashElement(card));
   }
 
   function navigateFromAchievement(opts) {
@@ -1786,9 +1785,10 @@
       } else if (state.subtab === 'antiques' && targetId) {
         jumpToAntique(targetId);
       } else {
-        smoothScrollTo(0);
-        const tile = dom.heroTiles.get(state.selectedHeroId);
-        if (tile && tile.btn) flashElement(tile.btn);
+        smoothScrollTo(0, () => {
+          const tile = dom.heroTiles.get(state.selectedHeroId);
+          if (tile && tile.btn) flashElement(tile.btn);
+        });
       }
     }));
   }
@@ -1797,8 +1797,7 @@
     const card = document.getElementById(`skill-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
-    scrollElementToCenter(card);
-    flashElement(card);
+    scrollElementToCenter(card, () => flashElement(card));
   }
 
   function isPinnablePageAnchor(node) {
@@ -2592,9 +2591,10 @@
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (!isModeWideTab(state.subtab)) revealActiveHero();
       if (item.kind === 'hero') {
-        smoothScrollTo(0);
-        const tile = dom.heroTiles.get(item.heroId);
-        if (tile && tile.btn) flashElement(tile.btn);
+        smoothScrollTo(0, () => {
+          const tile = dom.heroTiles.get(item.heroId);
+          if (tile && tile.btn) flashElement(tile.btn);
+        });
       } else if (item.kind === 'skill') {
         jumpToSkill(item.id);
       } else if (item.kind === 'souvenir') {
@@ -2810,12 +2810,12 @@
     });
 
     window.addEventListener('scroll', () => {
-      if (isRestoringScroll || !state.data) return;
+      if (isRestoringScroll || smoothScrollRaf || !state.data) return;
       if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
       scrollSaveTimer = setTimeout(() => {
         scrollSaveTimer = 0;
         saveCurrentScrollToHistory();
-      }, 120);
+      }, 250);
     }, { passive: true });
   }
 
@@ -2841,11 +2841,23 @@
     const btt = el('back-to-top');
     if (!topbar) return;
     let queued = false;
+    let lastStuck = null;
+    let lastBtt = null;
     const update = () => {
       queued = false;
       const y = window.scrollY || window.pageYOffset || 0;
-      topbar.classList.toggle('is-stuck', y > 2);
-      if (btt) btt.classList.toggle('is-visible', y > 360);
+      const stuck = y > 2;
+      if (stuck !== lastStuck) {
+        lastStuck = stuck;
+        topbar.classList.toggle('is-stuck', stuck);
+      }
+      if (btt) {
+        const showBtt = y > 360;
+        if (showBtt !== lastBtt) {
+          lastBtt = showBtt;
+          btt.classList.toggle('is-visible', showBtt);
+        }
+      }
     };
     const schedule = () => {
       if (queued) return;
