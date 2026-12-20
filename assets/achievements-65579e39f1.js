@@ -1202,20 +1202,23 @@
     const rect = target.getBoundingClientRect();
     const availH = Math.max(120, window.innerHeight - topbarH - secHeadH);
     const targetTop = Math.max(0, Math.round(rect.top + window.scrollY - topbarH - secHeadH - (availH - rect.height) / 2));
+    const triggerFlash = () => {
+      if (target._flashTimer) clearTimeout(target._flashTimer);
+      target.classList.remove('is-flash');
+      void target.offsetWidth;
+      target.classList.add('is-flash');
+      target._flashTimer = setTimeout(() => {
+        target.classList.remove('is-flash');
+        target._flashTimer = 0;
+      }, 1900);
+    };
     if (typeof window.__smoothScrollTo === 'function') {
-      window.__smoothScrollTo(targetTop);
+      window.__smoothScrollTo(targetTop, triggerFlash);
     } else {
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: targetTop, behavior: reduced ? 'auto' : 'smooth' });
+      triggerFlash();
     }
-    if (target._flashTimer) clearTimeout(target._flashTimer);
-    target.classList.remove('is-flash');
-    void target.offsetWidth;
-    target.classList.add('is-flash');
-    target._flashTimer = setTimeout(() => {
-      target.classList.remove('is-flash');
-      target._flashTimer = 0;
-    }, 1900);
   }
 
   function positionAchPop(pop, anchor) {
