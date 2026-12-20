@@ -1670,7 +1670,7 @@
     void node.offsetWidth;
     node.classList.add('is-flash');
     clearTimeout(node._flashTimer);
-    const ms = node.classList.contains('hero-tile') ? 1800 : 3300;
+    const ms = (node.classList.contains('hero-tile') || node.classList.contains('ach-badge')) ? 1850 : 1350;
     node._flashTimer = setTimeout(() => node.classList.remove('is-flash'), ms);
   }
 
@@ -2231,18 +2231,6 @@
     preloadUrls(shownSvs.map((sv) => sv.icon));
   }
 
-  let hasRenderedStageOnce = false;
-
-  function animateStageEnter(host) {
-    if (!host || !hasRenderedStageOnce) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    host.classList.remove('is-entering');
-    void host.offsetWidth;
-    host.classList.add('is-entering');
-    clearTimeout(host._enterTimer);
-    host._enterTimer = setTimeout(() => host.classList.remove('is-entering'), 240);
-  }
-
   function renderStage() {
     hidePop();
     if (window.MidwayAchievements && window.MidwayAchievements.hidePop) {
@@ -2266,9 +2254,7 @@
       }
       if (host.firstElementChild !== dom.achHost) {
         host.replaceChildren(dom.achHost);
-        animateStageEnter(host);
       }
-      hasRenderedStageOnce = true;
       if (window.MidwayAchievements) {
         window.MidwayAchievements.render(dom.achHost, {
           data: state.data,
@@ -2286,9 +2272,7 @@
       }
       if (host.firstElementChild !== genEl) {
         host.replaceChildren(genEl);
-        animateStageEnter(host);
       }
-      hasRenderedStageOnce = true;
       return;
     }
     const entry = getOrBuildPanel(hero, state.subtab);
@@ -2296,9 +2280,7 @@
 
     if (host.firstElementChild !== entry.root) {
       host.replaceChildren(entry.root);
-      animateStageEnter(host);
     }
-    hasRenderedStageOnce = true;
     if (state.subtab === 'souvenirs' || state.subtab === 'antiques') {
       syncVisibleUnlockBadges(entry.root);
     }
@@ -2857,7 +2839,6 @@
   function setupStickyObserver() {
     const topbar = document.querySelector('.topbar');
     const btt = el('back-to-top');
-    const progress = el('topbar-progress');
     if (!topbar) return;
     let queued = false;
     const update = () => {
@@ -2865,11 +2846,6 @@
       const y = window.scrollY || window.pageYOffset || 0;
       topbar.classList.toggle('is-stuck', y > 2);
       if (btt) btt.classList.toggle('is-visible', y > 360);
-      if (progress) {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const pct = y > 2 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
-        progress.style.setProperty('--scroll-p', pct.toFixed(4));
-      }
     };
     const schedule = () => {
       if (queued) return;
@@ -2886,28 +2862,6 @@
     update();
   }
 
-  function bindCardSpotlight() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let pendingEv = null;
-    let rafId = 0;
-    const flush = () => {
-      rafId = 0;
-      const ev = pendingEv;
-      pendingEv = null;
-      if (!ev || ev.pointerType === 'touch') return;
-      const card = ev.target && ev.target.closest && ev.target.closest('.ant-card, .sv-card, .skill-card, .gen-card');
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${Math.round(ev.clientX - r.left)}px`);
-      card.style.setProperty('--my', `${Math.round(ev.clientY - r.top)}px`);
-    };
-    document.addEventListener('pointermove', (ev) => {
-      if (ev.pointerType === 'touch') return;
-      pendingEv = ev;
-      if (!rafId) rafId = requestAnimationFrame(flush);
-    }, { passive: true });
-  }
-
   async function init() {
     if ('scrollRestoration' in history) {
       try { history.scrollRestoration = 'manual'; } catch (_) {}
@@ -2915,7 +2869,6 @@
     applyStaticChromeLanguage();
     bindEvents();
     bindSearchEvents();
-    bindCardSpotlight();
     bindPopEvents();
     try {
       state.data = await window.__loadDataJson('CODEX_DATA_URL');
