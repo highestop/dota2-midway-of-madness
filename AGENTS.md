@@ -24,8 +24,9 @@ Preserve the existing **Dark Carnival obsidian-and-gold** aesthetic whenever add
 
 - Use the shared CSS custom properties in `assets/styles-*.css` rather than inventing ad-hoc colors:
     - Surfaces: `--bg` (`#09080d`), `--bg-elev` (`#121019`), `--bg-card` (`#16131e`), `--bg-slot` (`#0e0c13`), and `--card-bg` subtle top sheen.
-    - Outlines: crisp inset rings (`box-shadow: inset 0 0 0 var(--bw) ...`) with `--bw: 2px`, `--line`, and `--line-strong` instead of blurry outer borders.
-    - Round icons (`.item-icon`, `.sv-icon`, `.skill-icon`, `.recipe-icon-wrap`, `.pop-icon`): paint circular rings via `::after` inset shadows so borders stay uniform over clipped artwork.
+    - Outlines & integer borders: crisp inset rings (`box-shadow: inset 0 0 0 var(--bw) ...`) with `--bw: 2px`, `--line`, and `--line-strong` on containers. Avoid fractional pixel ring widths (`1.5px`, `1.8px`, `2.5px`) on repeated small badges or circular icons so borders never render unevenly across subpixel grid positions or non-integer DPR displays.
+    - Round icons (`.item-icon`, `.sv-icon`, `.skill-icon`, `.recipe-icon-wrap`, `.ach-orb`, `.ach-pop-icon`, `.ant-hero-avatar`): paint a uniform integer `2px` circular border via `::after` (`border: 2px solid ...; box-sizing: border-box;`) on top of clipped artwork so every ring stays evenly thick across lit and unlit states.
+    - Card unlock status badges (`.card-unlock-badge` on Souvenir and Antique cards): strictly read-only non-interactive `<span>` indicators with a pixel-snapped integer `1px solid` border (`border-radius: 9px`), never mutating Achievement Wall state on click.
 
 ### Semantic Accents
 
@@ -47,21 +48,32 @@ Each color family carries a fixed meaning across tabs — do not swap or dilute 
 
 ## Layout & Interaction Guidelines
 
-- **Hero-first architecture**: Keep the compact `31`-hero portrait roster directly below the sticky top navigation bar (`#main-tabs`) on hero-scoped tabs (`Skills` and `Souvenirs`, with `Shared` and `Flex` pool tiles appended on `Souvenirs`), and hide it on mode-wide tabs (`Trophies` / `成就墙`, `Antiques` / `古董`, and `Augments` / `通用强化`) so mode-wide views lead the page at the exact same vertical offset across all tabs (`scrollbar-gutter: stable` + `margin-top: 0`).
-- **Top navigation order & default**: Keep the `5` tabs ordered on a single desktop row in both `中文` and `EN`: `Trophies / 成就墙 (default) → Skills / 技能 → Souvenirs → Antiques → Augments / 通用强化`.
+- **Hero-first architecture**: Keep the compact `31`-hero portrait roster directly below the sticky top navigation bar (`#main-tabs`) on hero-scoped tabs (`Skills`, `Souvenirs`, and `Antiques`). Append `Shared` and `Flex` pool tiles on `Souvenirs`, and a trailing `All` (`所有`) tile on `Antiques`. Hide the roster on mode-wide tabs (`Trophies` / `成就墙` and `Augments` / `通用强化`) so mode-wide views lead at the exact same vertical offset (`scrollbar-gutter: stable` + `margin-top: 0`).
+- **Top navigation bar**:
+    - Keep the brand, compact version pills (`7.42a` and `YYYY-MM-DD · #<build>`, no redundant `Patch`/`版本`/`Data`/`数据` prefixes), global search box, `5` main tabs (`Trophies / 成就墙 (default) → Skills / 技能 → Souvenirs → Antiques → Augments / 通用强化`), and `中文 / EN` toggle on a single desktop row at `1440px` in both languages (both resting and with search focused).
+    - Match heights and visual chrome pixel-for-pixel across `.nav-search`, `.subtab-group`, and `.lang-toggle` (`40px` outer obsidian shell with `4px` padding + `32px` inner active/focused field).
+    - Render a subtle `2px` golden scroll-progress hairline (`.topbar-progress`) along the bottom of `.topbar` when stuck, using GPU-composited `scaleX`.
+- **Global navbar search**:
+    - Index names (both Chinese and English) strictly across `Heroes`, `Skills`, `Souvenirs`, `Antiques`, and `Generic Item Augments` (`AffixPool = Item` only — exclude Event NPC and Eldritch augments).
+    - Support keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`); selecting a result switches to the corresponding tab/filter (switching `Antiques` to `All`) and smoothly scrolls to center and highlight the target.
 - **In-game Dota 2 HUD fidelity**:
     - Order each hero's abilities on **Skills & Augments** strictly by the in-game Dota 2 HUD skill bar (`[Innate] → Q → W → E → [D / F] → R → extra stance/invoked/song skills`) with authentic hotkey badges.
-    - Visually distinguish skill origins across both the top skill quick-jump bar and skill cards: **Innate** (emerald), **Basic** (neutral obsidian), **Ultimate** (warm gold), **Shard-granted** (purple), and **Scepter-granted** (sky blue).
+    - Visually distinguish skill origins across skill cards: **Innate** (emerald), **Basic** (neutral obsidian), **Ultimate** (warm gold), **Shard-granted** (purple), and **Scepter-granted** (sky blue).
     - Match the in-game **Cleared Difficulty** (`1–6+` crimson pentagon shields) and **8×8 Upgrade Points** (`64` nodes / `146` pts) panels on the Achievement Wall.
-- **Deterministic ordered cards**:
-    - Lay out **Skills & Augments** horizontally left-to-right in exact HUD order (`3` columns on desktop, `2` on tablet, `1` on mobile), with vertical stacking inside each card (skill header → mode-diff callout → description → base stats/vitals → Scepter/Shard upgrades → Skill Augments).
-    - Keep **Antiques** in full-width two-column cards (header + recipe flow + effects on the left; eligible hero portrait list + applicable Generic Item Augments on the right) and **Souvenirs** in a uniform responsive card grid with each pool type indicated by its top-right corner icon and Souvenir Augments anchored at the bottom.
-    - Keep **Achievement Wall** (`成就墙`) circular badges in fixed deterministic order (never re-sort on toggle) with pre-baked grayscale bitmaps for unlit icons (`0` live CSS filters). Hovering a hero, souvenir, or antique opens a lightweight icon-only floating popover showing usable souvenirs/antiques or eligible heroes: clicking any icon inside the popover scrolls smoothly to that target circular badge on the Achievement Wall and highlights it with `.is-flash`, while clicking the top-right action button (`View Hero Skills` / `View Souvenir` / `View Antique`) navigates to the corresponding tab and selects/highlights the target.
-- **Subtle, cursor-free interactivity**:
-    - Keep `cursor: default` across interactive controls; signal affordance through subtle elevation (`translateY(-1px/-2px)`), brightness/saturation lift, and border/text glow (`--ease`).
-    - Every rarity tier pill (`.tier-pill`) reveals its tier label (`Common / Uncommon / Rare / Legendary` or `普通 / 罕见 / 稀有 / 传说`) via an inline hover/focus tooltip (`.tier-tip`), eliminating separate rarity legend rows.
-    - Item popovers support hover preview and click-to-pin cascading traversal across crafting trees; clicking an on-page Antique jumps smoothly to its card with `.is-flash`, while clicking an off-hero Antique opens an eligible-heroes popover that jumps across heroes.
-    - Quick-jump actions (`jumpToSkill`, `jumpToAntique`) must always account for the height of the sticky topbar.
+- **Deterministic 3-column vertical cards**:
+    - Lay out **Skills**, **Souvenirs**, and **Antiques** in consistent `3`-column desktop grids (`2` columns on tablet `<= 1220px`, `1` column on mobile `<= 820px`) with vertical stacking inside every card:
+        - **Skills**: header → mode-diff callout → description → base stats/vitals → Scepter/Shard upgrades → Skill Augments.
+        - **Souvenirs**: header with top-right read-only unlock badge → stat chips → effects → shared heroes (when applicable) → Souvenir Augments anchored at bottom.
+        - **Antiques**: header with top-right read-only unlock badge + precursor upgrade chips → recipe flow → effects → eligible hero portraits → Generic Item Augments anchored at bottom.
+    - Keep **Achievement Wall** (`成就墙`) circular badges in fixed deterministic order (never re-sort on toggle) with pre-baked grayscale bitmaps for unlit icons (`0` live CSS filters). Pin each section header (`.ach-sec-head`) directly beneath the sticky topbar (`top: var(--stage-top)`) while scrolling through that section.
+    - Hovering an Achievement Wall hero, souvenir, or antique opens a lightweight icon-only floating popover: clicking any icon inside the popover scrolls smoothly to center that target circular badge on the Achievement Wall and highlights it with `.is-flash`, while clicking the bottom-left action button (`View Hero Skills` / `View Souvenir` / `View Antique`) navigates to the corresponding tab (defaulting `Antiques` to `All`) and smoothly centers and highlights the target.
+- **Unified motion, hover language & micro-interactions**:
+    - Keep `cursor: default` across interactive controls; signal affordance through spring easing (`--ease-spring: cubic-bezier(0.22, 1, 0.36, 1)`), subtle elevation, semantic glow, and tactile `:active` press feedback (`scale(0.97)` on buttons/tiles, `scale(0.96)` on circular orbs).
+    - **Single unified circular icon hover**: Every interactive circular icon across the site (`.ach-badge .ach-orb`, `.ach-pop-icon`, `.recipe-node.is-link .recipe-icon-wrap`, `.ant-hero-avatar`, `.ach-upg-node`) shares the exact same hover response — `transform: translateY(-2px) scale(1.08)` plus a soft semantic outer halo (`0 8px 18px -6px rgba(0,0,0,0.8), 0 0 16px -2px rgba(var(--rgb), ...)`) with no `outline`, no border-width jump, and no CSS filter repaint.
+    - **Honest affordance on Antique recipes**: Only Antique components (`.recipe-node.is-link`) and precursor upgrade chips (`.ant-builds-chip`) respond to hover and click-to-locate; neither shows hover popovers. Regular recipe items stay completely static with no hover motion, popover, or click interaction.
+    - **Silky centered scrolling & vivid locate highlight**: All scroll-and-locate actions use the shared interruptible `requestAnimationFrame` cubic ease-in-out `smoothScrollTo()` helper (never snapping abruptly in Safari) to vertically center the target within the visible viewport beneath sticky headers, paired with a `3.2s` double-pulse golden halo and soft top sheen (`.is-flash`) on located cards.
+    - **Back-to-top & ambient polish**: Show a floating bottom-right `#back-to-top` button after scrolling past `360px` on every page; apply a subtle delegated pointer-tracking ambient radial spotlight + `translateY(-2px)` lift on hovered content cards, `220ms` stage entrance transitions on tab/filter switches, and `160ms` spring reveal on floating overlays.
+    - Every rarity tier pill (`.tier-pill`) reveals its tier label (`Common / Uncommon / Rare / Legendary / Ancient` or `普通 / 罕见 / 稀有 / 传说 / 远古`) via an inline hover/focus tooltip (`.tier-tip`).
 - **Responsive & verification bar**:
     - Maintain zero horizontal overflow across desktop (`1440px`), tablet (`900px–1100px`), and mobile (`390px`) in both `中文` and `EN`, respecting `prefers-reduced-motion: reduce`.
     - Before merging, verify in headless Chromium across desktop and mobile viewports (both languages) that there are zero console errors, zero failed requests, zero broken images, and zero unresolved `%token%` placeholders or raw HTML leaks.
