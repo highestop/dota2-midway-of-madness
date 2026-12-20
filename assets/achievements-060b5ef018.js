@@ -1202,8 +1202,12 @@
     const rect = target.getBoundingClientRect();
     const availH = Math.max(120, window.innerHeight - topbarH - secHeadH);
     const targetTop = Math.max(0, Math.round(rect.top + window.scrollY - topbarH - secHeadH - (availH - rect.height) / 2));
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: targetTop, behavior: reduced ? 'auto' : 'smooth' });
+    if (typeof window.__smoothScrollTo === 'function') {
+      window.__smoothScrollTo(targetTop);
+    } else {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: targetTop, behavior: reduced ? 'auto' : 'smooth' });
+    }
     if (target._flashTimer) clearTimeout(target._flashTimer);
     target.classList.remove('is-flash');
     void target.offsetWidth;
@@ -1570,8 +1574,9 @@
         const sec = document.getElementById(`ach-sec-${jump.dataset.achJump}`);
         if (sec) {
           const topOffset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stage-top')) || 64;
-          const y = sec.getBoundingClientRect().top + window.scrollY - topOffset - 12;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          const y = Math.max(0, Math.round(sec.getBoundingClientRect().top + window.scrollY - topOffset - 12));
+          if (typeof window.__smoothScrollTo === 'function') window.__smoothScrollTo(y);
+          else window.scrollTo({ top: y, behavior: 'smooth' });
         }
         return;
       }

@@ -50,8 +50,8 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 ### 5. Antiques (`Antiques`)
 
 - **Lists `31` craftable Antiques in a 3-column vertical card grid** (filtered by selected hero or all `31` via the `All` tile, sorted by total gold cost): each card stacks the header and read-only unlock badge, recipe flow, full item effects, eligible hero portraits, socket count (`2–8` sockets), and applicable **Generic Item Augments** (`Common → Ancient`).
-- **Antique recipe preview & jump**:
-    - Hover any Antique component icon inside a recipe to preview its details, and click it to locate and center its card on the page; regular recipe items keep subtle icon hover motion without opening popovers.
+- **Antique recipe jump**:
+    - Click any Antique component icon inside a recipe (or precursor upgrade chip) to locate and center its card on the page; all non-scroll recipe items keep subtle icon hover motion without opening popovers.
 
 ### 6. Generic Augments & Socketing (`Augments`)
 
