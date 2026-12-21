@@ -965,14 +965,14 @@ html[lang="en"] .subtab-btn.active { padding: 0 11px 0 10px; font-size: 13px; ga
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-start;
-  gap: 10px 4px;
-  padding: 10px 10px;
+  gap: 3px;
+  padding: 10px 8px;
   border-radius: var(--r-md);
   background: rgba(8, 7, 12, 0.55);
   box-shadow: inset 0 0 0 var(--bw) var(--line), inset 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 .recipe-box .recipe-flow {
-  padding: 11px 10px 10px;
+  padding: 10px 8px;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -982,14 +982,14 @@ html[lang="en"] .subtab-btn.active { padding: 0 11px 0 10px; font-size: 13px; ga
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  width: 64px;
-  flex: 0 0 64px;
+  width: 54px;
+  flex: 0 0 54px;
   text-align: center;
 }
 .recipe-icon-wrap {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: #0a0910;
   --ring-w: var(--bw); --ring: rgb(86, 84, 92); box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.8);
@@ -1047,13 +1047,22 @@ html[lang="en"] .subtab-btn.active { padding: 0 11px 0 10px; font-size: 13px; ga
   display: inline-block;
   flex: 0 0 9px;
 }
+.recipe-flow .gold-tag {
+  font-size: 10.5px;
+  gap: 3px;
+}
+.recipe-flow .gold-dot {
+  width: 8px;
+  height: 8px;
+  flex-basis: 8px;
+}
 .choice-group {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 18px 6px 6px;
+  padding: 16px 5px 5px;
   border-radius: 10px;
   border: var(--bw) dashed rgba(226, 189, 120, 0.56);
   background: rgba(226, 189, 120, 0.04);
@@ -1073,32 +1082,32 @@ html[lang="en"] .subtab-btn.active { padding: 0 11px 0 10px; font-size: 13px; ga
 .choice-row {
   display: flex;
   align-items: flex-start;
-  gap: 2px;
+  gap: 1px;
 }
 .choice-row .recipe-node {
-  width: 58px;
-  flex: 0 0 58px;
+  width: 52px;
+  flex: 0 0 52px;
 }
 .choice-slash {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 10px;
-  flex: 0 0 10px;
-  height: 36px;
+  width: 8px;
+  flex: 0 0 8px;
+  height: 32px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 .op-sym {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  flex: 0 0 14px;
-  height: 36px;
+  width: 10px;
+  flex: 0 0 10px;
+  height: 32px;
   color: rgba(255, 255, 255, 0.34);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 .recipe-total-label {
@@ -2484,10 +2493,16 @@ mark.dc-change {
   .ant-card { padding: 14px; }
   .ant-card::before { left: 14px; right: 14px; }
   .item-icon { width: 48px; height: 48px; flex-basis: 48px; }
-  .recipe-flow { padding: 10px; gap: 10px 4px; }
-  .recipe-node { width: 58px; flex: 0 0 58px; }
-  .op-sym { width: 10px; flex: 0 0 10px; }
-  .choice-row .recipe-node { width: 52px; flex: 0 0 52px; }
+  .recipe-flow,
+  .recipe-box .recipe-flow { padding: 9px 7px; gap: 2px; }
+  .recipe-node { width: 50px; flex: 0 0 50px; }
+  .recipe-icon-wrap { width: 28px; height: 28px; }
+  .op-sym { width: 9px; flex: 0 0 9px; height: 28px; font-size: 12px; }
+  .choice-group { padding: 15px 4px 5px; }
+  .choice-row .recipe-node { width: 48px; flex: 0 0 48px; }
+  .choice-slash { width: 7px; flex: 0 0 7px; height: 28px; font-size: 10.5px; }
+  .recipe-flow .gold-tag { font-size: 10px; gap: 2.5px; }
+  .recipe-flow .gold-dot { width: 7px; height: 7px; flex-basis: 7px; }
 
   .souvenirs-grid,
   .skills-grid { grid-template-columns: 1fr; gap: 12px; }
@@ -2527,40 +2542,16 @@ mark.dc-change {
 /* No hand cursor anywhere; hover glow signals interactivity */
 a[href], button, [role="link"], [role="button"] { cursor: default; }
 
-/* Recipe rows: every node's icon, name, and price sit on shared lines; operators center on the icon row.
-   The "Pick 1" group grows outward (negative margins) so its inner nodes line up with their neighbours. */
-.recipe-flow:has(.choice-group) {
-  align-items: flex-start;
-  gap: 3px;
-  padding: 10px 8px;
-}
+/* Recipe rows: every node's icon, name, and price sit on shared lines; operators center on the icon row. */
 .recipe-flow:has(.choice-group) > .recipe-node,
 .recipe-flow:has(.choice-group) > .op-sym {
   margin-top: calc(16px + var(--bw));
 }
-.recipe-flow:has(.choice-group) .recipe-node { width: 54px; flex: 0 0 54px; }
-.recipe-flow:has(.choice-group) .choice-group { padding: 16px 5px 5px; }
-.recipe-flow:has(.choice-group) .choice-row { gap: 1px; }
-.recipe-flow:has(.choice-group) .choice-row .recipe-node { width: 52px; flex: 0 0 52px; }
-.recipe-flow:has(.choice-group) .recipe-icon-wrap { width: 32px; height: 32px; }
-.recipe-flow:has(.choice-group) .op-sym { width: 10px; flex: 0 0 10px; height: 32px; font-size: 13px; }
-.recipe-flow:has(.choice-group) .choice-slash { width: 8px; flex: 0 0 8px; height: 32px; font-size: 11px; }
-.recipe-flow:has(.choice-group) .gold-tag { font-size: 10.5px; gap: 3px; }
-.recipe-flow:has(.choice-group) .gold-dot { width: 8px; height: 8px; flex-basis: 8px; }
 @media (max-width: 760px) {
-  .recipe-flow:has(.choice-group) { padding: 9px 7px; gap: 2px; }
   .recipe-flow:has(.choice-group) > .recipe-node,
   .recipe-flow:has(.choice-group) > .op-sym {
     margin-top: calc(15px + var(--bw));
   }
-  .recipe-flow:has(.choice-group) .recipe-node { width: 50px; flex: 0 0 50px; }
-  .recipe-flow:has(.choice-group) .choice-group { padding: 15px 4px 5px; }
-  .recipe-flow:has(.choice-group) .choice-row .recipe-node { width: 48px; flex: 0 0 48px; }
-  .recipe-flow:has(.choice-group) .recipe-icon-wrap { width: 28px; height: 28px; }
-  .recipe-flow:has(.choice-group) .op-sym { width: 9px; flex: 0 0 9px; height: 28px; font-size: 12px; }
-  .recipe-flow:has(.choice-group) .choice-slash { width: 7px; flex: 0 0 7px; height: 28px; font-size: 10.5px; }
-  .recipe-flow:has(.choice-group) .gold-tag { font-size: 10px; gap: 2.5px; }
-  .recipe-flow:has(.choice-group) .gold-dot { width: 7px; height: 7px; flex-basis: 7px; }
 }
 .pop-op { display: inline-flex; align-items: center; height: 34px; padding-top: 0; }
 .pop-flow:has(.pop-choice) { padding-top: 18px; padding-bottom: 8px; row-gap: 14px; }
@@ -5191,46 +5182,11 @@ html[lang="en"] .ach-name {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 .hero-item-pop .recipe-flow.is-static-recipe {
-  padding: 9px 9px;
-  gap: 8px 4px;
   border-radius: 10px;
 }
-.hero-item-pop .recipe-flow.is-static-recipe:has(.choice-group) {
-  align-items: flex-start;
-  padding: 9px 9px;
-  gap: 3px;
-}
 .hero-item-pop .recipe-node.is-static {
-  width: 58px;
-  flex: 0 0 58px;
   pointer-events: none;
   user-select: none;
-}
-.hero-item-pop .choice-row .recipe-node.is-static {
-  width: 52px;
-  flex: 0 0 52px;
-}
-.hero-item-pop .recipe-node.is-static .recipe-icon-wrap {
-  width: 30px;
-  height: 30px;
-}
-.hero-item-pop .recipe-flow.is-static-recipe .op-sym {
-  width: 12px;
-  flex: 0 0 12px;
-  height: 30px;
-  font-size: 12px;
-}
-.hero-item-pop .recipe-flow.is-static-recipe .choice-slash {
-  width: 9px;
-  flex: 0 0 9px;
-  height: 30px;
-  font-size: 11px;
-}
-.hero-item-pop .recipe-node.is-static .recipe-node-name {
-  font-size: 10.5px;
-}
-.hero-item-pop .recipe-node.is-static .gold-tag {
-  font-size: 10px;
 }
 @media (max-width: 760px) {
   .hero-wall-head {
