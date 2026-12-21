@@ -2530,9 +2530,13 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 /* Recipe rows: every node's icon, name, and price sit on shared lines; operators center on the icon row.
    The "Pick 1" group grows outward (negative margins) so its inner nodes line up with their neighbours. */
 .recipe-flow:has(.choice-group) {
-  align-items: center;
+  align-items: flex-start;
   gap: 3px;
   padding: 10px 8px;
+}
+.recipe-flow:has(.choice-group) > .recipe-node,
+.recipe-flow:has(.choice-group) > .op-sym {
+  margin-top: calc(16px + var(--bw));
 }
 .recipe-flow:has(.choice-group) .recipe-node { width: 54px; flex: 0 0 54px; }
 .recipe-flow:has(.choice-group) .choice-group { padding: 16px 5px 5px; }
@@ -2545,6 +2549,10 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 .recipe-flow:has(.choice-group) .gold-dot { width: 8px; height: 8px; flex-basis: 8px; }
 @media (max-width: 760px) {
   .recipe-flow:has(.choice-group) { padding: 9px 7px; gap: 2px; }
+  .recipe-flow:has(.choice-group) > .recipe-node,
+  .recipe-flow:has(.choice-group) > .op-sym {
+    margin-top: calc(15px + var(--bw));
+  }
   .recipe-flow:has(.choice-group) .recipe-node { width: 50px; flex: 0 0 50px; }
   .recipe-flow:has(.choice-group) .choice-group { padding: 15px 4px 5px; }
   .recipe-flow:has(.choice-group) .choice-row .recipe-node { width: 48px; flex: 0 0 48px; }
@@ -5188,9 +5196,9 @@ html[lang="en"] .ach-name {
   border-radius: 10px;
 }
 .hero-item-pop .recipe-flow.is-static-recipe:has(.choice-group) {
-  align-items: center;
+  align-items: flex-start;
   padding: 9px 9px;
-  row-gap: 8px;
+  gap: 3px;
 }
 .hero-item-pop .recipe-node.is-static {
   width: 58px;
