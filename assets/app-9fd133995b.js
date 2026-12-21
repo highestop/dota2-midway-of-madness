@@ -16,9 +16,16 @@
       loadError: '数据加载失败，请刷新页面重试：',
       tabAntiques: '古董',
       tabSouvenirs: '纪念品',
-      tabAugments: '技能',
+      tabAugments: '英雄',
       tabAchievements: '成就墙',
       tabGeneric: '通用强化',
+      heroSecSkills: '技能',
+      heroSecSouvenirs: '可用纪念品',
+      heroSecAntiques: '可用古董',
+      heroPopRecipe: '合成配方',
+      heroPopAbility: '物品能力',
+      heroPopViewSouvenir: '查看纪念品介绍',
+      heroPopViewAntique: '查看古董详情',
       rarities: ['普通', '罕见', '稀有', '传说', '远古'],
       augCountFmt: (n) => (n ? `${n} 条` : '无词条'),
       emptyAugments: '暂无技能强化词条',
@@ -59,7 +66,7 @@
         {
           cat: '英雄技能强化词条（555 条）',
           slot: '任意装备 / 古董槽位',
-          target: '对应英雄的对应技能（详见「技能」页）',
+          target: '对应英雄的对应技能（详见「英雄」页）',
           amp: '是 · 仅当与「强化增幅」镶嵌在同一件装备时（+技能等级等整数词条存在取整阈值）',
           ampCls: 'is-yes',
         },
@@ -173,9 +180,16 @@
       loadError: 'Failed to load data. Please reload the page: ',
       tabAntiques: 'Antiques',
       tabSouvenirs: 'Souvenirs',
-      tabAugments: 'Skills',
+      tabAugments: 'Heroes',
       tabAchievements: 'Trophies',
       tabGeneric: 'Augments',
+      heroSecSkills: 'Skills',
+      heroSecSouvenirs: 'Eligible Souvenirs',
+      heroSecAntiques: 'Eligible Antiques',
+      heroPopRecipe: 'Recipe',
+      heroPopAbility: 'Abilities',
+      heroPopViewSouvenir: 'View Souvenir',
+      heroPopViewAntique: 'View Antique',
       rarities: ['Common', 'Uncommon', 'Rare', 'Legendary', 'Ancient'],
       augCountFmt: (n) => (n ? `${n}` : '0'),
       emptyAugments: 'No skill augments found',
@@ -216,7 +230,7 @@
         {
           cat: 'Hero Skill Augments (555)',
           slot: 'Any Item / Antique socket',
-          target: 'The matching hero skill (see Skills tab)',
+          target: 'The matching hero skill (see Heroes tab)',
           amp: 'Yes · ONLY when sharing sockets with Augment Amplifier in the same item (integer stats like +Skill Level have rounding thresholds)',
           ampCls: 'is-yes',
         },
@@ -333,6 +347,8 @@
     mana: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 2.1C8 2.1 3.6 7 3.6 10a4.4 4.4 0 1 0 8.8 0C12.4 7 8 2.1 8 2.1z"/></svg>',
     range: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M8 1.6v2.2M8 12.2v2.2M1.6 8h2.2M12.2 8h2.2"/></svg>',
     charges: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="7.5" height="7.5" rx="1.6"/><path d="M6 4.5V3.4A1.4 1.4 0 0 1 7.4 2h5.2A1.4 1.4 0 0 1 14 3.4v5.2A1.4 1.4 0 0 1 12.6 10H10"/></svg>',
+    souvenir: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h12v2.2a1.5 1.5 0 0 0 0 2.6v2.2H2V9.3a1.5 1.5 0 0 0 0-2.6z"/><path d="M10.2 4.8v6.4" stroke-dasharray="1.2 1.6"/></svg>',
+    antique: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 1.8h4.4M6.4 1.8v2.4C4.4 5 3 6.9 3 9.2 3 12.1 5.2 14.2 8 14.2s5-2.1 5-5c0-2.3-1.4-4.2-3.4-5V1.8"/><path d="M3.4 8.2h9.2"/></svg>',
   };
 
   const UNLOCK_SVGS = {
@@ -899,8 +915,8 @@
 
   function normalizeTab(raw) {
     const k = String(raw || '').toLowerCase();
-    if (k === 'achievements' || k === 'skills' || k === 'souvenirs' || k === 'antiques' || k === 'generic') return k;
-    if (k === 'heroes' || k === 'augments') return 'skills';
+    if (k === 'achievements' || k === 'heroes' || k === 'souvenirs' || k === 'antiques' || k === 'generic') return k;
+    if (k === 'skills' || k === 'augments') return 'heroes';
     return 'achievements';
   }
 
@@ -1040,16 +1056,18 @@
   }
 
   // Recipe component inside a card: only Antique components support click-to-locate;
-  // all non-scroll items keep hover icon motion with no hover popovers.
-  function renderCompNode(item) {
+  // when opts.static is true (e.g. inside Hero hover popovers), all recipe nodes are strictly non-interactive.
+  function renderCompNode(item, opts) {
+    const isStatic = Boolean(opts && opts.static);
     const label = primaryName(item);
     const qtyTag = item.qty > 1 ? `<span class="qty-badge">×${item.qty}</span>` : '';
     const cls = item.isAntique ? 'recipe-icon-wrap is-ant' : 'recipe-icon-wrap';
-    const interactive = item.isAntique
+    const isLink = item.isAntique && !isStatic;
+    const interactive = isLink
       ? ` data-jump-antique="${esc(item.id)}" role="link" tabindex="0"`
       : '';
     return `
-      <div class="recipe-node${item.isAntique ? ' is-link' : ''}"${interactive}>
+      <div class="recipe-node${isLink ? ' is-link' : ''}${isStatic ? ' is-static' : ''}"${interactive}>
         <div class="${cls}">
           <img src="${esc(item.icon)}" alt="${esc(label)}" decoding="async">
           ${qtyTag}
@@ -1059,15 +1077,16 @@
       </div>`;
   }
 
-  function renderRecipeFlow(rec) {
+  function renderRecipeFlow(rec, opts) {
     const tr = t();
+    const isStatic = Boolean(opts && opts.static);
     const parts = [];
     rec.slots.forEach((slot) => {
       if (slot.type === 'item') {
-        parts.push(renderCompNode(slot.item));
+        parts.push(renderCompNode(slot.item, opts));
       } else {
         const optsHtml = slot.options
-          .map((opt) => renderCompNode(opt))
+          .map((opt) => renderCompNode(opt, opts))
           .join('<span class="choice-slash">/</span>');
         parts.push(`
           <div class="choice-group">
@@ -1079,7 +1098,7 @@
 
     if (rec.recipeCost > 0) {
       parts.push(`
-        <div class="recipe-node is-scroll-node">
+        <div class="recipe-node is-scroll-node${isStatic ? ' is-static' : ''}">
           <div class="recipe-icon-wrap is-scroll">
             <img src="${esc(rec.recipeIcon)}" alt="${esc(tr.scroll)}" decoding="async">
           </div>
@@ -1090,7 +1109,7 @@
 
     const chain = parts.join('<span class="op-sym">+</span>');
     return `
-      <div class="recipe-flow">
+      <div class="recipe-flow${isStatic ? ' is-static-recipe' : ''}">
         ${chain}
         <div class="recipe-result-group">
           <span class="op-sym">=</span>
@@ -1746,7 +1765,7 @@
     if (!opts) return;
     const { heroId, tab, targetId } = opts;
     const normTab = normalizeTab(tab);
-    const nextTab = (normTab === 'souvenirs' || normTab === 'antiques' || normTab === 'skills') ? normTab : 'skills';
+    const nextTab = (normTab === 'souvenirs' || normTab === 'antiques' || normTab === 'heroes') ? normTab : 'heroes';
     let nextHeroId = (heroId && state.data.heroes.some((h) => h.id === heroId)) ? heroId : state.selectedHeroId;
     let nextSvScope = state.souvenirScope;
     let nextAntScope = state.antiqueScope;
@@ -1911,6 +1930,261 @@
     window.addEventListener('resize', () => { if (pop.levels.length) hidePop(); });
   }
 
+  // ---------------------------------------------------------------------------
+  // Hero tab rich hover popover for eligible Souvenirs & Antiques
+  // ---------------------------------------------------------------------------
+  const heroPop = {
+    el: null,
+    anchor: null,
+    pending: null,
+    openTimer: 0,
+    closeTimer: 0,
+    pinned: false,
+  };
+
+  function clearHeroPopTimers() {
+    if (heroPop.openTimer) { clearTimeout(heroPop.openTimer); heroPop.openTimer = 0; }
+    if (heroPop.closeTimer) { clearTimeout(heroPop.closeTimer); heroPop.closeTimer = 0; }
+    heroPop.pending = null;
+  }
+
+  function hideHeroItemPop() {
+    clearHeroPopTimers();
+    heroPop.anchor = null;
+    heroPop.pinned = false;
+    if (heroPop.el) {
+      heroPop.el.classList.remove('is-open');
+      heroPop.el.hidden = true;
+    }
+  }
+
+  function ensureHeroItemPop() {
+    if (heroPop.el && document.body.contains(heroPop.el)) return heroPop.el;
+    const div = document.createElement('div');
+    div.className = 'ach-pop hero-item-pop';
+    div.id = 'hero-item-pop';
+    div.setAttribute('role', 'dialog');
+    div.hidden = true;
+
+    div.addEventListener('pointerenter', () => {
+      if (heroPop.closeTimer) { clearTimeout(heroPop.closeTimer); heroPop.closeTimer = 0; }
+    });
+    div.addEventListener('pointerleave', (ev) => {
+      if (heroPop.pinned) return;
+      const rel = ev.relatedTarget;
+      if (rel && heroPop.anchor && heroPop.anchor.contains(rel)) return;
+      scheduleHeroItemPopClose();
+    });
+    div.addEventListener('click', (ev) => {
+      const navBtn = ev.target.closest('[data-hero-pop-nav-tab]');
+      if (!navBtn) return;
+      const tab = navBtn.dataset.heroPopNavTab;
+      const targetId = navBtn.dataset.heroPopNavTarget;
+      hideHeroItemPop();
+      navigateFromAchievement({ heroId: state.selectedHeroId, tab, targetId });
+    });
+
+    document.body.appendChild(div);
+    heroPop.el = div;
+    return div;
+  }
+
+  function positionHeroItemPop(popEl, anchor) {
+    const orb = anchor.querySelector('.ach-orb') || anchor;
+    const r = orb.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 12;
+    const gap = 10;
+
+    popEl.style.left = '0px';
+    popEl.style.top = '0px';
+    const pw = popEl.offsetWidth;
+    const ph = popEl.offsetHeight;
+
+    let left = r.left + r.width / 2 - pw / 2;
+    left = Math.max(pad, Math.min(vw - pw - pad, left));
+
+    let top = r.bottom + gap;
+    if (top + ph > vh - pad && r.top - gap - ph >= pad) {
+      top = r.top - gap - ph;
+    } else if (top + ph > vh - pad) {
+      top = Math.max(pad, vh - ph - pad);
+    }
+
+    popEl.style.left = `${Math.round(left)}px`;
+    popEl.style.top = `${Math.round(top)}px`;
+  }
+
+  function showHeroItemPop(badge, pin) {
+    if (!badge || !state.data) return;
+    const cat = badge.dataset.heroItemCat;
+    const id = badge.dataset.heroItemId;
+    if (!cat || !id) return;
+
+    const tr = t();
+    let headHtml = '';
+    let bodyHtml = '';
+    let footHtml = '';
+
+    if (cat === 'souvenirs') {
+      const sv = (state.data.souvenirs || []).find((s) => s.id === id);
+      if (!sv) return;
+      const name = primaryName(sv);
+      const kindCls = sv.kind ? ` kind-${sv.kind}` : '';
+      const kindLabel = tr.svKindLabel[sv.kind] || sv.kindLabel || '';
+      const vals = state.lang === 'zh' && (sv.values || []).length
+        ? `<div class="stat-chips hero-pop-stats">${sv.values
+            .map((v) => `<span class="stat-chip">${esc(v.label)} <strong>${esc(v.value)}</strong></span>`)
+            .join('')}</div>`
+        : '';
+      const effectText = state.lang === 'en' ? sv.effectEn : sv.effect;
+      headHtml = `<div class="ach-pop-head">
+        <div class="ach-pop-title-row">
+          <span class="hero-pop-icon${kindCls}"><img src="${esc(sv.icon)}" alt="" decoding="async"></span>
+          <span class="ach-pop-title">${esc(name)}</span>
+        </div>
+        ${kindLabel ? `<span class="hero-pop-kind${kindCls}">${esc(kindLabel)}</span>` : ''}
+      </div>`;
+      bodyHtml = `<div class="hero-pop-body">
+        ${vals}
+        <div class="effect-box hero-pop-effect">${formatEffect(effectText)}</div>
+      </div>`;
+      footHtml = `<div class="ach-pop-foot">
+        <button type="button" class="ach-pop-jump-btn is-souvenir" data-hero-pop-nav-tab="souvenirs" data-hero-pop-nav-target="${esc(sv.id)}"><span>${esc(tr.heroPopViewSouvenir)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>
+      </div>`;
+    } else if (cat === 'antiques') {
+      const ant = antiqueById(id);
+      if (!ant) return;
+      const name = primaryName(ant);
+      const sockets = ANTIQUE_SOCKETS[ant.id] || 0;
+      const sockHtml = sockets ? `<span class="ant-socket-pill">${esc(tr.antSocketsFmt(sockets))}</span>` : '';
+      const costHtml = `<span class="hero-pop-gold"><span class="gold-dot"></span>${fmtGold(ant.cost)}</span>`;
+      const effectText = state.lang === 'en' ? ant.effectEn : ant.effect;
+      headHtml = `<div class="ach-pop-head">
+        <div class="ach-pop-title-row">
+          <span class="hero-pop-icon is-antique"><img src="${esc(ant.icon)}" alt="" decoding="async"></span>
+          <span class="ach-pop-title">${esc(name)}</span>
+        </div>
+        <div class="hero-pop-meta">${costHtml}${sockHtml}</div>
+      </div>`;
+      bodyHtml = `<div class="hero-pop-body">
+        ${ant.recipe ? `<div class="hero-pop-sec">
+          <div class="hero-pop-sec-label">${esc(tr.heroPopRecipe)}</div>
+          ${renderRecipeFlow(ant.recipe, { static: true })}
+        </div>` : ''}
+        <div class="hero-pop-sec">
+          <div class="hero-pop-sec-label">${esc(tr.heroPopAbility)}</div>
+          <div class="effect-box hero-pop-effect">${formatEffect(effectText)}</div>
+        </div>
+      </div>`;
+      footHtml = `<div class="ach-pop-foot">
+        <button type="button" class="ach-pop-jump-btn is-antique" data-hero-pop-nav-tab="antiques" data-hero-pop-nav-target="${esc(ant.id)}"><span>${esc(tr.heroPopViewAntique)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>
+      </div>`;
+    } else {
+      return;
+    }
+
+    const popEl = ensureHeroItemPop();
+    popEl.classList.toggle('is-souvenir-pop', cat === 'souvenirs');
+    popEl.classList.toggle('is-antique-pop', cat === 'antiques');
+    popEl.innerHTML = headHtml + bodyHtml + footHtml;
+    heroPop.anchor = badge;
+    heroPop.pinned = Boolean(pin);
+    popEl.hidden = false;
+    positionHeroItemPop(popEl, badge);
+    popEl.classList.add('is-open');
+  }
+
+  function scheduleHeroItemPopOpen(badge) {
+    if (!badge) return;
+    if (heroPop.closeTimer) { clearTimeout(heroPop.closeTimer); heroPop.closeTimer = 0; }
+    if (heroPop.anchor === badge && heroPop.el && !heroPop.el.hidden) {
+      if (heroPop.openTimer) { clearTimeout(heroPop.openTimer); heroPop.openTimer = 0; }
+      heroPop.pending = null;
+      return;
+    }
+    if (heroPop.pending === badge && heroPop.openTimer) return;
+    if (heroPop.openTimer) clearTimeout(heroPop.openTimer);
+    heroPop.pending = badge;
+    heroPop.openTimer = setTimeout(() => {
+      heroPop.openTimer = 0;
+      const target = heroPop.pending;
+      heroPop.pending = null;
+      if (target && document.body.contains(target)) {
+        showHeroItemPop(target, false);
+      }
+    }, 90);
+  }
+
+  function scheduleHeroItemPopClose() {
+    if (heroPop.openTimer) { clearTimeout(heroPop.openTimer); heroPop.openTimer = 0; }
+    heroPop.pending = null;
+    if (!heroPop.el || heroPop.el.hidden) return;
+    if (heroPop.closeTimer) return;
+    heroPop.closeTimer = setTimeout(() => {
+      heroPop.closeTimer = 0;
+      hideHeroItemPop();
+    }, 200);
+  }
+
+  function bindHeroItemPopEvents() {
+    document.addEventListener('pointerover', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      if (heroPop.pinned) return;
+      const badge = ev.target.closest('.hero-item-badge');
+      if (!badge) return;
+      scheduleHeroItemPopOpen(badge);
+    });
+
+    document.addEventListener('pointerout', (ev) => {
+      if (ev.pointerType === 'touch' || heroPop.pinned) return;
+      const badge = ev.target.closest('.hero-item-badge');
+      if (!badge) return;
+      const rel = ev.relatedTarget;
+      if (rel && heroPop.el && heroPop.el.contains(rel)) return;
+      const next = rel && rel.closest ? rel.closest('.hero-item-badge') : null;
+      if (next !== badge) {
+        if (next) scheduleHeroItemPopOpen(next);
+        else scheduleHeroItemPopClose();
+      }
+    });
+
+    document.addEventListener('click', (ev) => {
+      if (heroPop.el && heroPop.el.contains(ev.target)) return;
+      const badge = ev.target.closest('.hero-item-badge');
+      if (badge) {
+        if (heroPop.pinned && heroPop.anchor === badge && heroPop.el && !heroPop.el.hidden) {
+          hideHeroItemPop();
+        } else {
+          showHeroItemPop(badge, true);
+        }
+        return;
+      }
+      if (heroPop.el && !heroPop.el.hidden) hideHeroItemPop();
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && heroPop.el && !heroPop.el.hidden) hideHeroItemPop();
+    });
+
+    window.addEventListener('scroll', () => {
+      if (heroPop.el && !heroPop.el.hidden && !heroPop.pinned) hideHeroItemPop();
+      else if (!heroPop.pinned) clearHeroPopTimers();
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (heroPop.el && !heroPop.el.hidden) hideHeroItemPop();
+    });
+  }
+
+  function heroEligibleSouvenirs(hero) {
+    if (!hero) return [];
+    const order = { specific: 0, hybrid: 1, flex: 2 };
+    return (state.data.souvenirs || [])
+      .filter((sv) => (sv.heroes || []).includes(hero.name))
+      .sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9));
+  }
+
   function allAntiquesSorted() {
     return [...state.data.antiques].sort((x, y) => y.cost - x.cost);
   }
@@ -1968,8 +2242,10 @@
         root.appendChild(card);
       });
       root.appendChild(emptyEl);
-    } else if (subtab === 'skills') {
-      root.className = 'augments-panel';
+    } else if (subtab === 'heroes') {
+      root.className = 'augments-panel hero-overview-panel';
+      const skillsSec = document.createElement('section');
+      skillsSec.className = 'hero-sec hero-sec-skills';
       const gridEl = document.createElement('div');
       gridEl.className = 'skills-grid';
       emptyEl.style.gridColumn = '1 / -1';
@@ -1981,13 +2257,18 @@
       const scepterIcon = state.data.meta && state.data.meta.scepterIcon;
       const shardIcon = state.data.meta && state.data.meta.shardIcon;
 
+      const skillsHead = document.createElement('div');
+      skillsHead.className = 'hero-sec-bar is-skills';
+      skillsHead.innerHTML = `<span class="hero-sec-ico">${UI_SVGS.sparkle}</span><h2 class="hero-sec-title">${esc(tr.heroSecSkills)}</h2><span class="hero-sec-count">${abilities.length}</span>`;
+      skillsSec.appendChild(skillsHead);
+
       const removedList = (state.data.removedAbilities && state.data.removedAbilities[hero.id]) || [];
       if (removedList.length) {
         const notice = document.createElement('div');
         notice.className = 'removed-skills-banner';
         const names = removedList.map((r) => primaryName(r)).join('、');
         notice.innerHTML = `<span class="removed-skills-dot" aria-hidden="true"></span><span><strong>${esc(tr.removedSkillsLabel)}</strong>${esc(names)}</span>`;
-        root.appendChild(notice);
+        skillsSec.appendChild(notice);
       }
 
       abilities.forEach((sk) => {
@@ -2136,7 +2417,66 @@
         gridEl.appendChild(card);
       });
       gridEl.appendChild(emptyEl);
-      root.appendChild(gridEl);
+      skillsSec.appendChild(gridEl);
+      root.appendChild(skillsSec);
+
+      // Section 2: Eligible Souvenirs icon wall (same visual style as Achievement Wall)
+      const eligibleSvs = heroEligibleSouvenirs(hero);
+      if (eligibleSvs.length) {
+        const counts = { specific: 0, hybrid: 0, flex: 0 };
+        eligibleSvs.forEach((sv) => { if (counts[sv.kind] !== undefined) counts[sv.kind] += 1; });
+        const legendParts = [];
+        if (counts.specific) legendParts.push(`<span class="hero-wall-pill kind-specific">${esc(tr.svSpecific)} ${counts.specific}</span>`);
+        if (counts.hybrid) legendParts.push(`<span class="hero-wall-pill kind-hybrid">${esc(tr.svHybrid)} ${counts.hybrid}</span>`);
+        if (counts.flex) legendParts.push(`<span class="hero-wall-pill kind-flex">${esc(tr.svFlex)} ${counts.flex}</span>`);
+
+        const svSec = document.createElement('section');
+        svSec.className = 'ach-section ach-sec-souvenirs hero-wall-section';
+        const svIconsHtml = eligibleSvs.map((sv) => {
+          const nm = primaryName(sv);
+          const kindCls = sv.kind ? ` kind-${sv.kind}` : '';
+          return `<button type="button" class="ach-badge is-lit ach-cat-souvenirs${kindCls} hero-item-badge" data-hero-item-cat="souvenirs" data-hero-item-id="${esc(sv.id)}" aria-label="${esc(nm)}">
+            <span class="ach-orb"><img src="${esc(sv.icon)}" alt="${esc(nm)}" loading="lazy" decoding="async"></span>
+            <span class="ach-name">${esc(nm)}</span>
+          </button>`;
+        }).join('');
+        svSec.innerHTML = `
+          <div class="hero-wall-head">
+            <div class="ach-sec-title-wrap">
+              <span class="ach-sec-ico">${UI_SVGS.souvenir}</span>
+              <h2 class="ach-sec-title">${esc(tr.heroSecSouvenirs)}</h2>
+              <span class="hero-sec-count is-souvenir">${eligibleSvs.length}</span>
+            </div>
+            <div class="hero-wall-legend">${legendParts.join('')}</div>
+          </div>
+          <div class="ach-grid ach-grid-souvenirs hero-item-grid">${svIconsHtml}</div>`;
+        root.appendChild(svSec);
+      }
+
+      // Section 3: Eligible Antiques icon wall (same visual style as Achievement Wall)
+      const eligibleAnts = heroAntiques(hero);
+      if (eligibleAnts.length) {
+        const antSec = document.createElement('section');
+        antSec.className = 'ach-section ach-sec-antiques hero-wall-section';
+        const antIconsHtml = eligibleAnts.map((ant) => {
+          const nm = primaryName(ant);
+          return `<button type="button" class="ach-badge is-lit ach-cat-antiques hero-item-badge" data-hero-item-cat="antiques" data-hero-item-id="${esc(ant.id)}" aria-label="${esc(nm)}">
+            <span class="ach-orb"><img src="${esc(ant.icon)}" alt="${esc(nm)}" loading="lazy" decoding="async"></span>
+            <span class="ach-name">${esc(nm)}</span>
+          </button>`;
+        }).join('');
+        antSec.innerHTML = `
+          <div class="hero-wall-head">
+            <div class="ach-sec-title-wrap">
+              <span class="ach-sec-ico">${UI_SVGS.antique}</span>
+              <h2 class="ach-sec-title">${esc(tr.heroSecAntiques)}</h2>
+              <span class="hero-sec-count is-antique">${eligibleAnts.length}</span>
+            </div>
+          </div>
+          <div class="ach-grid ach-grid-antiques hero-item-grid">${antIconsHtml}</div>`;
+        root.appendChild(antSec);
+      }
+
       const entry = { root, cards, emptyEl, subtab };
       dom.panelCache.set(key, entry);
       return entry;
@@ -2214,11 +2554,10 @@
     const shownAnts = getAntiquesForSelection(hero, state.subtab === 'antiques' ? state.antiqueScope : 'hero');
     const shownSvs = getSouvenirsForSelection(hero, state.subtab === 'souvenirs' ? state.souvenirScope : 'hero');
     const heroSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
-    const augTotal = heroSkills.reduce((acc, sk) => acc + sk.augments.length, 0);
 
     dom.tabAntCount.textContent = String(shownAnts.length);
     dom.tabSvCount.textContent = String(shownSvs.length);
-    dom.tabAugCount.textContent = String(augTotal);
+    dom.tabAugCount.textContent = String((state.data.heroes || []).length);
 
     const syncTabBtn = (btn, key, label) => {
       if (!btn) return;
@@ -2229,7 +2568,7 @@
       btn.dataset.tip = label;
     };
     syncTabBtn(dom.tabAchBtn, 'achievements', tr.tabAchievements);
-    syncTabBtn(dom.tabAugBtn, 'skills', tr.tabAugments);
+    syncTabBtn(dom.tabAugBtn, 'heroes', tr.tabAugments);
     syncTabBtn(dom.tabSvBtn, 'souvenirs', tr.tabSouvenirs);
     syncTabBtn(dom.tabAntBtn, 'antiques', tr.tabAntiques);
     syncTabBtn(dom.tabGenBtn, 'generic', tr.tabGeneric);
@@ -2241,6 +2580,7 @@
 
   function renderStage() {
     hidePop();
+    hideHeroItemPop();
     if (window.MidwayAchievements && window.MidwayAchievements.hidePop) {
       window.MidwayAchievements.hidePop();
     }
@@ -2316,7 +2656,7 @@
     const tm = /tab=(antiques|souvenirs|skills|heroes|augments|achievements|generic)/i.exec(h);
     if (tm) state.subtab = normalizeTab(tm[1]);
     else if (importedSync) state.subtab = 'achievements';
-    else if (hasHero) state.subtab = 'skills';
+    else if (hasHero) state.subtab = 'heroes';
     if (poolVal === 'all' || (state.subtab === 'antiques' && !hasHero)) {
       state.antiqueScope = 'all';
     } else if (hasHero) {
@@ -2558,16 +2898,16 @@
     closeSearchPanel();
     if (input) input.blur();
 
-    let nextTab = 'skills';
+    let nextTab = 'heroes';
     let nextHeroId = state.selectedHeroId;
     let nextSvScope = state.souvenirScope;
     let nextAntScope = state.antiqueScope;
 
     if (item.kind === 'hero') {
-      nextTab = 'skills';
+      nextTab = 'heroes';
       nextHeroId = item.heroId;
     } else if (item.kind === 'skill') {
-      nextTab = 'skills';
+      nextTab = 'heroes';
       nextHeroId = item.heroId;
     } else if (item.kind === 'souvenir') {
       nextTab = 'souvenirs';
@@ -2891,6 +3231,7 @@
     bindEvents();
     bindSearchEvents();
     bindPopEvents();
+    bindHeroItemPopEvents();
     try {
       state.data = await window.__loadDataJson('CODEX_DATA_URL');
       renderBuildPill();
