@@ -414,13 +414,14 @@ html[lang="en"] .nav-search:focus-within { width: 204px; }
   font-weight: 650;
   line-height: 1;
   height: 32px;
-  padding: 0 13px 0 11px;
+  width: 34px;
+  padding: 0;
   border-radius: 9px;
   cursor: default;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 0;
   white-space: nowrap;
   transition: color 0.18s var(--ease), background 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
@@ -428,11 +429,51 @@ html[lang="en"] .nav-search:focus-within { width: 204px; }
 .subtab-btn[data-subtab="skills"] { --tab-accent: #c4f5df; --tab-fill: linear-gradient(180deg, #b8f2d8, #4fbf90); --tab-glow: rgba(98, 211, 164, 0.5); }
 .subtab-btn[data-subtab="achievements"] { --tab-accent: #ffe0c4; --tab-fill: linear-gradient(180deg, #ffd8b5, #e68c55); --tab-glow: rgba(238, 152, 92, 0.52); }
 .subtab-btn[data-subtab="generic"] { --tab-accent: #ffd4be; --tab-fill: linear-gradient(180deg, #ffbea0, #dc6d44); --tab-glow: rgba(235, 118, 72, 0.52); }
-html[lang="en"] .topbar-right { gap: 6px; }
-html[lang="en"] .subtab-btn { padding: 0 7.5px 0 7px; font-size: 12px; gap: 4.5px; }
-.subtab-btn:hover { color: var(--tab-accent); }
-.subtab-btn:hover .tab-ico { opacity: 1; transform: translateY(-1px) scale(1.12); }
+html[lang="en"] .topbar-right { gap: 8px; }
+html[lang="en"] .subtab-btn.active { padding: 0 11px 0 10px; font-size: 13px; gap: 6px; }
+.subtab-btn:not(.active):hover {
+  color: var(--tab-accent);
+  background: rgba(255, 255, 255, 0.055);
+}
+.subtab-btn:not(.active):hover .tab-ico { opacity: 1; transform: translateY(-1px) scale(1.12); }
+.subtab-btn:not(.active) .subtab-label,
+.subtab-btn:not(.active) .subtab-num {
+  display: none;
+}
+.subtab-btn:not(.active)::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translate(-50%, -3px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(16, 14, 24, 0.98);
+  color: var(--tab-accent);
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 65;
+  transition: opacity 0.14s var(--ease), transform 0.14s var(--ease), visibility 0.14s;
+}
+.subtab-btn:not(.active):hover::after,
+.subtab-btn:not(.active):focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+@media (hover: none) and (pointer: coarse) {
+  .subtab-btn:not(.active)::after { display: none; }
+}
 .subtab-btn.active {
+  width: auto;
+  padding: 0 12px 0 10px;
+  gap: 6px;
   color: #17121c;
   background: var(--tab-fill);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px -6px var(--tab-glow);
@@ -2341,7 +2382,7 @@ mark.dc-change {
   .topbar-right { display: contents; }
   .lang-toggle { order: 2; height: 34px; padding: 3px; border-radius: 11px; }
   .lang-btn { height: 28px; min-width: 38px; padding: 0 9px; border-radius: 8px; font-size: 12px; }
-  .subtab-group { order: 3; height: auto; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .subtab-group { order: 3; height: 40px; width: 100%; display: flex; align-items: center; padding: 4px; gap: 2px; }
   .nav-search { order: 4; width: 100%; height: 34px; padding: 3px; border-radius: 11px; }
   .nav-search-field,
   .nav-search-input { height: 28px; line-height: 28px; border-radius: 8px; }
@@ -2350,25 +2391,32 @@ mark.dc-change {
   html[lang="en"] .nav-search:focus-within { width: 100%; }
   .nav-search-panel { left: 0; right: 0; min-width: 0; width: 100%; max-width: 100%; }
   .subtab-btn {
-    height: auto;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    padding: 8px 4px 7px;
-    font-size: 12px;
+    flex: 1 1 0;
+    width: auto;
+    height: 32px;
+    padding: 0;
+    gap: 0;
+    font-size: 12.5px;
     min-width: 0;
   }
-  .subtab-btn > span:not(.tab-ico):not(.subtab-num) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  .tab-ico, .tab-ico svg { width: 18px; height: 18px; }
+  .subtab-btn.active {
+    flex: 0 0 auto;
+    padding: 0 12px 0 10px;
+    gap: 6px;
+  }
+  html[lang="en"] .subtab-btn.active {
+    padding: 0 10px 0 9px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .subtab-btn:not(.active)::after { display: none; }
+  .tab-ico, .tab-ico svg { width: 17px; height: 17px; }
   .subtab-num {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    min-width: 0;
-    height: 15px;
-    padding: 0 4px;
-    font-size: 9.5px;
-    border-radius: 5px;
+    min-width: 20px;
+    height: 17px;
+    padding: 0 5px;
+    font-size: 10.5px;
+    border-radius: 6px;
   }
 
   /* Hero roster becomes a 2-row swipeable strip */
