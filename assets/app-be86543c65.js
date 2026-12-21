@@ -1108,16 +1108,19 @@
     }
 
     const chain = parts.join('<span class="op-sym">+</span>');
+    if (isStatic) {
+      return `<div class="recipe-flow is-static-recipe">${chain}</div>`;
+    }
     return `
-      <div class="recipe-flow${isStatic ? ' is-static-recipe' : ''}">
-        ${chain}
-        <div class="recipe-result-group">
-          <span class="op-sym">=</span>
-          <div class="recipe-total-box">
+      <div class="recipe-box">
+        <div class="recipe-box-head">
+          <span class="recipe-box-title">${esc(tr.popRecipe)}</span>
+          <span class="recipe-total-pill">
             <span class="recipe-total-label">${esc(tr.total)}</span>
             <span class="recipe-total-val"><span class="gold-dot"></span>${fmtGold(rec.totalCost)}</span>
-          </div>
+          </span>
         </div>
+        <div class="recipe-flow">${chain}</div>
       </div>`;
   }
 
