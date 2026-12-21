@@ -1,6 +1,6 @@
 # Dota 2: Midway of Madness
 
-English | [简体中文](./README.zh-CN.md)
+English | [Chinese](./README-CN.md)
 
 Interactive achievement wall and hero-first visual reference for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`). Track your cleared difficulty, `8×8` upgrade tree points, and full hero, souvenir, and antique collection with one-click shareable PNG export, or pick any playable hero to inspect full skills with Dark Carnival mode differences, 5-tier Skill Augments, eligible Souvenirs, and craftable Antique recipes — available in both English and Chinese.
 
