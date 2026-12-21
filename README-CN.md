@@ -6,7 +6,7 @@
 
 **在线访问：** https://highestop.github.io/dota2-midway-of-madness/（GitHub Pages） | https://dota2-midway-of-madness.pages.dev/（Cloudflare Pages）
 
-![Dota 2 迷乱奇境速查预览](./docs/preview-zh.png)
+![Dota 2 迷乱奇境速查预览](./docs/preview-cn.png)
 
 ## 为什么做这个工具
 
