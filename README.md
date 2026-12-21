@@ -72,16 +72,6 @@ Game data is cross-verified strictly from public sources:
 - **Current game data version**: Patch `7.42a`, client build `7041`, updated `2026-12-18` ([GameTracking commit `6b7e8b1`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/6b7e8b19cf7bc6bec917a9c9b6a3adef253d7edc)).
 - The site header always displays this build tag next to the patch badge, because Valve gameplay updates do not always increment the patch version.
 
-## Local Preview
-
-No build step or dependencies are required — serve the repository root with any static HTTP server:
-
-```bash
-python3 -m http.server 8080
-```
-
-Then open `http://localhost:8080/`.
-
 ## Feedback & Contributions
 
 - Found a data mismatch, translation typo, or UI bug? Please open a [GitHub Issue](https://github.com/highestop/dota2-midway-of-madness/issues) with the hero/item name and public reference details (please share only public game info or sample screenshots).
