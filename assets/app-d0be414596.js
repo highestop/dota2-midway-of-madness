@@ -2219,11 +2219,20 @@
     dom.tabAntCount.textContent = String(shownAnts.length);
     dom.tabSvCount.textContent = String(shownSvs.length);
     dom.tabAugCount.textContent = String(augTotal);
-    dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
-    dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
-    dom.tabAugBtn.classList.toggle('active', state.subtab === 'skills');
-    if (dom.tabAchBtn) dom.tabAchBtn.classList.toggle('active', state.subtab === 'achievements');
-    if (dom.tabGenBtn) dom.tabGenBtn.classList.toggle('active', state.subtab === 'generic');
+
+    const syncTabBtn = (btn, key, label) => {
+      if (!btn) return;
+      const isActive = state.subtab === key;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      btn.setAttribute('aria-label', label);
+      btn.dataset.tip = label;
+    };
+    syncTabBtn(dom.tabAchBtn, 'achievements', tr.tabAchievements);
+    syncTabBtn(dom.tabAugBtn, 'skills', tr.tabAugments);
+    syncTabBtn(dom.tabSvBtn, 'souvenirs', tr.tabSouvenirs);
+    syncTabBtn(dom.tabAntBtn, 'antiques', tr.tabAntiques);
+    syncTabBtn(dom.tabGenBtn, 'generic', tr.tabGeneric);
 
     const heroAbs = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || heroSkills;
     preloadUrls(heroAbs.map((sk) => sk.icon));
