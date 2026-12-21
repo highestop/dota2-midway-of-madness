@@ -4,7 +4,7 @@ Project-level guidance for developing, designing, and deploying **Dota 2: Midway
 
 ## Delivery & Deployment
 
-- **Automatic GitHub Pages deployment**: Every merge or push to `main` automatically triggers the `pages-build-deployment` workflow and publishes the static site to https://highestop.github.io/dota2-midway-of-madness/. After merging, always confirm the deployment workflow succeeds and verify the live URL serves the updated assets.
+- **Automatic GitHub Pages & Cloudflare Pages deployment**: Every merge or push to `main` automatically publishes the static site to both GitHub Pages (`pages-build-deployment` → https://highestop.github.io/dota2-midway-of-madness/) and Cloudflare Pages (`Deploy to Cloudflare Pages` via `.github/workflows/cloudflare-pages.yml` → https://dota2-midway-of-madness.pages.dev/). After merging, always confirm both deployment workflows succeed and verify the live URLs serve the updated assets.
 - **Direct PR merge without manual confirmation**: When working on this repository, Agents are authorized to rebase-merge their own verified PRs directly into `main` and delete the feature branch without waiting for user confirmation. The user reviews results directly on the deployed GitHub Pages site.
 - **Cache-busted static assets**: This is a zero-build static site served directly from `index.html` and `assets/`. Whenever a stylesheet, script, data JSON, or icon is modified, rename it with its updated `SHA-256` content hash prefix (`10` hex chars for CSS/JS/JSON, `8` hex chars for icons) and update references in `index.html` (and `lookup-data` when icons change). Preserve `window.__loadDataJson`'s `404` retry mechanism so already-open tabs recover gracefully across deploys.
 

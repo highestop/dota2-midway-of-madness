@@ -2276,7 +2276,10 @@
     ctx.textBaseline = 'middle';
     ctx.fillText(`${t.posterTitle} · ${t.patchText(meta)}`, PAD + 6, y + 14);
     ctx.textAlign = 'right';
-    ctx.fillText(`${t.shareFooterSite}  ·  ${today}`, PAD + CARD_W - 6, y + 14);
+    const liveHost = (window.location.host && !/^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(window.location.host))
+      ? (window.location.host + window.location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, ''))
+      : t.shareFooterSite;
+    ctx.fillText(`${liveHost}  ·  ${today}`, PAD + CARD_W - 6, y + 14);
 
     return canvas;
   }
