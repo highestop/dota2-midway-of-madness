@@ -1467,67 +1467,125 @@
     if (!pop.levels.length) pop.pinned = false;
   }
 
-  function positionPopLevel(levelIdx, anchor, pEl) {
-    const w = pEl.offsetWidth;
-    const h = pEl.offsetHeight;
-    const gap = 8;
+  function placePopoverAroundRect(popEl, r, opts) {
+    const pad = (opts && opts.pad != null) ? opts.pad : 12;
+    const gap = (opts && opts.gap != null) ? opts.gap : 8;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+
+    popEl.style.maxHeight = '';
+    popEl.style.maxWidth = '';
+    popEl.style.left = '0px';
+    popEl.style.top = '0px';
+
+    let pw = popEl.offsetWidth;
+    let ph = popEl.offsetHeight;
+
+    const spaceBelow = Math.max(0, vh - pad - (r.bottom + gap));
+    const spaceAbove = Math.max(0, r.top - gap - pad);
+    const spaceRight = Math.max(0, vw - pad - (r.right + gap));
+    const spaceLeft = Math.max(0, r.left - gap - pad);
+
+    const clampX = (w) => Math.max(pad, Math.min(r.left + r.width / 2 - w / 2, vw - w - pad));
+    const clampY = (h) => Math.max(pad, Math.min(r.top + r.height / 2 - h / 2, vh - h - pad));
+
     let left;
     let top;
-    let placement = 'below';
+    let placement;
 
-    if (levelIdx === 0) {
-      const box = anchor.getBoundingClientRect();
-      if (box.bottom + gap + h <= vh - gap) {
-        top = box.bottom + gap;
-        placement = 'below';
-        left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, vw - w - gap));
-      } else if (box.top - gap - h >= gap) {
-        top = box.top - gap - h;
-        placement = 'above';
-        left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, vw - w - gap));
-      } else if (box.right + gap + w <= vw - gap) {
-        left = box.right + gap;
+    if (ph <= spaceBelow) {
+      placement = 'below';
+      top = r.bottom + gap;
+      left = clampX(pw);
+    } else if (ph <= spaceAbove) {
+      placement = 'above';
+      top = r.top - gap - ph;
+      left = clampX(pw);
+    } else if (pw <= spaceRight || pw <= spaceLeft) {
+      if (pw <= spaceRight && (spaceRight >= spaceLeft || pw > spaceLeft)) {
         placement = 'right';
-        top = Math.max(gap, Math.min(box.top - 12, vh - h - gap));
-      } else if (box.left - gap - w >= gap) {
-        left = box.left - gap - w;
-        placement = 'left';
-        top = Math.max(gap, Math.min(box.top - 12, vh - h - gap));
+        left = r.right + gap;
       } else {
-        top = Math.max(gap, Math.min(box.bottom + gap, vh - h - gap));
-        placement = 'below';
-        left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, vw - w - gap));
+        placement = 'left';
+        left = r.left - gap - pw;
       }
+      top = clampY(ph);
     } else {
-      const parentRect = pop.levels[levelIdx - 1].el.getBoundingClientRect();
-      const box = anchor.getBoundingClientRect();
-      const sideGap = 6;
-      if (parentRect.right + sideGap + w <= vw - gap) {
-        left = parentRect.right + sideGap;
-        placement = 'right';
-        top = Math.max(gap, Math.min(box.top - 12, vh - h - gap));
-      } else if (parentRect.left - sideGap - w >= gap) {
-        left = parentRect.left - sideGap - w;
-        placement = 'left';
-        top = Math.max(gap, Math.min(box.top - 12, vh - h - gap));
-      } else {
-        // Narrow viewport or deep chain: stack below/above the node inside viewport bounds.
-        top = box.bottom + sideGap;
-        if (top + h > vh - gap && box.top - sideGap - h >= gap) {
-          top = box.top - sideGap - h;
+      const maxVert = Math.max(spaceBelow, spaceAbove);
+      const maxHoriz = Math.max(spaceRight, spaceLeft);
+      if (maxVert >= 120 || maxVert >= maxHoriz) {
+        const useBelow = spaceBelow >= spaceAbove;
+        const availH = Math.floor(useBelow ? spaceBelow : spaceAbove);
+        if (availH > 0) popEl.style.maxHeight = `${availH}px`;
+        pw = popEl.offsetWidth;
+        ph = popEl.offsetHeight;
+        left = clampX(pw);
+        if (useBelow) {
+          placement = 'below';
+          top = r.bottom + gap;
+        } else {
           placement = 'above';
+          top = r.top - gap - ph;
         }
-        top = Math.max(gap, Math.min(top, vh - h - gap));
-        left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, vw - w - gap));
+      } else {
+        const useRight = spaceRight >= spaceLeft;
+        const availW = Math.floor(useRight ? spaceRight : spaceLeft);
+        if (availW > 0) popEl.style.maxWidth = `${availW}px`;
+        pw = popEl.offsetWidth;
+        ph = popEl.offsetHeight;
+        top = clampY(ph);
+        if (useRight) {
+          placement = 'right';
+          left = r.right + gap;
+        } else {
+          placement = 'left';
+          left = r.left - gap - pw;
+        }
       }
     }
 
-    pEl.style.left = `${Math.round(left)}px`;
-    pEl.style.top = `${Math.round(top)}px`;
+    popEl.style.left = `${Math.round(left)}px`;
+    popEl.style.top = `${Math.round(top)}px`;
+    popEl.dataset.placement = placement;
+    return placement;
+  }
+
+  window.__placePopover = placePopoverAroundRect;
+
+  function positionPopLevel(levelIdx, anchor, pEl) {
+    const gap = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    if (levelIdx === 0) {
+      placePopoverAroundRect(pEl, anchor.getBoundingClientRect(), { pad: gap, gap });
+      pEl.style.zIndex = String(100 + levelIdx);
+      return;
+    }
+
+    pEl.style.maxHeight = '';
+    pEl.style.maxWidth = '';
+    pEl.style.left = '0px';
+    pEl.style.top = '0px';
+    const w = pEl.offsetWidth;
+    const h = pEl.offsetHeight;
+
+    const parentRect = pop.levels[levelIdx - 1].el.getBoundingClientRect();
+    const box = anchor.getBoundingClientRect();
+    const sideGap = 6;
+    if (parentRect.right + sideGap + w <= vw - gap) {
+      pEl.style.left = `${Math.round(parentRect.right + sideGap)}px`;
+      pEl.style.top = `${Math.round(Math.max(gap, Math.min(box.top - 12, vh - h - gap)))}px`;
+      pEl.dataset.placement = 'right';
+    } else if (parentRect.left - sideGap - w >= gap) {
+      pEl.style.left = `${Math.round(parentRect.left - sideGap - w)}px`;
+      pEl.style.top = `${Math.round(Math.max(gap, Math.min(box.top - 12, vh - h - gap)))}px`;
+      pEl.dataset.placement = 'left';
+    } else {
+      // Narrow viewport or deep chain: place around the trigger node without covering it.
+      placePopoverAroundRect(pEl, box, { pad: gap, gap: sideGap });
+    }
     pEl.style.zIndex = String(100 + levelIdx);
-    pEl.dataset.placement = placement;
   }
 
   function buildHeroesPopHtml(antiqueId) {
@@ -1993,30 +2051,7 @@
   }
 
   function positionHeroItemPop(popEl, anchor) {
-    const orb = anchor.querySelector('.ach-orb') || anchor;
-    const r = orb.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const pad = 12;
-    const gap = 10;
-
-    popEl.style.left = '0px';
-    popEl.style.top = '0px';
-    const pw = popEl.offsetWidth;
-    const ph = popEl.offsetHeight;
-
-    let left = r.left + r.width / 2 - pw / 2;
-    left = Math.max(pad, Math.min(vw - pw - pad, left));
-
-    let top = r.bottom + gap;
-    if (top + ph > vh - pad && r.top - gap - ph >= pad) {
-      top = r.top - gap - ph;
-    } else if (top + ph > vh - pad) {
-      top = Math.max(pad, vh - ph - pad);
-    }
-
-    popEl.style.left = `${Math.round(left)}px`;
-    popEl.style.top = `${Math.round(top)}px`;
+    placePopoverAroundRect(popEl, anchor.getBoundingClientRect(), { pad: 12, gap: 8 });
   }
 
   function showHeroItemPop(badge, pin) {

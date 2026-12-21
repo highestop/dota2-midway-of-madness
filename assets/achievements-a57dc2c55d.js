@@ -1222,26 +1222,51 @@
   }
 
   function positionAchPop(pop, anchor) {
-    const orb = anchor.querySelector('.ach-orb') || anchor;
-    const r = orb.getBoundingClientRect();
+    const r = anchor.getBoundingClientRect();
+    if (typeof window.__placePopover === 'function') {
+      window.__placePopover(pop, r, { pad: 12, gap: 8 });
+      return;
+    }
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const pad = 12;
-    const gap = 10;
+    const gap = 8;
 
+    pop.style.maxHeight = '';
+    pop.style.maxWidth = '';
     pop.style.left = '0px';
     pop.style.top = '0px';
-    const pw = pop.offsetWidth;
-    const ph = pop.offsetHeight;
+    let pw = pop.offsetWidth;
+    let ph = pop.offsetHeight;
 
-    let left = r.left + r.width / 2 - pw / 2;
-    left = Math.max(pad, Math.min(vw - pw - pad, left));
+    const spaceBelow = Math.max(0, vh - pad - (r.bottom + gap));
+    const spaceAbove = Math.max(0, r.top - gap - pad);
+    const spaceRight = Math.max(0, vw - pad - (r.right + gap));
+    const spaceLeft = Math.max(0, r.left - gap - pad);
+    const clampX = (w) => Math.max(pad, Math.min(r.left + r.width / 2 - w / 2, vw - w - pad));
+    const clampY = (h) => Math.max(pad, Math.min(r.top + r.height / 2 - h / 2, vh - h - pad));
 
-    let top = r.bottom + gap;
-    if (top + ph > vh - pad && r.top - gap - ph >= pad) {
+    let left;
+    let top;
+    if (ph <= spaceBelow) {
+      top = r.bottom + gap;
+      left = clampX(pw);
+    } else if (ph <= spaceAbove) {
       top = r.top - gap - ph;
-    } else if (top + ph > vh - pad) {
-      top = Math.max(pad, vh - ph - pad);
+      left = clampX(pw);
+    } else if (pw <= spaceRight || pw <= spaceLeft) {
+      left = (pw <= spaceRight && (spaceRight >= spaceLeft || pw > spaceLeft))
+        ? r.right + gap
+        : r.left - gap - pw;
+      top = clampY(ph);
+    } else {
+      const useBelow = spaceBelow >= spaceAbove;
+      const availH = Math.floor(useBelow ? spaceBelow : spaceAbove);
+      if (availH > 0) pop.style.maxHeight = `${availH}px`;
+      pw = pop.offsetWidth;
+      ph = pop.offsetHeight;
+      left = clampX(pw);
+      top = useBelow ? r.bottom + gap : r.top - gap - ph;
     }
 
     pop.style.left = `${Math.round(left)}px`;
