@@ -245,7 +245,7 @@
       popSouvenirs: '可用纪念品',
       popAntiques: '可用古董',
       popHeroes: '适用英雄',
-      popViewHeroSkills: '查看英雄技能',
+      popViewHeroSkills: '查看英雄详情',
       popViewSouvenir: '查看纪念品介绍',
       popViewAntique: '查看古董详情',
       litWord: '已点亮',
@@ -323,7 +323,7 @@
       popSouvenirs: 'Souvenirs',
       popAntiques: 'Antiques',
       popHeroes: 'Eligible Heroes',
-      popViewHeroSkills: 'View Hero Skills',
+      popViewHeroSkills: 'View Hero',
       popViewSouvenir: 'View Souvenir',
       popViewAntique: 'View Antique',
       litWord: 'Collected',
@@ -1330,7 +1330,7 @@
     pop.classList.toggle('is-wide', cat === 'heroes');
     let actionBtn = '';
     if (cat === 'heroes') {
-      actionBtn = `<button type="button" class="ach-pop-jump-btn" data-ach-nav-tab="skills" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(id)}"><span>${esc(t.popViewHeroSkills)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>`;
+      actionBtn = `<button type="button" class="ach-pop-jump-btn" data-ach-nav-tab="heroes" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(id)}"><span>${esc(t.popViewHeroSkills)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>`;
     } else if (cat === 'souvenirs') {
       actionBtn = `<button type="button" class="ach-pop-jump-btn is-souvenir" data-ach-nav-tab="souvenirs" data-ach-nav-target="${esc(id)}"><span>${esc(t.popViewSouvenir)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>`;
     } else if (cat === 'antiques') {
