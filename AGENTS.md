@@ -42,7 +42,7 @@ Each color family carries a fixed meaning across tabs — do not swap or dilute 
 
 ### Typography & Language Purity
 
-- Use the Dota 2-inspired dual-family webfont system (`--font-display`: `Cinzel` + `Noto Serif SC` for ceremonial headings, section titles, difficulty shields, and modal titles; `--font`: `Plus Jakarta Sans` + `Noto Sans SC` for UI labels, descriptions, and cards) loaded with `display=swap` and clean local fallbacks, and apply `font-variant-numeric: tabular-nums` on all prices, cooldowns, mana costs, cast ranges, stat scales, counts, and tier pills.
+- Use a single unified sans-serif webfont system (`--font`: `Plus Jakarta Sans` + `Noto Sans SC`, loaded with `display=swap` and clean local fallbacks) across all headings, UI labels, cards, tooltips, modals, and Canvas share-card exports, establishing visual hierarchy through font size, weight (`400–800`), letter-spacing, and color rather than mixing serif display fonts. Apply `font-variant-numeric: tabular-nums` on all prices, cooldowns, mana costs, cast ranges, stat scales, counts, and tier pills.
 - Maintain strict single-language display per toggle (`中文` / `EN`) — avoid repeating secondary-language subtitles on cards or headings.
 - **CJK–ASCII spacing**: Always insert a single half-width space between Chinese (CJK) characters and English letters or numbers (including signed numbers and percentages, e.g., `持续 3 秒`, `提供 25% 伤害`, `达贡之神力 5 级`, `最高等级 +1`, `命中 Boss 回血`) across all Chinese UI copy, rendered game data descriptions (`lookup-data-*.json`), tooltips, canvas poster exports, and Chinese text. Do not insert extra spaces adjacent to full-width Chinese punctuation (`，。、：；！？（）【】「」`), and never modify IDs, URLs, or HTML tags/attributes.
 
