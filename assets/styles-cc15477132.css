@@ -3814,11 +3814,10 @@ html[lang="en"] .ach-name {
   display: flex;
   flex-direction: column;
   border-radius: 20px;
+  border: var(--bw) solid rgba(226, 189, 120, 0.42);
   overflow: hidden;
   background: #14111d;
-  box-shadow:
-    inset 0 0 0 var(--bw) rgba(226, 189, 120, 0.36),
-    0 28px 70px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
 }
 .ach-modal-head {
   display: flex;
