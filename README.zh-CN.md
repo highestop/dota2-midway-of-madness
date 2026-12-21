@@ -72,16 +72,6 @@
 - **当前游戏数据版本**：`7.42a` 版本，客户端构建 `7041`，更新日期 `2026-12-18`（[GameTracking 提交 `6b7e8b1`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/6b7e8b19cf7bc6bec917a9c9b6a3adef253d7edc)）。
 - 由于 Valve 的玩法更新并不一定会递增版本号，站点顶部栏始终会在版本徽标旁标注对应的构建编号。
 
-## 本地预览
-
-无需任何构建步骤或依赖，直接在仓库根目录启动任意静态 HTTP 服务即可预览：
-
-```bash
-python3 -m http.server 8080
-```
-
-然后在浏览器打开 `http://localhost:8080/`。
-
 ## 反馈与贡献
 
 - 如发现数据误差、翻译疏漏或界面问题，欢迎提交 [GitHub Issue](https://github.com/highestop/dota2-midway-of-madness/issues) 并附上英雄或物品名称及公开参考依据（请仅分享公开游戏信息或示例截图）。
