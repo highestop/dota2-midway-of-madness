@@ -5,8 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "index.html"
-      - "assets/**"
+      - "site/**"
       - ".github/workflows/cloudflare-pages.yml"
   workflow_dispatch:
 
@@ -25,13 +24,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Stage static site files
-        run: |
-          rm -rf "${{ runner.temp }}/site"
-          mkdir -p "${{ runner.temp }}/site"
-          cp index.html "${{ runner.temp }}/site/"
-          cp -r assets "${{ runner.temp }}/site/"
-
       - name: Resolve Cloudflare Pages production branch
         id: cf
         env:
@@ -49,4 +41,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ${{ runner.temp }}/site --project-name=dota2-midway-of-madness --branch=${{ steps.cf.outputs.production_branch }}
+          command: pages deploy site --project-name=dota2-midway-of-madness --branch=${{ steps.cf.outputs.production_branch }}
