@@ -426,7 +426,7 @@ html[lang="en"] .nav-search:focus-within { width: 204px; }
   transition: color 0.18s var(--ease), background 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
 .subtab-btn[data-subtab="souvenirs"] { --tab-accent: #e3d6ff; --tab-fill: linear-gradient(180deg, #d9c8ff, #9f82ec); --tab-glow: rgba(183, 156, 247, 0.5); }
-.subtab-btn[data-subtab="skills"] { --tab-accent: #c4f5df; --tab-fill: linear-gradient(180deg, #b8f2d8, #4fbf90); --tab-glow: rgba(98, 211, 164, 0.5); }
+.subtab-btn[data-subtab="heroes"] { --tab-accent: #c4f5df; --tab-fill: linear-gradient(180deg, #b8f2d8, #4fbf90); --tab-glow: rgba(98, 211, 164, 0.5); }
 .subtab-btn[data-subtab="achievements"] { --tab-accent: #ffe0c4; --tab-fill: linear-gradient(180deg, #ffd8b5, #e68c55); --tab-glow: rgba(238, 152, 92, 0.52); }
 .subtab-btn[data-subtab="generic"] { --tab-accent: #ffd4be; --tab-fill: linear-gradient(180deg, #ffbea0, #dc6d44); --tab-glow: rgba(235, 118, 72, 0.52); }
 html[lang="en"] .topbar-right { gap: 8px; }
@@ -4879,4 +4879,289 @@ html[lang="en"] .ach-name {
 .ant-builds-chip:active,
 .back-to-top:active {
   transform: scale(0.97);
+}
+
+/* ==========================================================================
+   Hero Overview Tab (Skills + Eligible Souvenirs & Antiques Icon Walls)
+   ========================================================================== */
+.hero-overview-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.hero-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hero-sec-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 2px 2px 0;
+}
+.hero-sec-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: #9cf0ca;
+  background: rgba(98, 211, 164, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(98, 211, 164, 0.36);
+}
+.hero-sec-ico svg { width: 15px; height: 15px; }
+.hero-sec-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+.hero-sec-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 21px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: #b8f2d8;
+  background: rgba(98, 211, 164, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(98, 211, 164, 0.34);
+}
+.hero-sec-count.is-souvenir {
+  color: #e3d6ff;
+  background: rgba(183, 156, 247, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(183, 156, 247, 0.38);
+}
+.hero-sec-count.is-antique {
+  color: var(--gold-bright);
+  background: rgba(226, 189, 120, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.42);
+}
+.hero-wall-section {
+  contain: layout style;
+}
+.hero-wall-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: -18px -20px 16px;
+  padding: 14px 20px 12px;
+  border-radius: var(--r-xl, 18px) var(--r-xl, 18px) 0 0;
+  background: rgba(19, 16, 27, 0.85);
+  border-bottom: 1px solid var(--line);
+}
+.hero-wall-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.hero-wall-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hero-wall-pill.kind-specific {
+  color: #ffe399;
+  background: rgba(226, 189, 120, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.38);
+}
+.hero-wall-pill.kind-hybrid {
+  color: #dfd1ff;
+  background: rgba(183, 156, 247, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(183, 156, 247, 0.4);
+}
+.hero-wall-pill.kind-flex {
+  color: #a9f0d1;
+  background: rgba(98, 211, 164, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(98, 211, 164, 0.38);
+}
+
+/* Hero tab rich hover popover for Souvenirs & Antiques */
+.hero-item-pop {
+  width: min(440px, calc(100vw - 24px));
+  max-width: min(460px, calc(100vw - 24px));
+  max-height: min(520px, calc(100vh - 24px));
+  overflow: hidden;
+  padding: 13px 15px 13px;
+  gap: 10px;
+}
+.hero-item-pop.is-souvenir-pop {
+  width: min(392px, calc(100vw - 24px));
+  box-shadow:
+    inset 0 0 0 1px rgba(183, 156, 247, 0.45),
+    0 22px 48px -12px rgba(0, 0, 0, 0.92);
+}
+.hero-item-pop .ach-pop-head {
+  flex: 0 0 auto;
+  padding-bottom: 9px;
+}
+.hero-item-pop .ach-pop-foot {
+  flex: 0 0 auto;
+  padding-top: 9px;
+}
+.hero-pop-icon {
+  position: relative;
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0c0a12;
+  --pop-ring: rgba(242, 208, 138, 0.9);
+}
+.hero-pop-icon.kind-hybrid { --pop-ring: rgba(196, 174, 252, 0.92); }
+.hero-pop-icon.kind-flex { --pop-ring: rgba(120, 224, 178, 0.92); }
+.hero-pop-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hero-pop-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--pop-ring);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.hero-pop-kind {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: #ffe399;
+  background: rgba(226, 189, 120, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.38);
+}
+.hero-pop-kind.kind-hybrid {
+  color: #dfd1ff;
+  background: rgba(183, 156, 247, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(183, 156, 247, 0.42);
+}
+.hero-pop-kind.kind-flex {
+  color: #a9f0d1;
+  background: rgba(98, 211, 164, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(98, 211, 164, 0.4);
+}
+.hero-pop-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.hero-pop-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-bright);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(226, 189, 120, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.32);
+}
+.hero-pop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+.hero-pop-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hero-pop-sec-label {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+.hero-pop-stats {
+  margin: 0;
+  gap: 5px;
+}
+.hero-pop-stats .stat-chip {
+  font-size: 11.5px;
+  padding: 3px 8px;
+}
+.hero-pop-effect {
+  font-size: 12.5px;
+  line-height: 1.62;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: rgba(8, 7, 13, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.hero-item-pop .recipe-flow.is-static-recipe {
+  padding: 8px 9px;
+  gap: 5px;
+  border-radius: 10px;
+}
+.hero-item-pop .recipe-flow.is-static-recipe:has(.choice-group) {
+  padding: 26px 9px 14px;
+  row-gap: 24px;
+}
+.hero-item-pop .recipe-node.is-static {
+  min-width: 44px;
+  max-width: 62px;
+  pointer-events: none;
+  user-select: none;
+}
+.hero-item-pop .recipe-node.is-static .recipe-icon-wrap {
+  width: 30px;
+  height: 30px;
+}
+.hero-item-pop .recipe-flow.is-static-recipe .op-sym,
+.hero-item-pop .recipe-flow.is-static-recipe .choice-slash {
+  height: 30px;
+  font-size: 12px;
+}
+.hero-item-pop .recipe-node.is-static .recipe-node-name {
+  font-size: 10.5px;
+}
+.hero-item-pop .recipe-node.is-static .gold-tag {
+  font-size: 10px;
+}
+@media (max-width: 760px) {
+  .hero-wall-head {
+    margin: -14px -14px 12px;
+    padding: 12px 14px 10px;
+  }
+  .hero-wall-section {
+    padding: 14px 14px 16px;
+  }
+  .hero-item-pop {
+    width: calc(100vw - 24px);
+    max-height: min(72vh, 500px);
+  }
 }

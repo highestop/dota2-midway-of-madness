@@ -16,11 +16,11 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ### 1. Navigation & Language
 
-- **Switch tabs**: Navigate across `Trophies` (default), `Skills`, `Souvenirs`, `Antiques`, and `Augments` from the single-row top bar. Hero badge counts update per hero on hero-scoped tabs.
-- **Select any hero or pool**: On `Skills`, `Souvenirs`, and `Antiques`, pick from all `31` playable heroes in the top portrait roster. `Souvenirs` adds `Shared` (`52`) and `Flex` (`7`) pool tiles at the end of the roster, while `Antiques` adds an `All` (`31`) tile at the end to view every Antique together.
+- **Switch tabs**: Navigate across `Trophies` (default), `Heroes`, `Souvenirs`, `Antiques`, and `Augments` from the single-row top bar. Inactive tabs compact to icon-only pills; only the active tab expands to show its label and count badge.
+- **Select any hero or pool**: On `Heroes`, `Souvenirs`, and `Antiques`, pick from all `31` playable heroes in the top portrait roster. `Souvenirs` adds `Shared` (`52`) and `Flex` (`7`) pool tiles at the end of the roster, while `Antiques` adds an `All` (`31`) tile at the end to view every Antique together.
 - **Global navbar search & back-to-top**: Search directly from the top bar across Heroes, Skills, Souvenirs, Antiques, and Generic Item Augments — selecting a result jumps to the target tab and centers the matching card. A floating back-to-top button appears in the bottom-right corner after scrolling down on any page.
 - **Switch language**: Toggle instantly between English and Chinese localization from the top bar; your choice is saved locally.
-- **Share direct links & browser history**: URL hashes preserve the active tab and hero (for example, `#tab=achievements` or `#hero=timbersaw&tab=skills`), and browser Back/Forward remembers each tab's exact scroll position.
+- **Share direct links & browser history**: URL hashes preserve the active tab and hero (for example, `#tab=achievements` or `#hero=timbersaw&tab=heroes`), and browser Back/Forward remembers each tab's exact scroll position.
 
 ### 2. Achievement Wall (`Trophies` — Default)
 
@@ -28,19 +28,20 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 - **Cleared Difficulty (`1–6+`)**: Interactive crimson pentagon shields mirroring the in-game difficulty panel (`Clown`, `Joker`, `Jester`, `Harlequin`, `Puppet King`, and endless `Insanity 6+` with `− / +` stepper).
 - **Upgrade Points (`8×8` Meta-Upgrade Tree)**: All `64` official nodes (`146` max points) across `8` sequential tracks (`Power`, `Resources`, `Attack`, `Spells`, `Survival`, `Shop`, `Discounts`, `Fortune`) with live point totals, per-node effect tooltips, and one-click reset.
 - **Fixed-order circular showcase walls & 3-state hero badges**: All `31` Heroes, `184` Souvenirs, and `31` Antiques start dimmed in pre-baked grayscale. Click any Souvenir or Antique badge to light it up (or click again to dim); Hero badges cycle across three states (`Locked → Unlocked → Cleared Diff 5+`, marked with a crimson ring and `5` shield pin) without changing order. All progress persists automatically in `localStorage`.
-- **Icon-only hover popovers with in-page locate & detail links**: Hovering a hero opens a compact icon-only popover of its usable Souvenirs and Antiques; hovering a Souvenir or Antique shows all eligible hero icons. Clicking any icon inside the popover scrolls smoothly to that icon right on the Achievement Wall and flashes a highlight ring, while the action button (`View Hero Skills`, `View Souvenir`, or `View Antique`) jumps directly to the corresponding tab and selects/highlights the target.
+- **Icon-only hover popovers with in-page locate & detail links**: Hovering a hero opens a compact icon-only popover of its usable Souvenirs and Antiques; hovering a Souvenir or Antique shows all eligible hero icons. Clicking any icon inside the popover scrolls smoothly to that icon right on the Achievement Wall and flashes a highlight ring, while the action button (`View Hero`, `View Souvenir`, or `View Antique`) jumps directly to the corresponding tab and selects/highlights the target.
 - **Pure client-side screenshot auto-import (`Import Screenshots`)**: Upload, drag-and-drop, or paste (`Ctrl/Cmd + V`) full-screen in-game screenshots across `5` guided slots (Upgrade Tree, Unlocked Heroes, Diff `5+` Heroes, Antiques, and Souvenirs) with built-in example previews. All recognition runs locally in the browser via HTML5 Canvas (automatically reading Cleared Difficulty from the upper-left shield as well) with Merge or Replace confirmation — no images are ever uploaded to a server.
 - **Shareable progress links & whole-page PNG export**: Click `Share Link` to copy a compact `#tab=achievements&ach=...` sync URL for restoring or sharing progress across browsers and devices, or click `Share Image` to render the full Achievement Wall onto a high-resolution PNG card for preview, download, or clipboard copy.
 
-### 3. Skills & Skill Augments (`Skills`)
+### 3. Hero Overview: Skills, Souvenirs & Antiques (`Heroes`)
 
-- **Horizontal HUD skill grid**: All `191` playable hero skills appear in exact Dota 2 HUD order (`Innate → Q → W → E → D / F → R → extra stance/invoked/song skills`) directly in the 3-column card grid.
+- **Section 1 — Horizontal HUD skill grid**: All `191` playable hero skills appear in exact Dota 2 HUD order (`Innate → Q → W → E → D / F → R → extra stance/invoked/song skills`) directly in the 3-column card grid.
 - **Visual distinction by skill origin**: Skill cards visually distinguish **Innate** (emerald), **Basic** (obsidian), **Ultimate** (warm gold), **Aghanim's Shard-granted** (purple), and **Aghanim's Scepter-granted** (sky blue) abilities at a glance.
 - **Spot Dark Carnival mode differences at a glance**:
     - Mode-changed abilities carry warm amber badges (`Mode Rework`, `Mode Changed`, or `Mode Tuned`).
     - Replaced abilities display a top banner naming the regular Dota 2 skill they replace, and heroes with removed skills (such as Oracle and Spirit Breaker) show a top notice banner.
     - Modified mechanics inside skill and Scepter/Shard descriptions are highlighted inline, while changed cooldowns, mana costs, cast ranges, and stat values show strikethrough regular-mode baselines (`Reg ...`) or `New` tags.
 - **Vertical card flow with 5-tier hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `555` color-coded Skill Augments vertically across all `5` tiers (`Common`, `Uncommon`, `Rare`, `Legendary`, and upgrade-only `Ancient`); hover any tier pill to see its exact rarity.
+- **Sections 2 & 3 — Eligible Souvenirs & Antiques icon walls**: Below the hero's skills, all Souvenirs (`Specific`, `Shared`, and `Flex` with semantic rings) and Antiques usable by the selected hero are listed as Achievement-Wall-style circular icons. Hovering (or tapping on mobile) any icon opens a detail popover showing base info and abilities for Souvenirs, or a static non-clickable recipe and full abilities for Antiques, with a bottom button to jump directly to and center its card on the `Souvenirs` or `Antiques` tab.
 
 ### 4. Souvenirs (`Souvenirs`)
 
