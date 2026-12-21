@@ -45,7 +45,6 @@
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
   --font: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --font-display: "Cinzel", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -153,10 +152,9 @@ button { font-family: inherit; }
 }
 .brand h1 {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(19px, 2vw, 23px);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: clamp(19px, 2vw, 22px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
   line-height: 1.2;
   background: linear-gradient(180deg, #fff3d6 10%, #e9c580 95%);
   -webkit-background-clip: text;
@@ -2662,9 +2660,8 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 }
 .ach-poster-title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: clamp(23px, 2.7vw, 32px);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.18;
   letter-spacing: 0.04em;
   background: linear-gradient(180deg, #fff6de 12%, #e8c277 96%);
@@ -2939,7 +2936,6 @@ html[lang="en"] .ach-poster-title { font-size: clamp(21px, 2.4vw, 29px); letter-
 .ach-sec-ico svg { width: 15px; height: 15px; }
 .ach-sec-title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: 16.5px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -3056,7 +3052,6 @@ html[lang="en"] .ach-sec-title { font-size: 15.5px; letter-spacing: 0.04em; }
   align-items: center;
   justify-content: center;
   padding-top: 3px;
-  font-family: var(--font-display);
   font-size: 23px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -3066,7 +3061,6 @@ html[lang="en"] .ach-sec-title { font-size: 15.5px; letter-spacing: 0.04em; }
   display: inline-block;
   width: 100%;
   padding: 2px 6px;
-  font-family: var(--font-display);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -3827,7 +3821,6 @@ html[lang="en"] .ach-name {
 }
 .ach-modal-title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -4432,9 +4425,8 @@ html[lang="en"] .ach-name {
 }
 .gen-page-title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: clamp(19px, 2vw, 23px);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.03em;
   background: linear-gradient(180deg, #fff6de 12%, #e8c277 96%);
   -webkit-background-clip: text;
@@ -4455,7 +4447,6 @@ html[lang="en"] .ach-name {
 }
 .gen-sub-title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: 15.5px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -4973,7 +4964,6 @@ html[lang="en"] .ach-name {
 .hero-sec-ico svg { width: 15px; height: 15px; }
 .hero-sec-title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.03em;
