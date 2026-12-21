@@ -1832,7 +1832,6 @@
     const c = getCounts();
     const meta = d.meta || {};
     const fontFamily = '"Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
-    const displayFontFamily = '"Cinzel", "Noto Serif SC", "Songti SC", Georgia, serif';
 
     const emblemUrl = EMBLEM_URLS[state.lang] || EMBLEM_URLS.zh;
     const urls = new Set([POSTER_URL, emblemUrl]);
@@ -1989,7 +1988,7 @@
     const titleGrad = ctx.createLinearGradient(px, py - 24, px, py + 16);
     titleGrad.addColorStop(0, '#fff5dc');
     titleGrad.addColorStop(1, '#e6be74');
-    ctx.font = `700 ${state.lang === 'en' ? 32 : 36}px ${displayFontFamily}`;
+    ctx.font = `800 ${state.lang === 'en' ? 32 : 36}px ${fontFamily}`;
     ctx.fillStyle = titleGrad;
     ctx.fillText(t.posterTitle, px, py);
 
@@ -2089,7 +2088,7 @@
       ctx.arc(hx + 5, hy, 5, 0, Math.PI * 2);
       ctx.fillStyle = accent;
       ctx.fill();
-      ctx.font = `700 18.5px ${displayFontFamily}`;
+      ctx.font = `700 18.5px ${fontFamily}`;
       ctx.fillStyle = '#f3eee6';
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
@@ -2124,10 +2123,10 @@
         ctx.stroke();
       }
 
-      drawPentagonShield(ctx, cx, y + 112, 30, isCleared, isTop, dispNum, displayFontFamily);
+      drawPentagonShield(ctx, cx, y + 112, 30, isCleared, isTop, dispNum, fontFamily);
 
       const dName = state.lang === 'en' ? df.nameEn : df.name;
-      ctx.font = `700 13.5px ${displayFontFamily}`;
+      ctx.font = `700 13.5px ${fontFamily}`;
       ctx.fillStyle = isCleared ? '#f5e2ba' : '#7b748b';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
