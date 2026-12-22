@@ -1849,14 +1849,33 @@
   }
 
   async function buildShareCanvas() {
-    if (document.fonts && document.fonts.ready) {
-      try { await document.fonts.ready; } catch (_) {}
-    }
     const t = tr();
     const d = state.data;
     const c = getCounts();
     const meta = d.meta || {};
-    const fontFamily = '"Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+    const fontFamily = '"Plus Jakarta Sans", "LXGW WenKai", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+    if (document.fonts) {
+      try {
+        if (state.lang !== 'en') {
+          const sample = [
+            t.posterTitle, t.eyebrowMode, t.totalLabel, t.patchText(meta),
+            t.secDifficulty, t.secDifficultyTitle, t.diffUnclear,
+            t.secUpgrades, t.secUpgradesTitle, t.upgShortFmt(c.upg.spent, c.upg.max),
+            t.secHeroes, t.secHeroes5, t.secSouvenirs, t.secAntiques,
+            ...DIFFICULTIES.map((x) => `${x.name || ''}${x.desc || ''}`),
+            ...UPGRADE_ROWS.map((x) => x.label || ''),
+            ...(d.heroes || []).map((x) => x.name_zh || ''),
+            ...(d.souvenirs || []).map((x) => x.name_zh || ''),
+            ...(d.antiques || []).map((x) => x.name_zh || '')
+          ].join('');
+          await Promise.all([
+            document.fonts.load('400 14px "LXGW WenKai"', sample),
+            document.fonts.load('700 14px "LXGW WenKai"', sample)
+          ]);
+        }
+        if (document.fonts.ready) await document.fonts.ready;
+      } catch (_) {}
+    }
 
     const emblemUrl = EMBLEM_URLS[state.lang] || EMBLEM_URLS.zh;
     const urls = new Set([POSTER_URL, emblemUrl]);
