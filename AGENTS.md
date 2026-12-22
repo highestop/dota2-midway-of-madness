@@ -31,7 +31,7 @@ Treat the existing code (`site/index.html`, `site/assets/styles-*.css`, and `sit
 
 ### Typography & Language Purity
 
-- **Unified sans-serif typography**: Use the shared sans-serif stack (`--font`: `Plus Jakarta Sans` + `Noto Sans SC`, `display=swap`) across all UI and Canvas exports — differentiate hierarchy via size, weight, and color rather than mixing serif display fonts. Apply `font-variant-numeric: tabular-nums` to numeric stats, prices, cooldowns, and counts.
+- **Unified typography stack**: Use the shared font stack (`--font`: `Plus Jakarta Sans` for Latin/digits + `LXGW WenKai` `400`/`700` for Chinese, `display=swap`) across all UI and Canvas exports — differentiate hierarchy via size, weight, and color rather than mixing multiple display font families. Apply `font-variant-numeric: tabular-nums` to numeric stats, prices, cooldowns, and counts.
 - **Single-language UI & CJK–ASCII spacing**: Keep each UI language mode strictly single-language without redundant secondary subtitles. In all Chinese UI copy, rendered game data (`lookup-data-*.json`), exports, and `README-CN.md`, insert a single half-width space between Chinese (CJK) characters and Latin letters or digits (never adjacent to full-width CJK punctuation, and never modifying IDs, URLs, or HTML).
 - **English-only repository documentation**: Keep all project documentation (`README.md`, `AGENTS.md`, workflows, and code comments) strictly in English; keep Chinese documentation solely in `README-CN.md` (with `docs/preview-cn.png`).
 
