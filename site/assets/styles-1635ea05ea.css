@@ -2520,8 +2520,10 @@ mark.dc-change {
   .sv-card, .skill-card { padding: 14px 13px; }
   .skill-card::before { left: 14px; right: 14px; }
   .skill-stat-row { gap: 8px; }
-  .aug-stat-row { flex-wrap: wrap; row-gap: 6px; }
+  .aug-stat-label { flex: 0 0 auto; max-width: 55%; }
+  .aug-stat-row .tier-pills { flex: 1 1 0; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
   .tier-pill { width: 52px; }
+  .ant-aug-section .tier-pill { width: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -4332,9 +4334,16 @@ html[lang="en"] .ach-name {
   flex-direction: column;
   gap: 8px;
 }
-.ant-aug-section .aug-stat-row {
+/* Values wrap inside their own right-aligned column, never below the label. */
+.ant-aug-section .aug-stat-label {
+  flex: 0 0 auto;
+  max-width: 55%;
+}
+.ant-aug-section .tier-pills {
+  flex: 1 1 0;
+  min-width: 0;
   flex-wrap: wrap;
-  row-gap: 6px;
+  justify-content: flex-end;
 }
 .ant-aug-head {
   display: flex;
