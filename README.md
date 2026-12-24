@@ -20,6 +20,7 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 - **Select any hero or pool**: On `Heroes`, `Souvenirs`, and `Antiques`, pick from all `31` playable heroes in the top portrait roster. `Souvenirs` adds `Shared` (`52`) and `Flex` (`7`) pool tiles at the end of the roster, while `Antiques` adds an `All` (`31`) tile at the end to view every Antique together.
 - **Global navbar search & back-to-top**: Search directly from the top bar across Heroes, Skills, Souvenirs, Antiques, and Generic Item Augments — selecting a result jumps to the target tab and centers the matching card. A floating back-to-top button appears in the bottom-right corner after scrolling down on any page.
 - **Switch language**: Toggle instantly between English and Chinese localization from the top bar; your choice is saved locally.
+- **Source repository**: The GitHub icon at the end of the top bar (or the footer link on narrower screens) opens this repository.
 - **Share direct links & browser history**: URL hashes preserve the active tab and hero (for example, `#tab=achievements` or `#hero=timbersaw&tab=heroes`), and browser Back/Forward remembers each tab's exact scroll position.
 
 ### 2. Achievement Wall (`Trophies` — Default)
