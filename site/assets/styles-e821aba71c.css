@@ -4642,9 +4642,9 @@ html[lang="en"] .ach-name {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.gen-grid-4 {
+.gen-grid-3 {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 .gen-card {
@@ -4824,7 +4824,7 @@ html[lang="en"] .ach-name {
 }
 @media (max-width: 1100px) {
   .gen-tier-grid,
-  .gen-grid-4 {
+  .gen-grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .guide-eld-grid {
@@ -4836,7 +4836,7 @@ html[lang="en"] .ach-name {
   .guide-eld-row .tier-pill { width: 40px; }
   .gen-tier-grid,
   .gen-grid-2,
-  .gen-grid-4,
+  .gen-grid-3,
   .gen-npc-grid {
     grid-template-columns: 1fr;
   }

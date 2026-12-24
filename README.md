@@ -56,7 +56,7 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ### 6. Generic Augments & Socketing (`Augments`)
 
-- Mode-wide reference tab with official in-game icons covering the full **Augment Compatibility & Socketing Matrix** (how `Items / Antiques`, `Skills`, `Souvenirs`, `Augment Amplifier`, `Event NPC`, and `Eldritch` pools interact), all `8` augment rarity tiers (`Common` through upgrade-only `Ancient`, the client-defined `Divine` and `Immortal`, plus `Eldritch` curse) with drop odds and shop costs, the `4` **Generic Item Augments**, `4` **Socket Tools** (Extractor, Upgrader, Duplicator, Cleanser), `20` **Event NPC Augments** (fixed-value, non-upgradable), and `11` **Eldritch Negative Augments** (Diff `3+`, scaling through `Ancient`).
+- Mode-wide reference tab with official in-game icons covering the full **Augment Compatibility & Socketing Matrix** (how `Items / Antiques`, `Skills`, `Souvenirs`, `Augment Amplifier`, `Event NPC`, and `Eldritch` pools interact), all `8` augment rarity tiers (`Common` through upgrade-only `Ancient`, the client-defined `Divine` and `Immortal`, plus `Eldritch` curse) with drop odds and shop costs, the `4` **Generic Item Augments**, `6` **Socket Tools** (Extractor, Upgrader, Duplicator, Cleanser, plus the NPC-only Tune Augments from Smitty and Fill Augment Slots from Shifty), `20` **Event NPC Augments** (fixed-value, non-upgradable), and `11` **Eldritch Negative Augments** (Diff `3+`, scaling through `Ancient`).
 
 ## Data Sources & Version
 
