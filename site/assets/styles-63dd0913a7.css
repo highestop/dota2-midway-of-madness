@@ -4556,7 +4556,7 @@ html[lang="en"] .ach-name {
 /* 6 Rarity Tier Cards with official gear icons */
 .gen-tier-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 .gen-tier-card {
@@ -4833,6 +4833,7 @@ html[lang="en"] .ach-name {
 }
 @media (max-width: 720px) {
   .gen-section { padding: 14px 13px 16px; }
+  .guide-eld-row .tier-pill { width: 40px; }
   .gen-tier-grid,
   .gen-grid-2,
   .gen-grid-4,

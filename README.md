@@ -40,7 +40,7 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
     - Mode-changed abilities carry warm amber badges (`Mode Rework`, `Mode Changed`, or `Mode Tuned`).
     - Replaced abilities display a top banner naming the regular Dota 2 skill they replace, and heroes with removed skills (such as Oracle and Spirit Breaker) show a top notice banner.
     - Modified mechanics inside skill and Scepter/Shard descriptions are highlighted inline, while changed cooldowns, mana costs, cast ranges, and stat values show strikethrough regular-mode baselines (`Reg ...`) or `New` tags.
-- **Vertical card flow with 5-tier hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `555` color-coded Skill Augments vertically across all `5` tiers (`Common`, `Uncommon`, `Rare`, `Legendary`, and upgrade-only `Ancient`); hover any tier pill to see its exact rarity.
+- **Vertical card flow with 5-tier hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `554` color-coded Skill Augments vertically across all `5` tiers (`Common`, `Uncommon`, `Rare`, `Legendary`, and upgrade-only `Ancient`); hover any tier pill to see its exact rarity.
 - **Sections 2 & 3 — Eligible Souvenirs & Antiques icon walls**: Below the hero's skills, all Souvenirs (`Specific`, `Shared`, and `Flex` with semantic rings) and Antiques usable by the selected hero are listed as Achievement-Wall-style circular icons. Hovering (or tapping on mobile) any icon opens a detail popover showing base info and abilities for Souvenirs, or a static non-clickable recipe and full abilities for Antiques, with a bottom button to jump directly to and center its card on the `Souvenirs` or `Antiques` tab.
 
 ### 4. Souvenirs (`Souvenirs`)
@@ -56,7 +56,7 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ### 6. Generic Augments & Socketing (`Augments`)
 
-- Mode-wide reference tab with official in-game icons covering the full **Augment Compatibility & Socketing Matrix** (how `Items / Antiques`, `Skills`, `Souvenirs`, `Augment Amplifier`, `Event NPC`, and `Eldritch` pools interact), all `6` augment rarity tiers (`Common` through upgrade-only `Ancient` plus `Eldritch` curse) with drop odds and shop costs, the `4` **Generic Item Augments**, `4` **Socket Tools** (Extractor, Upgrader, Duplicator, Cleanser), `20` **Event NPC Augments** (fixed-value, non-upgradable), and `11` **Eldritch Negative Augments** (Diff `3+`, scaling through `Ancient`).
+- Mode-wide reference tab with official in-game icons covering the full **Augment Compatibility & Socketing Matrix** (how `Items / Antiques`, `Skills`, `Souvenirs`, `Augment Amplifier`, `Event NPC`, and `Eldritch` pools interact), all `8` augment rarity tiers (`Common` through upgrade-only `Ancient`, the client-defined `Divine` and `Immortal`, plus `Eldritch` curse) with drop odds and shop costs, the `4` **Generic Item Augments**, `4` **Socket Tools** (Extractor, Upgrader, Duplicator, Cleanser), `20` **Event NPC Augments** (fixed-value, non-upgradable), and `11` **Eldritch Negative Augments** (Diff `3+`, scaling through `Ancient`).
 
 ## Data Sources & Version
 
@@ -70,7 +70,7 @@ Game data is cross-verified strictly from public sources:
 | [Midway Community Guide](https://dota2-event-guide.momen.vip/) | Community compendium cross-reference |
 | [Midway Wiki](https://midwaywiki.com/) | Official client augment/tool icons and rarity mechanics cross-reference |
 
-- **Current game data version**: Patch `7.42a`, client build `7041`, updated `2026-12-18` ([GameTracking commit `6b7e8b1`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/6b7e8b19cf7bc6bec917a9c9b6a3adef253d7edc)).
+- **Current game data version**: Patch `7.42a`, client build `7052`, updated `2026-12-23` ([GameTracking commit `e191b76`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/e191b762894441f1742a056d0c7ea36ea74cc3f0)).
 - The site header always displays this build tag next to the patch badge, because Valve gameplay updates do not always increment the patch version.
 
 ## Feedback & Contributions
