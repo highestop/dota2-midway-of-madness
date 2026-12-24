@@ -44,7 +44,7 @@
       antSocketsFmt: (n) => `${n} 槽`,
       antSocketsTitle: (n) => `该古董提供 ${n} 个强化镶嵌槽位（可镶嵌任意技能、纪念品或通用物品强化词条）`,
       genPageTitle: '通用强化词条与镶嵌机制',
-      genPageSub: '所有强化词条都必须镶嵌在「装备 / 古董」的槽位中才生效。以下列出 5 类词条与各元素的搭配关系、品质档位、4 条通用物品强化、4 种镶嵌工具、20 条事件房间 NPC 词条及 11 条邪异词条。',
+      genPageSub: '所有强化词条都必须镶嵌在「装备 / 古董」的槽位中才生效。以下列出 5 类词条与各元素的搭配关系、品质档位、4 条通用物品强化、6 种镶嵌工具、20 条事件房间 NPC 词条及 11 条邪异词条。',
       genSecCompat: '词条搭配与生效关系',
       genSecCompatSub: '明确「装备 / 古董」「技能」「纪念品」与「强化增幅」的真实联动规则，避免把同槽位放大误解为直接强化本体。',
       compatCols: ['词条类型', '镶嵌位置', '直接作用目标', '是否吃同装备「强化增幅」'],
@@ -89,8 +89,8 @@
       genSecTiersSub: '商店 / 宝箱 / 附魔卷轴最高直接掉落「传说」；「远古」为 5 级词条，仅可使用强化升级工具（波戈可提供）由传说升级获得。客户端还定义了「神圣」与「不朽」两档，能否在对局中获得尚无官方说明（事件 NPC 词条不可升级）。',
       guideSecGeneric: '通用物品强化（4）',
       guideSecGenericSub: '游戏内 AffixPool = Item 的 4 条通用词条；悬浮数值胶囊可查看普通至远古 5 档品质。',
-      guideSecTools: '镶嵌工具（4）',
-      guideSecToolsSub: '用于提取、升级、复制或净化装备槽位中的强化词条。',
+      guideSecTools: '镶嵌工具（6）',
+      guideSecToolsSub: '用于提取、升级、复制、净化、调整或填满装备槽位中的强化词条；后两种只能由对应 NPC 提供，不一定每局都会遇到。',
       guideSecNpc: '事件房间 NPC 特殊词条（20）',
       guideSecNpcSub: '游乐场事件房间获取的固定数值词条，需镶嵌于装备槽位生效；无稀有度分级，无法使用强化升级工具升级。',
       guideSecEldritch: '邪异负面词条（11 · 难度 3+）',
@@ -253,8 +253,8 @@
       genSecTiersSub: 'Shops, chests, and scrolls drop up to Legendary; Ancient (Tier 5) is upgrade-only via Augment Upgrader (also offered by Pogo). The client also defines Divine and Immortal above it; Valve has not documented whether a run can reach them (Event NPC augments cannot be upgraded).',
       guideSecGeneric: 'Generic Item Augments (4)',
       guideSecGenericSub: 'All 4 active AffixPool = Item augments. Hover any pill to view Common through Ancient tiers.',
-      guideSecTools: 'Socket Tools (4)',
-      guideSecToolsSub: 'Extract, upgrade (including Legendary → Ancient), duplicate, or cleanse socketed augments.',
+      guideSecTools: 'Socket Tools (6)',
+      guideSecToolsSub: 'Extract, upgrade (including Legendary → Ancient), duplicate, cleanse, tune, or fill augments. The last two are NPC-only and may not appear in every run.',
       guideSecNpc: 'Event NPC Augments (20)',
       guideSecNpcSub: 'Fixed-value global or trade-off augments granted by Funhouse event NPCs; socket into any item (no rarity tiers, cannot be upgraded).',
       guideSecEldritch: 'Eldritch Negative Augments (11 · Diff 3+)',
@@ -446,6 +446,8 @@
     tool_upgrade: './assets/augments/tool_upgrade-50037bb7.png',
     tool_duplicate: './assets/augments/tool_duplicate-5f50ee73.png',
     tool_cleanse: './assets/augments/tool_cleanse-c3875e2e.png',
+    tool_tune: './assets/augments/tool_tune-20ef8922.png',
+    tool_fill: './assets/augments/tool_fill-ceba34bb.png',
     gear_common: './assets/augments/gear_common-3fd3e1d4.png',
     gear_uncommon: './assets/augments/gear_uncommon-ce753e69.png',
     gear_rare: './assets/augments/gear_rare-275e8053.png',
@@ -629,6 +631,25 @@
       en: 'Augment Cleanser',
       descZh: '清除普通词条附带的邪异效果；若对完全邪异强化使用则将其直接摧毁。',
       descEn: 'Removes Eldritch taint from a normal augment, or destroys a full Eldritch augment.',
+    },
+    // NPC-only services from dark_carnival_game_mode.vdata (m_vecScheduledAirlockEventNPCs / Groups).
+    {
+      icon: AUG_ICONS.tool_tune,
+      zh: '调整强化',
+      en: 'Tune Augments',
+      npcZh: '仅由 NPC「老铁」提供',
+      npcEn: 'Only from NPC Smitty',
+      descZh: '把一件物品上的所有强化转化为影响同一个随机技能或纪念品，品质保持不变。可能在第 8–13 关出现。',
+      descEn: 'Transforms all augments on an item to affect one random ability or souvenir; rarities stay the same. May appear in Rounds 8–13.',
+    },
+    {
+      icon: AUG_ICONS.tool_fill,
+      zh: '填满强化镶孔',
+      en: 'Fill Augment Slots',
+      npcZh: '仅由 NPC「老滑头」提供',
+      npcEn: 'Only from NPC Shifty',
+      descZh: '交出一件物品，2 关后归还，所有空镶孔都会填上强化。可能在第 5–10 关出现。',
+      descEn: 'Leave an item and get it back 2 stages later with every empty augment slot filled. May appear in Rounds 5–10.',
     },
   ];
 
@@ -818,7 +839,10 @@
       <article class="gen-card is-tool">
         <div class="gen-card-head">
           <span class="gen-card-ico is-tool"><img src="${esc(tool.icon)}" alt="" decoding="async"></span>
-          <div class="gen-card-title">${esc(isEn ? tool.en : tool.zh)}</div>
+          <div class="gen-card-title-wrap">
+            <div class="gen-card-title">${esc(isEn ? tool.en : tool.zh)}</div>
+            ${tool.npcZh ? `<span class="guide-scope-pill">${esc(isEn ? tool.npcEn : tool.npcZh)}</span>` : ''}
+          </div>
         </div>
         <p class="gen-card-desc">${esc(isEn ? tool.descEn : tool.descZh)}</p>
       </article>`).join('');
@@ -874,7 +898,7 @@
           <h3 class="gen-sub-title">${esc(tr.guideSecTools)}</h3>
           <p class="gen-sub-desc">${esc(tr.guideSecToolsSub)}</p>
         </div>
-        <div class="gen-grid-4">${toolCards}</div>
+        <div class="gen-grid-3">${toolCards}</div>
       </section>
       <section class="gen-section">
         <div class="gen-sub-head">
