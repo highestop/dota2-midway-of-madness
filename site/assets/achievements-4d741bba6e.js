@@ -1778,11 +1778,24 @@
     ctx.fillStyle = innerGrad;
     ctx.fill();
 
-    ctx.font = `900 ${Math.round(r * 0.72)}px ${fontFamily}`;
-    ctx.fillStyle = cleared ? '#fff8ec' : '#7b748b';
+    // Center the drawn glyph itself instead of relying on font baselines, which differ across browsers.
+    // Measure at 100px because browsers may round glyph bounds at small badge sizes.
+    const label = String(numText);
+    const fontPx = Math.round(r * 0.72);
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(numText), cx, cy + 2);
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `900 100px ${fontFamily}`;
+    const box = ctx.measureText(label);
+    const k = fontPx / 100;
+    // Sit midway between the pentagon's centroid (cy) and the middle of its height (about 0.1r higher).
+    const opticalCy = cy - r * 0.05;
+    ctx.font = `900 ${fontPx}px ${fontFamily}`;
+    ctx.fillStyle = cleared ? '#fff8ec' : '#7b748b';
+    ctx.fillText(
+      label,
+      cx + ((box.actualBoundingBoxLeft - box.actualBoundingBoxRight) / 2) * k,
+      opticalCy + ((box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2) * k,
+    );
     ctx.restore();
   }
 
