@@ -120,6 +120,7 @@
       shardTitle: '阿哈利姆魔晶强化',
       shardGranted: '阿哈利姆魔晶新增技能',
       upgradeChanged: '奇境改动',
+      footerRepo: 'GitHub 开源仓库',
       footerSourceTitle: '公开数据来源：',
       footerSrcSteamDb: 'Valve 客户端解包追踪（SteamDB / Patch 7.42a）',
       footerSrcDotaApi: 'Dota 2 官网公开接口',
@@ -284,6 +285,7 @@
       shardTitle: "Aghanim's Shard",
       shardGranted: "Granted by Aghanim's Shard",
       upgradeChanged: 'Mode Changed',
+      footerRepo: 'GitHub Repository',
       footerSourceTitle: 'Public Data Sources:',
       footerSrcSteamDb: 'Valve Client Tracking (SteamDB / Patch 7.42a)',
       footerSrcDotaApi: 'Official Dota 2 Datafeed',
@@ -1217,6 +1219,7 @@
           <span>·</span>
           <a href="https://midwaywiki.com/" target="_blank" rel="noopener noreferrer">${esc(tr.footerSrcMidwayWiki)}</a>
         </div>
+        <div class="footer-repo"><a href="https://github.com/highestop/dota2-midway-of-madness" target="_blank" rel="noopener noreferrer">${esc(tr.footerRepo)}</a></div>
         <div class="footer-disclaimer">${esc(tr.footerDisclaimer)}</div>`;
     }
     document.querySelectorAll('[data-lang]').forEach((btn) => {
