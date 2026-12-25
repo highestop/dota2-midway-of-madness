@@ -3426,7 +3426,7 @@ html[lang="en"] .ach-grid-souvenirs {
   width: 58px;
   height: 58px;
 }
-.ach-orb img {
+.ach-orb > img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
@@ -3435,11 +3435,11 @@ html[lang="en"] .ach-grid-souvenirs {
   filter: grayscale(1) brightness(0.42) contrast(0.95);
   opacity: 0.78;
 }
-.ach-orb img.is-baked-gray {
+.ach-orb > img.is-baked-gray {
   filter: none;
   opacity: 1;
 }
-.ach-cat-heroes .ach-orb img {
+.ach-cat-heroes .ach-orb > img {
   object-position: center 18%;
 }
 /* Uniform pixel-snapped integer 2px circular ring across all Achievement Wall orbs (lit & unlit) */
@@ -3484,18 +3484,22 @@ html[lang="en"] .ach-name {
   top: -4px;
   right: -4px;
   z-index: 2;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1;
-  color: #fff6e0;
-  background: linear-gradient(160deg, #e84e5a 0%, #9b1c26 100%);
-  clip-path: polygon(50% 0%, 100% 35%, 82% 100%, 18% 100%, 0% 35%);
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.78));
+  background: radial-gradient(circle at 40% 35%, #d94350 0%, #7d1420 100%);
+  border: 1px solid rgba(255, 214, 178, 0.6);
+  box-sizing: border-box;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
   pointer-events: none;
+}
+.ach-d5-pin > img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
 }
 .ach-badge.is-diff5 {
   --ach-ring: rgba(242, 109, 117, 0.96);
@@ -3527,7 +3531,7 @@ html[lang="en"] .ach-name {
 .ach-badge.is-lit:hover .ach-orb {
   box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.82), 0 0 18px -1px rgba(var(--ach-rgb), 0.72);
 }
-.ach-badge.is-lit .ach-orb img {
+.ach-badge.is-lit .ach-orb > img {
   filter: none;
   opacity: 1;
 }
@@ -4235,6 +4239,8 @@ html[lang="en"] .ach-name {
   .ach-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 11px 6px; }
   .ach-grid-souvenirs { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 10px 6px; }
   .ach-orb { width: 52px; height: 52px; }
+  .ach-d5-pin { width: 21px; height: 21px; top: -3px; right: -3px; }
+  .ach-d5-pin > img { width: 16px; height: 16px; }
   .ach-grid-souvenirs .ach-orb { width: 46px; height: 46px; }
   .ach-grid-antiques .ach-orb { width: 50px; height: 50px; }
   .ach-sec-bar-track { width: 72px; }
