@@ -3386,6 +3386,56 @@ html[lang="en"] .ach-grid-souvenirs {
   gap: 14px 8px;
 }
 
+/* Souvenirs grouped by hero, with shared ones in a full-width group at the end */
+.ach-sv-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 10px;
+}
+html[lang="en"] .ach-sv-groups {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+}
+.ach-sv-group {
+  min-width: 0;
+  padding: 10px 8px 8px;
+  border-radius: 12px;
+  background: rgba(10, 9, 16, 0.42);
+}
+.ach-sv-group.is-other {
+  grid-column: 1 / -1;
+}
+.ach-sv-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 6px;
+  padding: 0 6px;
+}
+.ach-sv-group-ico {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+.ach-sv-group-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+.ach-sv-group-frac {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #d8c7ff;
+}
+.ach-sv-group:not(.is-other) > .ach-grid {
+  grid-template-columns: repeat(var(--sv-cols), minmax(0, 1fr));
+  gap: 0;
+}
+
 .ach-badge {
   --ach-ring: rgba(242, 208, 138, 0.92);
   --ach-rgb: 226, 189, 120;

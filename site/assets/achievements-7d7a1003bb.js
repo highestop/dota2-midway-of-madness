@@ -242,6 +242,7 @@
       secHeroesSub: '点击切换：未解锁 → 已解锁 → 肉山奖励',
       diff5TagFmt: (n, tot) => `肉山奖励 · ${n} / ${tot}`,
       secSouvenirsTitle: '纪念品展示墙',
+      svGroupOther: '其他',
       secAntiquesTitle: '古董展示墙',
       popSouvenirs: '可用纪念品',
       popAntiques: '可用古董',
@@ -320,6 +321,7 @@
       secHeroesSub: 'Click to cycle: Locked → Unlocked → Roshan Reward',
       diff5TagFmt: (n, tot) => `Roshan Reward · ${n} / ${tot}`,
       secSouvenirsTitle: 'Souvenirs Wall',
+      svGroupOther: 'Other',
       secAntiquesTitle: 'Antiques Wall',
       popSouvenirs: 'Souvenirs',
       popAntiques: 'Antiques',
@@ -445,6 +447,8 @@
     grayCache: new Map(),
     grayQueue: [],
     grayRunning: false,
+    sortDirty: new Set(),
+    sortObserver: null,
   };
 
   const POP_OPEN_MS = 150;
@@ -737,6 +741,10 @@
     setWidth('[data-ach-sec-bar="souvenirs"]', c.sTot ? c.sLit / c.sTot : 0);
     setWidth('[data-ach-sec-bar="antiques"]', c.aTot ? c.aLit / c.aTot : 0);
 
+    getSouvenirGroups().forEach((g) => {
+      setText(`[data-ach-sv-group="${g.key}"]`, `${countLitSouvenirs(g.items)} / ${g.items.length}`);
+    });
+
     // Update difficulty UI
     setText('[data-ach-diff-cur]', diffText);
     const stepWrap = state.host.querySelector('[data-ach-diff-stepper]');
@@ -786,6 +794,82 @@
     if (state.lit.heroes5.has(id)) return 2;
     if (state.lit.heroes.has(id)) return 1;
     return 0;
+  }
+
+  function litRank(cat, id) {
+    if (cat === 'heroes') return heroLevel(id);
+    return state.lit[cat].has(id) ? 1 : 0;
+  }
+
+  // Lit items first (Roshan Reward heroes before unlocked ones); data order is kept within each rank.
+  function sortLitFirst(cat, items) {
+    return [...items].sort((a, b) => litRank(cat, b.id) - litRank(cat, a.id));
+  }
+
+  // One group per hero for its own souvenirs, then everything usable by several heroes.
+  function getSouvenirGroups() {
+    const byHero = new Map(state.data.heroes.map((h) => [h.id, []]));
+    const other = [];
+    state.data.souvenirs.forEach((sv) => {
+      const heroes = state.relations.souvenirToHeroes.get(sv.id) || [];
+      if (sv.kind === 'specific' && heroes.length === 1) byHero.get(heroes[0].id).push(sv);
+      else other.push(sv);
+    });
+    const groups = state.data.heroes.map((hero) => ({ key: hero.id, hero, items: byHero.get(hero.id) }));
+    groups.push({ key: 'other', hero: null, items: other });
+    return groups.filter((g) => g.items.length);
+  }
+
+  function countLitSouvenirs(items) {
+    return items.filter((sv) => state.lit.souvenirs.has(sv.id)).length;
+  }
+
+  function resortBadges(cat) {
+    state.sortDirty.delete(cat);
+    if (!state.host) return;
+    const order = new Map(state.data[cat].map((item, i) => [item.id, i]));
+    state.host.querySelectorAll(`[data-ach-grid="${cat}"]`).forEach((grid) => {
+      const current = Array.from(grid.children);
+      const next = [...current].sort((a, b) => (
+        litRank(cat, b.dataset.achId) - litRank(cat, a.dataset.achId)
+        || order.get(a.dataset.achId) - order.get(b.dataset.achId)
+      ));
+      if (next.every((btn, i) => btn === current[i])) return;
+      const focused = grid.contains(document.activeElement) ? document.activeElement : null;
+      grid.append(...next);
+      if (focused) focused.focus({ preventScroll: true });
+    });
+  }
+
+  function resortAllBadges() {
+    ['heroes', 'souvenirs', 'antiques'].forEach(resortBadges);
+  }
+
+  // Clicked badges stay in place while the pointer is still in their section, so repeated clicks (hero
+  // badges cycle through three states) never land on a neighbor. They are sorted once the pointer leaves.
+  function settleBadgeOrder(pointerTarget) {
+    if (!state.sortDirty.size) return;
+    if (pointerTarget && state.popEl && state.popEl.contains(pointerTarget)) return;
+    Array.from(state.sortDirty).forEach((cat) => {
+      const sec = document.getElementById(`ach-sec-${cat}`);
+      if (!sec || !pointerTarget || !sec.contains(pointerTarget)) resortBadges(cat);
+    });
+  }
+
+  // Touch has no pointer leave, so also sort when a section scrolls out of view.
+  function observeSectionsForSort() {
+    if (!('IntersectionObserver' in window)) return;
+    if (state.sortObserver) state.sortObserver.disconnect();
+    state.sortObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const cat = entry.target.id.replace('ach-sec-', '');
+        if (!entry.isIntersecting && state.sortDirty.has(cat)) resortBadges(cat);
+      });
+    });
+    ['heroes', 'souvenirs', 'antiques'].forEach((cat) => {
+      const sec = document.getElementById(`ach-sec-${cat}`);
+      if (sec) state.sortObserver.observe(sec);
+    });
   }
 
   function badgeTitle(cat, item, isLit) {
@@ -908,7 +992,7 @@
     const totCount = items.length;
     const pct = totCount ? (litCount / totCount) * 100 : 0;
 
-    const gridHtml = items.map((item) => {
+    const badgesHtml = (list) => sortLitFirst(cat, list).map((item) => {
       const isLit = state.lit[cat].has(item.id);
       const isDiff5 = isHero && state.lit.heroes5.has(item.id);
       const imgUrl = isHero ? item.portrait : item.icon;
@@ -922,6 +1006,17 @@
         <span class="ach-name">${esc(name)}</span>
       </button>`;
     }).join('');
+
+    const bodyHtml = cat === 'souvenirs'
+      ? `<div class="ach-sv-groups">${getSouvenirGroups().map((g) => `<div class="ach-sv-group${g.hero ? '' : ' is-other'}" style="--sv-cols:${g.items.length}">
+          <div class="ach-sv-group-head">
+            ${g.hero ? `<img class="ach-sv-group-ico" src="${esc(g.hero.portrait)}" alt="" decoding="async">` : ''}
+            <span class="ach-sv-group-name">${esc(g.hero ? itemName(g.hero) : t.svGroupOther)}</span>
+            <span class="ach-sv-group-frac" data-ach-sv-group="${esc(g.key)}">${countLitSouvenirs(g.items)} / ${g.items.length}</span>
+          </div>
+          <div class="ach-grid ach-grid-souvenirs" data-ach-grid="souvenirs">${badgesHtml(g.items)}</div>
+        </div>`).join('')}</div>`
+      : `<div class="ach-grid ach-grid-${cat}" data-ach-grid="${cat}">${badgesHtml(items)}</div>`;
 
     const subHtml = isHero ? `<span class="ach-sec-sub">${esc(t.secHeroesSub)}</span>` : '';
     const d5PillHtml = isHero
@@ -941,7 +1036,7 @@
           <span class="ach-sec-frac" data-ach-sec-frac="${cat}">${litCount} / ${totCount}</span>
         </div>
       </div>
-      <div class="ach-grid ach-grid-${cat}">${gridHtml}</div>
+      ${bodyHtml}
     </section>`;
   }
 
@@ -1030,6 +1125,8 @@
 
     state.built = true;
     state.lastRenderedLang = state.lang;
+    state.sortDirty.clear();
+    observeSectionsForSort();
     hideAchPop();
     initGrayscaleBaking();
   }
@@ -1168,7 +1265,10 @@
         state.popCloseTimer = 0;
       }
     });
-    pop.addEventListener('pointerleave', () => schedulePopClose());
+    pop.addEventListener('pointerleave', (ev) => {
+      schedulePopClose();
+      settleBadgeOrder(ev.relatedTarget);
+    });
     pop.addEventListener('click', (ev) => {
       const navBtn = ev.target.closest('[data-ach-nav-tab]');
       if (navBtn) {
@@ -1454,6 +1554,7 @@
       btn.setAttribute('aria-pressed', 'false');
       applyBadgeBitmap(btn, false);
     });
+    resortAllBadges();
     updateProgressDom();
   }
 
@@ -1527,6 +1628,7 @@
       applyBadgeBitmap(btn, nextLit);
       if (item) btn.title = badgeTitle(cat, item, nextLit);
     }
+    state.sortDirty.add(cat);
 
     saveProgress();
     updateProgressDom();
@@ -1641,6 +1743,7 @@
     });
     host.addEventListener('pointerout', (ev) => {
       if (ev.pointerType === 'touch') return;
+      settleBadgeOrder(ev.relatedTarget);
       const upgNode = ev.target.closest('.ach-upg-node');
       if (upgNode) {
         const nextUpg = ev.relatedTarget && ev.relatedTarget.closest ? ev.relatedTarget.closest('.ach-upg-node') : null;
@@ -1732,6 +1835,16 @@
       s = s.slice(0, -1);
     }
     return `${s}…`;
+  }
+
+  // Break by word for Latin names and by character for Chinese ones; the second line is truncated.
+  function wrapTwoLines(ctx, text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return [text];
+    const parts = text.includes(' ') ? text.match(/\S+\s*/g) : Array.from(text);
+    let first = '';
+    while (parts.length && ctx.measureText((first + parts[0]).trimEnd()).width <= maxW) first += parts.shift();
+    if (!first) return [truncateText(ctx, text, maxW)];
+    return [first.trimEnd(), truncateText(ctx, parts.join(''), maxW)];
   }
 
   function drawPentagonShield(ctx, cx, cy, r, cleared, isTop, numText, fontFamily) {
@@ -1943,7 +2056,7 @@
       {
         cat: 'heroes',
         title: t.secHeroesTitle,
-        items: d.heroes,
+        items: sortLitFirst('heroes', d.heroes),
         isHero: true,
         cols: 11,
         radius: 34,
@@ -1958,10 +2071,11 @@
         cat: 'souvenirs',
         title: t.secSouvenirsTitle,
         items: d.souvenirs,
+        groups: getSouvenirGroups(),
         isHero: false,
         cols: 12,
-        radius: 29,
-        rowH: 88,
+        radius: 27,
+        rowH: 98,
         accent: '#b79cf7',
         accentGlow: 'rgba(183, 156, 247, 0.52)',
         hairline: 'rgba(183, 156, 247, 0.72)',
@@ -1971,7 +2085,7 @@
       {
         cat: 'antiques',
         title: t.secAntiquesTitle,
-        items: d.antiques,
+        items: sortLitFirst('antiques', d.antiques),
         isHero: false,
         cols: 11,
         radius: 32,
@@ -1986,10 +2100,34 @@
 
     const SEC_HEAD_H = 62;
     const SEC_PAD_B = 22;
+    const SV_HEAD_H = 42;
+    const SV_GAP = 10;
     let totalH = PAD + POSTER_H + GAP + DIFF_H + GAP + UPG_H + GAP;
     sections.forEach((sec) => {
-      sec.rows = Math.ceil(sec.items.length / sec.cols);
-      sec.cardH = SEC_HEAD_H + sec.rows * sec.rowH + SEC_PAD_B;
+      if (sec.groups) {
+        // Hero groups fill a panel grid (wider panels for longer English names); the shared group takes a
+        // full-width panel below it.
+        const perRow = state.lang === 'en' ? 3 : 4;
+        const panelW = (CARD_W - 44 - SV_GAP * (perRow - 1)) / perRow;
+        const heroPanelH = SV_HEAD_H + sec.rowH + 6;
+        let gy = SEC_HEAD_H + 4;
+        sec.panels = sec.groups.map((g, i) => {
+          if (g.hero) {
+            const col = i % perRow;
+            const top = gy;
+            if (col === perRow - 1 || !sec.groups[i + 1] || !sec.groups[i + 1].hero) gy += heroPanelH + SV_GAP;
+            return { ...g, x: PAD + 22 + col * (panelW + SV_GAP), top, w: panelW, h: heroPanelH, cols: g.items.length };
+          }
+          const h = SV_HEAD_H + Math.ceil(g.items.length / sec.cols) * sec.rowH + 6;
+          const panel = { ...g, x: PAD + 22, top: gy, w: CARD_W - 44, h, cols: sec.cols };
+          gy += h + SV_GAP;
+          return panel;
+        });
+        sec.cardH = gy - SV_GAP + SEC_PAD_B;
+      } else {
+        sec.rows = Math.ceil(sec.items.length / sec.cols);
+        sec.cardH = SEC_HEAD_H + sec.rows * sec.rowH + SEC_PAD_B;
+      }
       totalH += sec.cardH + GAP;
     });
     const FOOTER_H = 44;
@@ -2318,14 +2456,14 @@
       drawCardFrame(y, sec.cardH, sec.accent, sec.hairline, sec.title, rightTxt);
 
       const innerPadX = 24;
-      const cellW = (CARD_W - innerPadX * 2) / sec.cols;
       const litSet = state.lit[sec.cat];
 
-      sec.items.forEach((item, idx) => {
-        const col = idx % sec.cols;
-        const row = Math.floor(idx / sec.cols);
-        const cx = PAD + innerPadX + cellW * (col + 0.5);
-        const cy = y + SEC_HEAD_H + row * sec.rowH + sec.radius + 6;
+      const drawItems = (items, cols, left, top, cellW) => items.forEach((item, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const cx = left + cellW * (col + 0.5);
+        const cy = top + row * sec.rowH + sec.radius + 6;
+        const radius = Math.min(sec.radius, cellW / 2 - 2.5);
         const isLit = litSet.has(item.id);
         const isD5 = sec.isHero && state.lit.heroes5.has(item.id);
         const img = imgMap.get(sec.isHero ? item.portrait : item.icon);
@@ -2338,7 +2476,7 @@
           ringColor = svRing[item.kind].ring;
           glowColor = svRing[item.kind].glow;
         }
-        drawCircleIcon(ctx, img, cx, cy, sec.radius, isLit, sec.isHero ? 0.18 : 0.5, ringColor, glowColor);
+        drawCircleIcon(ctx, img, cx, cy, radius, isLit, sec.isHero ? 0.18 : 0.5, ringColor, glowColor);
 
         if (isD5) {
           drawRoshanPin(ctx, cx + sec.radius * 0.68, cy - sec.radius * 0.68, 12, imgMap.get(ROSHAN_ICON_URL));
@@ -2348,8 +2486,41 @@
         ctx.fillStyle = isLit ? '#f3eee6' : '#736c82';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(truncateText(ctx, itemName(item), cellW - 8), cx, cy + sec.radius + 7);
+        const lines = sec.groups ? wrapTwoLines(ctx, itemName(item), cellW - 6) : [truncateText(ctx, itemName(item), cellW - 8)];
+        lines.forEach((line, i) => ctx.fillText(line, cx, cy + sec.radius + 7 + i * 14));
       });
+
+      if (sec.panels) {
+        sec.panels.forEach((p) => {
+          const top = y + p.top;
+          roundRectPath(ctx, p.x, top, p.w, p.h, 12);
+          ctx.fillStyle = 'rgba(10, 9, 16, 0.5)';
+          ctx.fill();
+          let nameX = p.x + 14;
+          const portrait = p.hero && imgMap.get(p.hero.portrait);
+          if (portrait) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(p.x + 24, top + 22, 12, 0, Math.PI * 2);
+            ctx.clip();
+            drawCoverImage(ctx, portrait, p.x + 12, top + 10, 24, 24, 0.18);
+            ctx.restore();
+            nameX = p.x + 44;
+          }
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.font = `700 13.5px ${fontFamily}`;
+          ctx.fillStyle = '#c6bfcf';
+          ctx.fillText(p.hero ? itemName(p.hero) : t.svGroupOther, nameX, top + 22.5);
+          ctx.textAlign = 'right';
+          ctx.font = `700 12.5px ${fontFamily}`;
+          ctx.fillStyle = '#d8c7ff';
+          ctx.fillText(`${countLitSouvenirs(p.items)} / ${p.items.length}`, p.x + p.w - 14, top + 22.5);
+          drawItems(sortLitFirst('souvenirs', p.items), p.cols, p.x + 6, top + SV_HEAD_H - 4, (p.w - 12) / p.cols);
+        });
+      } else {
+        drawItems(sec.items, sec.cols, PAD + innerPadX, y + SEC_HEAD_H, (CARD_W - innerPadX * 2) / sec.cols);
+      }
 
       y += sec.cardH + GAP;
     });
@@ -2561,6 +2732,7 @@
       const item = list.find((x) => x.id === id);
       if (item) btn.title = badgeTitle(cat, item, cat === 'heroes' ? heroLevel(id) : lit);
     });
+    resortAllBadges();
   }
 
   function importSyncToken(token, data) {
@@ -2632,6 +2804,7 @@
       disarmReset();
       renderWall();
     } else {
+      resortAllBadges();
       updateProgressDom();
     }
   }
