@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = 'midway_ach_v1';
   const POSTER_URL = './assets/ach-poster-52c25154.webp';
+  const ROSHAN_ICON_URL = './assets/ach-roshan-390742c0.webp';
   const EMBLEM_URLS = {
     zh: './assets/ach-emblem-zh-cf4b7e61.webp',
     en: './assets/ach-emblem-en-dbece618.webp',
@@ -213,7 +214,7 @@
       impSlots: {
         upgrades: { title: '1. 升级点数与难度', hint: '迷乱奇境主界面（无弹窗遮挡），同步 8×8 加点与难度' },
         heroes: { title: '2. 已解锁英雄', hint: '悬停成就「解锁所有英雄」弹窗，自动计入 9 位初始英雄' },
-        heroes5: { title: '3. 难度 5 通关英雄', hint: '悬停成就「在难度 5 木偶王或更高难度击败科里奥克奇」弹窗' },
+        heroes5: { title: '3. 肉山奖励英雄', hint: '悬停成就「在难度 5 木偶王或更高难度击败科里奥克奇」弹窗' },
         antiques: { title: '4. 已打造古董', hint: '悬停成就「打造 22 件不同的古董」弹窗' },
         souvenirs: { title: '5. 已收集纪念品', hint: '悬停成就「收集所有纪念品」弹窗' },
       },
@@ -234,12 +235,12 @@
       upgCostWord: (c) => `消耗 ${c} 点`,
       upgNodeFmt: (col) => `节点 ${col} / 8`,
       secHeroes: '英雄',
-      secHeroes5: '难度 5 英雄',
+      secHeroes5: '肉山奖励',
       secSouvenirs: '纪念品',
       secAntiques: '古董',
       secHeroesTitle: '英雄展示墙',
-      secHeroesSub: '点击切换：未解锁 → 已解锁 → 已通难度 5',
-      diff5TagFmt: (n, tot) => `难度 5 · ${n} / ${tot}`,
+      secHeroesSub: '点击切换：未解锁 → 已解锁 → 肉山奖励',
+      diff5TagFmt: (n, tot) => `肉山奖励 · ${n} / ${tot}`,
       secSouvenirsTitle: '纪念品展示墙',
       secAntiquesTitle: '古董展示墙',
       popSouvenirs: '可用纪念品',
@@ -250,7 +251,7 @@
       popViewAntique: '查看古董详情',
       litWord: '已点亮',
       unlitWord: '未点亮',
-      heroStates: ['未解锁', '已解锁', '已通难度 5'],
+      heroStates: ['未解锁', '已解锁', '肉山奖励'],
       modalTitle: '成就墙分享图',
       modalHint: '已按当前难度、加点与点亮状态生成高清长图，支持直接下载或复制到剪贴板',
       downloadBtn: '下载 PNG',
@@ -291,7 +292,7 @@
       impSlots: {
         upgrades: { title: '1. Upgrades & Difficulty', hint: 'Main Midway screen (no tooltip open) for 8×8 upgrades & difficulty' },
         heroes: { title: '2. Unlocked Heroes', hint: 'Hover "Unlock every hero" tooltip (9 starter heroes auto-included)' },
-        heroes5: { title: '3. Diff 5+ Heroes', hint: 'Hover "Defeat Cogliacci on 5 Puppet King..." tooltip' },
+        heroes5: { title: '3. Roshan Reward Heroes', hint: 'Hover "Defeat Cogliacci on 5 Puppet King..." tooltip' },
         antiques: { title: '4. Crafted Antiques', hint: 'Hover "Build 22 different antiques" tooltip' },
         souvenirs: { title: '5. Collected Souvenirs', hint: 'Hover "Collect every souvenir" tooltip' },
       },
@@ -312,12 +313,12 @@
       upgCostWord: (c) => `Cost: ${c}`,
       upgNodeFmt: (col) => `Node ${col} / 8`,
       secHeroes: 'Heroes',
-      secHeroes5: 'Diff 5+ Heroes',
+      secHeroes5: 'Roshan Reward',
       secSouvenirs: 'Souvenirs',
       secAntiques: 'Antiques',
       secHeroesTitle: 'Heroes Wall',
-      secHeroesSub: 'Click to cycle: Locked → Unlocked → Diff 5+',
-      diff5TagFmt: (n, tot) => `Diff 5+ · ${n} / ${tot}`,
+      secHeroesSub: 'Click to cycle: Locked → Unlocked → Roshan Reward',
+      diff5TagFmt: (n, tot) => `Roshan Reward · ${n} / ${tot}`,
       secSouvenirsTitle: 'Souvenirs Wall',
       secAntiquesTitle: 'Antiques Wall',
       popSouvenirs: 'Souvenirs',
@@ -328,7 +329,7 @@
       popViewAntique: 'View Antique',
       litWord: 'Collected',
       unlitWord: 'Uncollected',
-      heroStates: ['Locked', 'Unlocked', 'Cleared Diff 5+'],
+      heroStates: ['Locked', 'Unlocked', 'Roshan Reward'],
       modalTitle: 'Achievement Wall Share Card',
       modalHint: 'High-resolution card generated from your current progress — download or copy directly.',
       downloadBtn: 'Download PNG',
@@ -493,7 +494,7 @@
   }
 
   function applyBadgeBitmap(btn, isLit) {
-    const img = btn && btn.querySelector('.ach-orb img');
+    const img = btn && btn.querySelector('.ach-orb > img');
     if (!img) return;
     const colorSrc = img.dataset.colorSrc;
     if (!colorSrc) return;
@@ -559,7 +560,7 @@
     if (!state.host) return;
     state.grayQueue.length = 0;
     state.host.querySelectorAll('.ach-badge').forEach((btn) => {
-      const img = btn.querySelector('.ach-orb img');
+      const img = btn.querySelector('.ach-orb > img');
       if (!img) return;
       const colorSrc = img.dataset.colorSrc;
       if (!colorSrc) return;
@@ -913,7 +914,9 @@
       const imgUrl = isHero ? item.portrait : item.icon;
       const kindCls = cat === 'souvenirs' && item.kind ? ` kind-${item.kind}` : '';
       const name = itemName(item);
-      const d5Pin = isHero ? '<span class="ach-d5-pin" aria-hidden="true">5</span>' : '';
+      const d5Pin = isHero
+        ? `<span class="ach-d5-pin" aria-hidden="true"><img src="${ROSHAN_ICON_URL}" alt="" decoding="async"></span>`
+        : '';
       return `<button type="button" class="ach-badge ach-cat-${cat}${kindCls}${isLit ? ' is-lit' : ''}${isDiff5 ? ' is-diff5' : ''}" data-ach-cat="${cat}" data-ach-id="${esc(item.id)}" aria-pressed="${isLit ? 'true' : 'false'}" title="${esc(badgeTitle(cat, item, isHero ? heroLevel(item.id) : isLit))}">
         <span class="ach-orb"><img src="${esc(imgUrl)}" data-color-src="${esc(imgUrl)}" alt="${esc(name)}" loading="lazy" decoding="async">${d5Pin}</span>
         <span class="ach-name">${esc(name)}</span>
@@ -1799,6 +1802,32 @@
     ctx.restore();
   }
 
+  function drawRoshanPin(ctx, cx, cy, r, roshanImg) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetY = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    const bg = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.3, 1, cx, cy, r);
+    bg.addColorStop(0, '#d94350');
+    bg.addColorStop(1, '#7d1420');
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255, 214, 178, 0.6)';
+    ctx.stroke();
+
+    if (roshanImg && roshanImg.naturalWidth && roshanImg.naturalHeight) {
+      const icoSize = r * 1.5;
+      ctx.drawImage(roshanImg, cx - icoSize / 2, cy - icoSize / 2, icoSize, icoSize);
+    }
+    ctx.restore();
+  }
+
   // Pixel-accurate dimmed grayscale circle renderer (works identically across Chrome/Firefox/Safari).
   const grayScratch = document.createElement('canvas');
   grayScratch.width = 128;
@@ -1891,7 +1920,7 @@
     }
 
     const emblemUrl = EMBLEM_URLS[state.lang] || EMBLEM_URLS.zh;
-    const urls = new Set([POSTER_URL, emblemUrl]);
+    const urls = new Set([POSTER_URL, emblemUrl, ROSHAN_ICON_URL]);
     d.heroes.forEach((x) => urls.add(x.portrait));
     d.souvenirs.forEach((x) => urls.add(x.icon));
     d.antiques.forEach((x) => urls.add(x.icon));
@@ -2312,7 +2341,7 @@
         drawCircleIcon(ctx, img, cx, cy, sec.radius, isLit, sec.isHero ? 0.18 : 0.5, ringColor, glowColor);
 
         if (isD5) {
-          drawPentagonShield(ctx, cx + sec.radius * 0.68, cy - sec.radius * 0.68, 11.5, true, true, 5, fontFamily);
+          drawRoshanPin(ctx, cx + sec.radius * 0.68, cy - sec.radius * 0.68, 12, imgMap.get(ROSHAN_ICON_URL));
         }
 
         ctx.font = `${isLit ? 700 : 500} 11.5px ${fontFamily}`;
