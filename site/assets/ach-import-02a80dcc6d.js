@@ -18,18 +18,12 @@
   ];
   const STARTER_SET = new Set(STARTER_HERO_IDS);
 
+  // Drawn smaller than the rest inside its in-game badge, so compare against the whole icon.
+  const SMALL_BADGE_SOUVENIRS = new Set(['item_dark_carnival_relic_shopkeepers_favor']);
+
   const UPGRADE_ROW_IDS = [
     'power', 'resources', 'attack', 'spells', 'survival', 'shop', 'discounts', 'fortune',
   ];
-
-  const ID_TO_VALVE = {
-    timbersaw: 'shredder',
-    bex: 'bex',
-  };
-
-  function toValveHero(id) {
-    return ID_TO_VALVE[id] || id.replace(/-/g, '_');
-  }
 
   function loadImage(src) {
     return new Promise((resolve, reject) => {
@@ -114,10 +108,40 @@
     return chosen;
   }
 
+  // Best-score-first matching with no ordering assumption; each reference is used once.
+  function greedyAssign(scoreRows) {
+    const pairs = [];
+    scoreRows.forEach((row, i) => row.forEach((score, j) => pairs.push([score, i, j])));
+    pairs.sort((a, b) => b[0] - a[0]);
+    const chosen = new Array(scoreRows.length).fill(-1);
+    const used = new Set();
+    pairs.forEach(([, i, j]) => {
+      if (chosen[i] >= 0 || used.has(j)) return;
+      chosen[i] = j;
+      used.add(j);
+    });
+    return chosen.includes(-1) ? [] : chosen;
+  }
+
+  // The game lists lit heroes sorted by their name in the client language. Try the Chinese and English
+  // orders, and fall back to unordered matching when neither fits (other client languages).
+  function assignHeroes(scoreRows, refs) {
+    const total = (chosen) => chosen.reduce((sum, j, i) => sum + scoreRows[i][j], 0);
+    const free = greedyAssign(scoreRows);
+    let best = [];
+    ['name', 'nameEn'].forEach((key) => {
+      const order = refs.map((_, j) => j).sort((a, b) => (refs[a][key] < refs[b][key] ? -1 : 1));
+      const chosen = monotonicAssign(scoreRows.map((row) => order.map((j) => row[j])), refs.length)
+        .map((k) => order[k]);
+      if (!best.length || total(chosen) > total(best)) best = chosen;
+    });
+    return total(best) >= total(free) - 0.06 * scoreRows.length ? best : free;
+  }
+
   // Lazy-loaded reference caches
   const refCache = {
-    heroRefs: null,       // sorted by Valve internal hero name (31)
-    heroUnlockRefs: null, // sorted subset of 22 unlockable heroes
+    heroRefs: null,       // 31 heroes
+    heroUnlockRefs: null, // subset of 22 unlockable heroes
     antRefs: null,        // 31 antiques
     svRefs: null,         // 184 souvenirs sorted by internal ID
     digitTemplates: null, // 0..9 binary templates (16x22)
@@ -130,11 +154,7 @@
     const sortedById = (data.heroes || []).map((h) => h.id).sort();
     const indexById = new Map(sortedById.map((id, i) => [id, i]));
 
-    // Build Valve-internal-name ordered reference list (matches in-game tooltip ordering)
-    const valveSorted = [...(data.heroes || [])].sort((a, b) =>
-      toValveHero(a.id).localeCompare(toValveHero(b.id))
-    );
-    const refs = valveSorted.map((h) => {
+    const refs = (data.heroes || []).map((h) => {
       const col = indexById.get(h.id);
       const sx = col * 32;
       // Composite minimap sprite cell onto tooltip bg (#181d22) before extracting vector
@@ -147,7 +167,6 @@
       tctx.drawImage(sprite, sx, 0, 32, 32, 0, 0, 32, 32);
       return {
         id: h.id,
-        valve: toValveHero(h.id),
         name: h.name,
         nameEn: h.nameEn,
         vec: extractVec(tmp, 2, 2, 28, 28, 22, false),
@@ -178,7 +197,7 @@
     const svSorted = [...(data.souvenirs || [])].sort((a, b) => a.id.localeCompare(b.id));
     const refs = await Promise.all(svSorted.map(async (sv) => {
       const im = await loadImage(sv.icon);
-      const m = im.width * 0.14;
+      const m = SMALL_BADGE_SOUVENIRS.has(sv.id) ? 0 : im.width * 0.14;
       return {
         id: sv.id,
         name: sv.name,
@@ -392,7 +411,9 @@
 
   // Locate the achievement tooltip body by first finding its solid dark-slate header slab
   // (~RGB 44,49,58) and then walking down its unobstructed left/right body margins (~RGB 26,30,33).
-  function findTooltipBody(d, W, H) {
+  // Full-screen screenshots only search the screen area where the tooltip appears; with `cropped` the
+  // whole image is searched, and the header must span most of its width.
+  function findTooltipBody(d, W, H, cropped = false) {
     const step = Math.max(2, Math.round(H / 360));
     const gw = Math.floor(W / step);
     const gh = Math.floor(H / step);
@@ -409,15 +430,17 @@
       return Math.abs(r - 25) <= 10 && Math.abs(g - 29) <= 10 && Math.abs(b - 33) <= 10;
     };
 
-    // 1. Find the solid tooltip header slab in x in [16%..66% W], y in [8%..88% H]
-    const gx0 = Math.floor(gw * 0.16);
-    const gx1 = Math.floor(gw * 0.66);
-    const minHdrW = Math.max(36, Math.floor(gw * 0.22));
+    // 1. Find the solid tooltip header slab (full-screen: x in [16%..66% W], y in [8%..88% H])
+    const gx0 = cropped ? 0 : Math.floor(gw * 0.16);
+    const gx1 = cropped ? gw : Math.floor(gw * 0.66);
+    const gy0 = cropped ? 0 : Math.floor(gh * 0.08);
+    const gy1 = cropped ? gh : Math.floor(gh * 0.88);
+    const minHdrW = Math.max(36, Math.floor(gw * (cropped ? 0.55 : 0.22)));
     let bestHy0 = -1, bestHy1 = -1, bestHx0 = -1, bestHx1 = -1, bestArea = 0;
 
     // For each row, find longest horizontal run of header pixels (allowing small text cutouts)
     const rowRuns = new Array(gh).fill(null);
-    for (let gy = Math.floor(gh * 0.08); gy < Math.floor(gh * 0.88); gy += 1) {
+    for (let gy = gy0; gy < gy1; gy += 1) {
       const y = gy * step;
       let curS = -1, gap = 0, runStart = -1, runEnd = -1, runLen = 0;
       for (let gx = gx0; gx < gx1; gx += 1) {
@@ -479,11 +502,18 @@
     while (y0 > bestHy0 * step && isBody(midX, y0 - 1)) y0 -= 1;
     while (y0 < H - 1 && !isBody(midX, y0) && y0 < (bestHy1 + 6) * step) y0 += 1;
 
-    const padY = Math.min(H - 1, y0 + 3);
+    //    Several rows are tried because JPEG noise can interrupt any single one.
     let x0 = midX;
     let x1 = midX;
-    while (x0 > 0 && isBody(x0 - 1, padY)) x0 -= 1;
-    while (x1 < W - 1 && isBody(x1 + 1, padY)) x1 += 1;
+    for (let padY = y0 + 2; padY <= Math.min(H - 1, y0 + 8); padY += 1) {
+      if (!isBody(midX, padY)) continue;
+      let l = midX;
+      let r = midX;
+      while (l > 0 && isBody(l - 1, padY)) l -= 1;
+      while (r < W - 1 && isBody(r + 1, padY)) r += 1;
+      x0 = Math.min(x0, l);
+      x1 = Math.max(x1, r);
+    }
 
     // 3. Walk down unobstructed left & right body margins (both sides must stay inside body!)
     const pad1 = Math.max(4, Math.round((x1 - x0) * 0.009));
@@ -662,7 +692,7 @@
         const s = dot(vec, r.vec);
         if (s > bestS) { bestS = s; best = r; }
       }
-      if (best && bestS > 0.45 && !seen.has(best.id)) {
+      if (best && bestS > 0.35 && !seen.has(best.id)) {
         seen.add(best.id);
         matches.push({ id: best.id, score: bestS });
       }
@@ -756,42 +786,49 @@
   }
 
   // Detect Heroes (mode='heroes' for 22 unlockable + 9 starters; mode='heroes5' for 31 Diff 5+ cleared).
-  async function detectHeroTooltip(img, d, W, box, data, mode) {
-    const ibox = findInnerIconBox(d, W, box, 30);
-    if (!ibox) return { ids: [], litInTooltip: 0, minScore: 0, error: 'grid_not_found' };
-    const rows = mode === 'heroes' ? 2 : 3;
-    const cells = makeUniformCells(ibox, 15, rows, 0.28, 0.26);
+  async function detectHeroTooltip(img, d, W, H, box, data, mode) {
     const cache = await ensureHeroRefs(data);
     const refs = mode === 'heroes' ? cache.heroUnlockRefs : cache.heroRefs;
     const maxItems = refs.length;
 
-    const litRows = [];
-    for (const cell of cells) {
-      if (cell.idx >= maxItems) continue;
-      const { x0, y0, x1, y1, w, h } = cell;
-      let satSum = 0, satHigh = 0, pxCnt = 0;
-      for (let y = y0 + 2; y < y1 - 2; y += 2) {
-        for (let x = x0 + 2; x < x1 - 2; x += 2) {
+    // The 15-column grid keeps fixed proportions to the tooltip width, so place cells directly instead of
+    // measuring icon ink: the last row can hold a single icon, which is easy to miss.
+    const side = box.w * 0.0506;
+    const pitch = box.w * 0.064;
+    const centers = Array.from({ length: maxItems }, (_, k) => [
+      box.x0 + box.w * 0.0496 + (k % 15) * pitch,
+      box.y0 + box.w * 0.0445 + Math.floor(k / 15) * pitch,
+    ]);
+
+    const lit = centers.filter(([cx, cy]) => {
+      let satSum = 0, pxCnt = 0;
+      for (let y = Math.round(cy - side / 2) + 2; y < Math.min(H, cy + side / 2 - 2); y += 2) {
+        for (let x = Math.round(cx - side / 2) + 2; x < Math.min(W, cx + side / 2 - 2); x += 2) {
           const i = (y * W + x) * 4;
           const r = d[i], g = d[i + 1], b = d[i + 2];
           if (Math.abs(r - 24) + Math.abs(g - 29) + Math.abs(b - 34) < 30) continue;
-          const ch = Math.max(r, g, b) - Math.min(r, g, b);
-          satSum += ch;
-          if (ch > 28) satHigh += 1;
+          satSum += Math.max(r, g, b) - Math.min(r, g, b);
           pxCnt += 1;
         }
       }
-      if (pxCnt < 12) continue;
-      const isLit = (satSum / pxCnt) > 20 && (satHigh / pxCnt) > 0.22;
-      if (!isLit) continue;
+      // Locked icons are pure gray (~2-4); the palest lit icon, Mirana, averages ~13.
+      return pxCnt >= 12 && satSum / pxCnt > 8;
+    });
 
-      const side = Math.max(w, h);
-      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      const vec = extractVec(img, cx - side * 0.46, cy - side * 0.46, side * 0.92, side * 0.92, 22, false);
-      litRows.push(refs.map((r) => dot(vec, r.vec)));
+    // Fine-tune the vertical offset: the detected body top can be off by a pixel or two.
+    let litRows = [];
+    let bestFit = -1;
+    for (let shift = -0.003; shift <= 0.0031; shift += 0.0015) {
+      const rows = lit.map(([cx, cy]) => {
+        const vec = extractVec(img, cx - side / 2, cy - side / 2 + shift * box.w, side, side, 22, false);
+        return refs.map((r) => dot(vec, r.vec));
+      });
+      const fit = rows.reduce((sum, row) => sum + Math.max(...row), 0) / (rows.length || 1);
+      if (fit > bestFit) { bestFit = fit; litRows = rows; }
     }
+    if (lit.length && bestFit < 0.5) return { ids: [], litInTooltip: 0, minScore: 0, error: 'grid_not_found' };
 
-    const chosen = monotonicAssign(litRows, refs.length);
+    const chosen = assignHeroes(litRows, refs);
     const matchedIds = chosen.map((j) => refs[j].id);
     const scores = chosen.map((j, i) => litRows[i][j]);
     const finalIds = mode === 'heroes'
@@ -844,8 +881,10 @@
     const H = c.height;
     const d = ctx.getImageData(0, 0, W, H).data;
 
-    const diff = detectDifficulty(img, d, W, H);
-    const box = findTooltipBody(d, W, H);
+    const box = findTooltipBody(d, W, H) || findTooltipBody(d, W, H, true);
+    // A crop of the tooltip has no difficulty shield, and red icons could be mistaken for one.
+    const isCrop = Boolean(box) && box.w > W * 0.55;
+    const diff = isCrop ? null : detectDifficulty(img, d, W, H);
     const slot = hintSlot || classifyScreenshot(d, W, H, box);
     const result = {
       slot,
@@ -855,13 +894,20 @@
 
     if (slot === 'upgrades') {
       const u = detectUpgrades(d, W, H);
-      result.upgrades = u.upgrades;
-      result.upgradeScores = u.scores;
+      // Upgrades are the fallback guess, so without a hint require a landscape screen with something lit.
+      const hasProgress = Boolean(diff) || Object.values(u.upgrades).some((lvl) => lvl > 0);
+      if (!hintSlot && (W <= H || !hasProgress)) {
+        result.slot = null;
+        result.error = 'target_not_found';
+      } else {
+        result.upgrades = u.upgrades;
+        result.upgradeScores = u.scores;
+      }
     } else if (slot === 'heroes' || slot === 'heroes5') {
       if (!box) {
         result.error = 'tooltip_not_found';
       } else {
-        const h = await detectHeroTooltip(img, d, W, box, data, slot);
+        const h = await detectHeroTooltip(img, d, W, H, box, data, slot);
         if (slot === 'heroes') result.heroes = h.ids;
         else result.heroes5 = h.ids;
         result.litInTooltip = h.litInTooltip;

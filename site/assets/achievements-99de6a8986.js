@@ -197,19 +197,19 @@
       shareLinkCopied: '已复制链接 ✓',
       importBtn: '截图导入识别',
       impTitle: '截图自动导入成就',
-      impSub: '请上传游戏内「迷乱奇境」全屏截图（中英文客户端均支持）。可一次拖入多张或按 Ctrl/Cmd + V 直接粘贴，系统会自动识别分类并提取左上角通关难度。',
-      impDropTitle: '拖入或点击选择 1–5 张全屏截图',
+      impSub: '请上传游戏内「迷乱奇境」全屏截图，成就弹窗也可以只截弹窗本身（需包含标题栏），中英文客户端均支持。可一次拖入多张或按 Ctrl/Cmd + V 直接粘贴，系统会自动识别分类并提取左上角通关难度。',
+      impDropTitle: '拖入或点击选择 1–5 张截图',
       impDropHint: '支持自动识别截图类型 · 支持 Ctrl/Cmd + V 直接粘贴 · 全程本地浏览器处理，不上传服务器',
       impSlotBtn: '上传截图',
       impExampleTag: '查看示例',
       impWait: '未上传',
       impScanning: '识别中…',
-      impErr: '未检测到目标界面，请使用完整全屏截图',
+      impErr: '未检测到目标界面，请使用全屏截图或包含标题栏的完整弹窗截图',
       impMerge: '增量合并',
       impReplace: '覆盖已识别项',
       impApply: '确认同步到成就墙',
       impClear: '清空待导入',
-      impNoneYet: '上传任意一张全屏截图后即可预览识别结果',
+      impNoneYet: '上传任意一张截图后即可预览识别结果',
       impDiffDetected: (d) => `自动识别难度：${d}`,
       impSlots: {
         upgrades: { title: '1. 升级点数与难度', hint: '迷乱奇境主界面（无弹窗遮挡），同步 8×8 加点与难度' },
@@ -275,19 +275,19 @@
       shareLinkCopied: 'Link Copied ✓',
       importBtn: 'Import Screenshots',
       impTitle: 'Auto-Import from Screenshots',
-      impSub: 'Upload full-screen Midway of Madness screenshots (works in both EN & ZH clients). Drop multiple files at once or press Ctrl/Cmd + V to paste — difficulty is detected automatically.',
-      impDropTitle: 'Drop or click to select 1–5 full-screen screenshots',
+      impSub: 'Upload full-screen Midway of Madness screenshots, or crop achievement tooltips with their title bar included (works in both EN & ZH clients). Drop multiple files at once or press Ctrl/Cmd + V to paste — difficulty is detected automatically.',
+      impDropTitle: 'Drop or click to select 1–5 screenshots',
       impDropHint: 'Auto-detects screenshot type · Supports Ctrl/Cmd + V paste · 100% local in-browser processing',
       impSlotBtn: 'Upload',
       impExampleTag: 'Example',
       impWait: 'Not uploaded',
       impScanning: 'Analyzing…',
-      impErr: 'Target UI not detected — please use a full-screen screenshot',
+      impErr: 'Target UI not detected — use a full-screen screenshot or a whole tooltip with its title bar',
       impMerge: 'Merge',
       impReplace: 'Replace',
       impApply: 'Apply to Wall',
       impClear: 'Clear',
-      impNoneYet: 'Upload any full-screen screenshot to preview detected progress',
+      impNoneYet: 'Upload any screenshot to preview detected progress',
       impDiffDetected: (d) => `Difficulty detected: ${d}`,
       impSlots: {
         upgrades: { title: '1. Upgrades & Difficulty', hint: 'Main Midway screen (no tooltip open) for 8×8 upgrades & difficulty' },
@@ -2742,7 +2742,11 @@
     if (st.slots.souvenirs) chips.push(`<span class="ach-imp-chip">${esc(t.secSouvenirs)}: ${st.slots.souvenirs.length}/${state.data.souvenirs.length}</span>`);
 
     const sumEl = state.impModalEl.querySelector('[data-imp-summary]');
-    sumEl.innerHTML = chips.length ? chips.join('') : `<span class="ach-imp-empty">${esc(t.impNoneYet)}</span>`;
+    // Files dropped without a target slot have no card of their own, so report their state here.
+    let autoNote = '';
+    if (st.scanning.has('auto')) autoNote = `<span class="ach-imp-status is-busy">${esc(t.impScanning)}</span>`;
+    else if (st.errors.auto) autoNote = `<span class="ach-imp-status is-err">${esc(t.impErr)}</span>`;
+    sumEl.innerHTML = (chips.join('') + autoNote) || `<span class="ach-imp-empty">${esc(t.impNoneYet)}</span>`;
     const hasAny = chips.length > 0;
     state.impModalEl.querySelector('[data-imp-apply]').disabled = !hasAny || st.scanning.size > 0;
     state.impModalEl.querySelector('[data-imp-clear]').disabled = !hasAny && Object.keys(st.errors).length === 0;
@@ -2755,10 +2759,10 @@
     const files = Array.from(fileList).filter((f) => f && f.type && f.type.startsWith('image/'));
     if (!files.length) return;
 
+    const scanKey = hintSlot || 'auto';
+    delete state.impState.errors[scanKey];
     for (const file of files) {
-      const scanKey = hintSlot || 'auto';
       state.impState.scanning.add(scanKey);
-      if (hintSlot) delete state.impState.errors[hintSlot];
       renderImportModalBody();
       const objUrl = URL.createObjectURL(file);
       try {
@@ -2770,7 +2774,7 @@
           state.impState.difficulty = res.difficulty;
         }
         if (res.error) {
-          state.impState.errors[slot] = res.error;
+          state.impState.errors[slot || scanKey] = res.error;
         } else {
           delete state.impState.errors[slot];
           if (slot === 'upgrades' && res.upgrades) state.impState.slots.upgrades = res.upgrades;
@@ -2789,7 +2793,7 @@
           }
         }
       } catch (_) {
-        if (hintSlot) state.impState.errors[hintSlot] = 'decode_failed';
+        state.impState.errors[scanKey] = 'decode_failed';
       } finally {
         URL.revokeObjectURL(objUrl);
         state.impState.scanning.delete(scanKey);
