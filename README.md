@@ -8,7 +8,7 @@ Interactive achievement wall and hero-first visual reference for **Dota 2 Dark C
 
 - https://highestop.github.io/dota2-midway-of-madness/ (GitHub Pages)
 - https://dota2-midway-of-madness.pages.dev/ (Cloudflare Pages)
-- https://dota2-midway-of-madness.okou.ai/ (Okou Site)
+- ~~https://dota2-midway-of-madness.okou.ai/ (Okou Site)~~
 
 ![Dota 2 Midway of Madness Preview](./docs/preview.png)
 
