@@ -4,11 +4,7 @@
 
 面向 **Dota 2 暗黑狂欢：迷乱奇境**（`7.42a` 版本）的交互式成就墙与英雄向速查工具。支持记录最高通关难度、`8×8` 升级点数与英雄、纪念品、古董完整图鉴进度，并一键导出高清 PNG 分享图；同时支持按英雄快速查阅暗黑狂欢模式技能改动、5 档技能强化词条、可用纪念品以及古董合成路线，并提供中英文界面切换。
 
-**在线访问：**
-
-- https://highestop.github.io/dota2-midway-of-madness/ (GitHub Pages)
-- https://dota2-midway-of-madness.pages.dev/ (Cloudflare Pages)
-- ~~https://dota2-midway-of-madness.okou.ai/ (Okou Site)~~
+**在线访问：**[GitHub Pages](https://highestop.github.io/dota2-midway-of-madness/) · [Cloudflare Pages](https://dota2-midway-of-madness.pages.dev/)
 
 ![Dota 2 迷乱奇境速查预览](./docs/preview-cn.png)
 
