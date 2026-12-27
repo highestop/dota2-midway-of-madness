@@ -447,8 +447,6 @@
     grayCache: new Map(),
     grayQueue: [],
     grayRunning: false,
-    sortDirty: new Set(),
-    sortObserver: null,
   };
 
   const POP_OPEN_MS = 150;
@@ -825,9 +823,9 @@
   }
 
   function resortBadges(cat) {
-    state.sortDirty.delete(cat);
-    if (!state.host) return;
+    if (!state.host) return false;
     const order = new Map(state.data[cat].map((item, i) => [item.id, i]));
+    let moved = false;
     state.host.querySelectorAll(`[data-ach-grid="${cat}"]`).forEach((grid) => {
       const current = Array.from(grid.children);
       const next = [...current].sort((a, b) => (
@@ -835,41 +833,20 @@
         || order.get(a.dataset.achId) - order.get(b.dataset.achId)
       ));
       if (next.every((btn, i) => btn === current[i])) return;
+      moved = true;
+      const popInGrid = (state.popAnchor && grid.contains(state.popAnchor))
+        || (state.popPendingBadge && grid.contains(state.popPendingBadge));
       const focused = grid.contains(document.activeElement) ? document.activeElement : null;
+      const keepFocus = Boolean(focused && focused.matches(':focus-visible'));
       grid.append(...next);
-      if (focused) focused.focus({ preventScroll: true });
+      if (popInGrid) hideAchPop();
+      if (keepFocus) focused.focus({ preventScroll: true });
     });
+    return moved;
   }
 
   function resortAllBadges() {
     ['heroes', 'souvenirs', 'antiques'].forEach(resortBadges);
-  }
-
-  // Clicked badges stay in place while the pointer is still in their section, so repeated clicks (hero
-  // badges cycle through three states) never land on a neighbor. They are sorted once the pointer leaves.
-  function settleBadgeOrder(pointerTarget) {
-    if (!state.sortDirty.size) return;
-    if (pointerTarget && state.popEl && state.popEl.contains(pointerTarget)) return;
-    Array.from(state.sortDirty).forEach((cat) => {
-      const sec = document.getElementById(`ach-sec-${cat}`);
-      if (!sec || !pointerTarget || !sec.contains(pointerTarget)) resortBadges(cat);
-    });
-  }
-
-  // Touch has no pointer leave, so also sort when a section scrolls out of view.
-  function observeSectionsForSort() {
-    if (!('IntersectionObserver' in window)) return;
-    if (state.sortObserver) state.sortObserver.disconnect();
-    state.sortObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const cat = entry.target.id.replace('ach-sec-', '');
-        if (!entry.isIntersecting && state.sortDirty.has(cat)) resortBadges(cat);
-      });
-    });
-    ['heroes', 'souvenirs', 'antiques'].forEach((cat) => {
-      const sec = document.getElementById(`ach-sec-${cat}`);
-      if (sec) state.sortObserver.observe(sec);
-    });
   }
 
   function badgeTitle(cat, item, isLit) {
@@ -1125,8 +1102,6 @@
 
     state.built = true;
     state.lastRenderedLang = state.lang;
-    state.sortDirty.clear();
-    observeSectionsForSort();
     hideAchPop();
     initGrayscaleBaking();
   }
@@ -1265,9 +1240,8 @@
         state.popCloseTimer = 0;
       }
     });
-    pop.addEventListener('pointerleave', (ev) => {
+    pop.addEventListener('pointerleave', () => {
       schedulePopClose();
-      settleBadgeOrder(ev.relatedTarget);
     });
     pop.addEventListener('click', (ev) => {
       const navBtn = ev.target.closest('[data-ach-nav-tab]');
@@ -1628,7 +1602,7 @@
       applyBadgeBitmap(btn, nextLit);
       if (item) btn.title = badgeTitle(cat, item, nextLit);
     }
-    state.sortDirty.add(cat);
+    resortBadges(cat);
 
     saveProgress();
     updateProgressDom();
@@ -1743,7 +1717,6 @@
     });
     host.addEventListener('pointerout', (ev) => {
       if (ev.pointerType === 'touch') return;
-      settleBadgeOrder(ev.relatedTarget);
       const upgNode = ev.target.closest('.ach-upg-node');
       if (upgNode) {
         const nextUpg = ev.relatedTarget && ev.relatedTarget.closest ? ev.relatedTarget.closest('.ach-upg-node') : null;
