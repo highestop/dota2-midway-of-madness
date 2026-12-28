@@ -364,7 +364,6 @@ html[lang="en"] .nav-search:focus-within { width: 204px; }
   background: rgba(226, 189, 120, 0.24);
   color: var(--gold-bright);
   border-radius: 3px;
-  padding: 0 2px;
 }
 .nav-search-meta {
   font-size: 11px;
@@ -1004,8 +1003,9 @@ html[lang="en"] .subtab-btn.active { padding: 0 11px 0 10px; font-size: 13px; ga
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  width: 54px;
-  flex: 0 0 54px;
+  /* Never narrower than the longest word in the name, so words stay whole. */
+  flex: 0 1 54px;
+  min-width: min-content;
   text-align: center;
 }
 .recipe-icon-wrap {
@@ -1051,7 +1051,6 @@ html[lang="en"] .subtab-btn.active { padding: 0 11px 0 10px; font-size: 13px; ga
   -webkit-box-orient: vertical;
   min-height: 2.5em;
   overflow: hidden;
-  overflow-wrap: break-word;
   white-space: normal;
 }
 .gold-tag {
@@ -1110,10 +1109,7 @@ html[lang="en"] .subtab-btn.active { padding: 0 11px 0 10px; font-size: 13px; ga
   align-items: flex-start;
   gap: 1px;
 }
-.choice-row .recipe-node {
-  width: 52px;
-  flex: 0 0 52px;
-}
+.choice-row .recipe-node { flex-basis: 52px; }
 .choice-slash {
   display: inline-flex;
   align-items: center;
@@ -2523,11 +2519,9 @@ mark.dc-change {
   .item-icon { width: 48px; height: 48px; flex-basis: 48px; }
   .recipe-flow,
   .recipe-box .recipe-flow { padding: 9px 7px; gap: 2px; }
-  .recipe-node { width: 50px; flex: 0 0 50px; }
   .recipe-icon-wrap { width: 28px; height: 28px; }
   .op-sym { width: 9px; flex: 0 0 9px; height: 28px; font-size: 12px; }
   .choice-group { padding: 15px 4px 5px; }
-  .choice-row .recipe-node { width: 48px; flex: 0 0 48px; }
   .choice-slash { width: 7px; flex: 0 0 7px; height: 28px; font-size: 10.5px; }
   .recipe-flow .gold-tag { font-size: 10px; gap: 2.5px; }
   .recipe-flow .gold-dot { width: 7px; height: 7px; flex-basis: 7px; }
