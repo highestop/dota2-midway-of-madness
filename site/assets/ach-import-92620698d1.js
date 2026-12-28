@@ -494,33 +494,54 @@
       }
     }
     if (bestHy0 < 0) return null;
+    // In full-screen search mode, if the header slab hits the search window boundary, this is
+    // likely a cropped tooltip image; let the `cropped = true` pass locate the full box.
+    if (!cropped && (bestHx0 <= gx0 + 1 || bestHx1 >= gx1 - 1)) return null;
 
     // 2. Find exact y0 where the pure body top padding strip begins, then expand x0..x1 along
-    //    that unobstructed body padding strip (zero header text, zero icons!)
+    //    that unobstructed body padding strip (zero header text, zero icons!).
+    //    Several rows are tried because JPEG noise can interrupt any single one, and small
+    //    crops have only a few padding pixels above row 1 so we allow tiny 2px noise gaps and
+    //    fall back to the header slab bounds if either side stops prematurely.
     const midX = Math.round(((bestHx0 + bestHx1) / 2) * step);
+    const hdrX0 = bestHx0 * step;
+    const hdrX1 = bestHx1 * step;
     let y0 = bestHy1 * step;
     while (y0 > bestHy0 * step && isBody(midX, y0 - 1)) y0 -= 1;
     while (y0 < H - 1 && !isBody(midX, y0) && y0 < (bestHy1 + 6) * step) y0 += 1;
 
-    //    Several rows are tried because JPEG noise can interrupt any single one.
     let x0 = midX;
     let x1 = midX;
-    for (let padY = y0 + 2; padY <= Math.min(H - 1, y0 + 8); padY += 1) {
+    const maxPadY = Math.min(H - 1, y0 + Math.max(4, Math.min(8, Math.round(H * 0.04))));
+    for (let padY = y0; padY <= maxPadY; padY += 1) {
       if (!isBody(midX, padY)) continue;
       let l = midX;
+      let gap = 0;
+      while (l > 0) {
+        if (isBody(l - 1, padY)) { l -= 1; gap = 0; }
+        else if (cropped && gap < 2 && l - 2 >= 0 && isBody(l - 2, padY)) { l -= 2; gap += 1; }
+        else break;
+      }
       let r = midX;
-      while (l > 0 && isBody(l - 1, padY)) l -= 1;
-      while (r < W - 1 && isBody(r + 1, padY)) r += 1;
+      gap = 0;
+      while (r < W - 1) {
+        if (isBody(r + 1, padY)) { r += 1; gap = 0; }
+        else if (cropped && gap < 2 && r + 2 < W && isBody(r + 2, padY)) { r += 2; gap += 1; }
+        else break;
+      }
       x0 = Math.min(x0, l);
       x1 = Math.max(x1, r);
     }
+    if (x0 > hdrX0 + step * 2) x0 = hdrX0;
+    if (x1 < hdrX1 - step * 2) x1 = hdrX1;
 
     // 3. Walk down unobstructed left & right body margins (both sides must stay inside body!)
-    const pad1 = Math.max(4, Math.round((x1 - x0) * 0.009));
+    const pad1 = Math.max(3, Math.round((x1 - x0) * 0.009));
+    const hasMarginBody = (cx, y) => isBody(cx, y) || isBody(cx - 1, y) || isBody(cx + 1, y);
     let y1 = y0;
     let miss = 0;
     for (let y = y0; y < H - 1; y += 1) {
-      if (isBody(x0 + pad1, y) && isBody(x1 - pad1, y)) {
+      if (hasMarginBody(x0 + pad1, y) && hasMarginBody(x1 - pad1, y)) {
         y1 = y;
         miss = 0;
       } else {
@@ -529,7 +550,7 @@
       }
     }
 
-    if (y1 - y0 < Math.max(50, Math.round(H * 0.05))) return null;
+    if (y1 - y0 < Math.max(cropped ? 36 : 50, Math.round(H * 0.05))) return null;
     return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
   }
 
@@ -667,36 +688,75 @@
     return { upgrades, scores };
   }
 
-  // Detect Antiques inside a tooltip box (13 cols x 2 rows of rectangular 88x64 item icons).
+  // Detect Antiques inside a tooltip box (2 rows of rectangular 88x64 item icons;
+  // column count is typically 13 or 14 depending on resolution / client UI width).
   async function detectAntiques(img, d, W, box, data) {
     const ibox = findInnerIconBox(d, W, box, 26);
     if (!ibox) return { ids: [], count: 0, minScore: 0, error: 'grid_not_found' };
-    const cells = makeUniformCells(ibox, 13, 2, 0.14, 0.14);
     const refs = await ensureAntiqueRefs(data);
-    const matches = [];
-    const seen = new Set();
-    for (const cell of cells) {
-      const { x0, y0, x1, y1, w, h } = cell;
-      let chromaSum = 0, tot = 0;
-      for (let y = y0 + 5; y < y1 - 5; y += 2) {
-        for (let x = x0 + 5; x < x1 - 5; x += 2) {
-          const i = (y * W + x) * 4;
-          chromaSum += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
-          tot += 1;
+    const H = Math.floor(d.length / (4 * W));
+
+    const evalGrid = (cols, dx, dy) => {
+      const cells = makeUniformCells(ibox, cols, 2, 0.14, 0.14);
+      const scoreRows = [];
+      for (const cell of cells) {
+        const x0 = cell.x0 + dx;
+        const y0 = cell.y0 + dy;
+        const x1 = cell.x1 + dx;
+        const y1 = cell.y1 + dy;
+        const { w, h } = cell;
+        const px = Math.max(2, Math.round(w * 0.14));
+        const py = Math.max(2, Math.round(h * 0.14));
+        let chromaSum = 0, tot = 0;
+        for (let y = Math.max(0, y0 + py); y < Math.min(H, y1 - py); y += 2) {
+          for (let x = Math.max(0, x0 + px); x < Math.min(W, x1 - px); x += 2) {
+            const i = (y * W + x) * 4;
+            chromaSum += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+            tot += 1;
+          }
+        }
+        // Locked tent placeholders are pure gray (~3-5); pale lit icons like Trickster Cloak
+        // average ~12-13 after JPEG compression.
+        if (chromaSum / (tot || 1) < 10) continue;
+        const vec = extractVec(img, x0 + w * 0.08, y0 + h * 0.08, w * 0.84, h * 0.84, 24, false);
+        scoreRows.push(refs.map((r) => dot(vec, r.vec)));
+      }
+      const chosen = greedyAssign(scoreRows);
+      const matches = [];
+      let totalScore = 0;
+      chosen.forEach((j, i) => {
+        const score = scoreRows[i][j];
+        if (score > 0.35) {
+          matches.push({ id: refs[j].id, score });
+          totalScore += score;
+        }
+      });
+      // Favor grids whose cell aspect ratio matches Dota 2's 88x64 antique icon (1.375)
+      // when match scores are close.
+      const cellW = ibox.w / (cols + (cols - 1) * 0.14);
+      const cellH = ibox.h / (2 + 0.14);
+      const aspectPenalty = Math.abs((cellW / (cellH || 1)) - (88 / 64)) * 1.2;
+      return { cols, matches, rank: totalScore - aspectPenalty };
+    };
+
+    const coarse = [12, 13, 14, 15].map((cols) => evalGrid(cols, 0, 0));
+    coarse.sort((a, b) => b.rank - a.rank);
+    let bestGrid = coarse[0];
+    // Fine-tune x/y offset on the top two column candidates to absorb 1-2px crop/JPEG edge drift.
+    for (const cand of coarse.slice(0, 2)) {
+      const cellW = ibox.w / (cand.cols + (cand.cols - 1) * 0.14);
+      const cellH = ibox.h / (2 + 0.14);
+      const stepX = Math.max(2, Math.round(cellW * 0.06));
+      const stepY = Math.max(1, Math.round(cellH * 0.05));
+      for (const dx of [-stepX, 0, stepX]) {
+        for (const dy of [-stepY, 0, stepY]) {
+          if (dx === 0 && dy === 0) continue;
+          const res = evalGrid(cand.cols, dx, dy);
+          if (res.rank > bestGrid.rank) bestGrid = res;
         }
       }
-      if (chromaSum / (tot || 1) < 15) continue;
-      const vec = extractVec(img, x0 + w * 0.08, y0 + h * 0.08, w * 0.84, h * 0.84, 24, false);
-      let best = null, bestS = -1e9;
-      for (const r of refs) {
-        const s = dot(vec, r.vec);
-        if (s > bestS) { bestS = s; best = r; }
-      }
-      if (best && bestS > 0.35 && !seen.has(best.id)) {
-        seen.add(best.id);
-        matches.push({ id: best.id, score: bestS });
-      }
     }
+    const matches = bestGrid ? bestGrid.matches : [];
     return {
       ids: matches.map((m) => m.id),
       count: matches.length,
@@ -851,10 +911,11 @@
     // Distinguish 15x2 hero icons (square ~1:1 cells, ratio ~0.135..0.165) vs 13x2 antiques (88x64 rect, wider box)
     const ibox = findInnerIconBox(d, W, box, 28);
     if (ibox) {
-      // Check bottom-right corner of row 2 (antiques has 13 cols -> gray tents fill row 2 to col 13;
-      // heroes has 22 items -> cols 8..15 of row 2 are empty flat tooltip bg!)
+      // Check row 2 between 56%..82% width: antiques fill row 2 with icons/gray tents through
+      // at least 12/14 (~85%) of the grid (whether 13-col or 14-col), while 22-hero tooltips
+      // leave cols 8..15 (~47%..100%) of row 2 completely empty.
       const rx0 = Math.floor(ibox.x0 + ibox.w * 0.56);
-      const rx1 = Math.floor(ibox.x1 - 4);
+      const rx1 = Math.floor(ibox.x0 + ibox.w * 0.82);
       const ry0 = Math.floor(ibox.y0 + ibox.h * 0.55);
       const ry1 = Math.floor(ibox.y1 - 4);
       let ink = 0, tot = 0;
