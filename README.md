@@ -1,85 +1,116 @@
+<div align="center">
+
+<img src="./docs/logo.svg" width="72" alt="">
+
 # Dota 2: Midway of Madness
 
-English | [Chinese](./README-CN.md)
+**Track your achievements and look up every hero, Souvenir, Antique, and Augment in Dota 2 Dark Carnival.**
 
-Interactive achievement wall and hero-first visual reference for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`). Track your cleared difficulty, `8×8` upgrade tree points, and full hero, souvenir, and antique collection with one-click shareable PNG export, or pick any playable hero to inspect full skills with Dark Carnival mode differences, 5-tier Skill Augments, eligible Souvenirs, and craftable Antique recipes — available in both English and Chinese.
+[**Open the site**](https://highestop.github.io/dota2-midway-of-madness/) · [Mirror](https://dota2-midway-of-madness.pages.dev/) · [Report an issue](https://github.com/highestop/dota2-midway-of-madness/issues) · [简体中文](./README-CN.md)
 
-**Live site:** [GitHub Pages](https://highestop.github.io/dota2-midway-of-madness/) · [Cloudflare Pages](https://dota2-midway-of-madness.pages.dev/)
+Free · No sign-up · Runs in your browser · English and Chinese
 
-![Dota 2 Midway of Madness Preview](./docs/preview.png)
+<img src="./docs/en/overview.webp" alt="Achievement Wall with collection progress, cleared difficulty, and upgrade points">
 
-## Why This Tool
+</div>
 
-Midway of Madness introduces mode-specific ability reworks, tuned skill numbers, multi-tier Skill Augments, Souvenirs, and custom Antique crafting trees on top of regular Dota 2. This site keeps all hero-relevant details one click away in a fast, zero-flicker static web app tailored to Dota 2's in-game layout.
+## What You Can Do
 
-## User Guide
-
-### 1. Navigation & Language
-
-- **Switch tabs**: Navigate across `Trophies` (default), `Heroes`, `Souvenirs`, `Antiques`, and `Augments` from the single-row top bar. Inactive tabs compact to icon-only pills; only the active tab expands to show its label and count badge.
-- **Select any hero or pool**: On `Heroes`, `Souvenirs`, and `Antiques`, pick from all `31` playable heroes in the top portrait roster. `Souvenirs` adds `Shared` (`52`) and `Flex` (`7`) pool tiles at the end of the roster, while `Antiques` adds an `All` (`31`) tile at the end to view every Antique together.
-- **Global navbar search & back-to-top**: Search directly from the top bar across Heroes, Skills, Souvenirs, Antiques, and Generic Item Augments — selecting a result jumps to the target tab and centers the matching card. A floating back-to-top button appears in the bottom-right corner after scrolling down on any page.
-- **Switch language**: Toggle instantly between English and Chinese localization from the top bar; your choice is saved locally.
-- **Source repository**: The GitHub icon at the end of the top bar (or the footer link on narrower screens) opens this repository.
-- **Share direct links & browser history**: URL hashes preserve the active tab and hero (for example, `#tab=achievements` or `#hero=timbersaw&tab=heroes`), and browser Back/Forward remembers each tab's exact scroll position.
-
-### 2. Achievement Wall (`Trophies` — Default)
-
-- **Official Dark Carnival poster & live summary**: Features Valve's official Midway of Madness key art and localized Dark Carnival emblem alongside live summary pills for Cleared Difficulty, Upgrade Points, Heroes, Souvenirs, and Antiques.
-- **Cleared Difficulty (`1–6+`)**: Interactive crimson pentagon shields mirroring the in-game difficulty panel (`Clown`, `Joker`, `Jester`, `Harlequin`, `Puppet King`, and endless `Insanity 6+` with `− / +` stepper).
-- **Upgrade Points (`8×8` Meta-Upgrade Tree)**: All `64` official nodes (`146` max points) across `8` sequential tracks (`Power`, `Resources`, `Attack`, `Spells`, `Survival`, `Shop`, `Discounts`, `Fortune`) with live point totals, per-node effect tooltips, and one-click reset.
-- **Lit-first circular showcase walls & 3-state hero badges**: All `31` Heroes, `184` Souvenirs, and `31` Antiques start dimmed in pre-baked grayscale. Click any Souvenir or Antique badge to light it up (or click again to dim); Hero badges cycle across three states (`Locked → Unlocked → Roshan Reward`, marked with a crimson ring and Baby Roshan badge icon). Badges re-sort immediately on click so lit items move to the front (with Roshan Reward heroes ahead of unlocked ones), and Souvenirs are grouped by hero with shared ones under `Other`. All progress persists automatically in `localStorage`.
-- **Icon-only hover popovers with in-page locate & detail links**: Hovering a hero opens a compact icon-only popover of its usable Souvenirs and Antiques; hovering a Souvenir or Antique shows all eligible hero icons. Clicking any icon inside the popover scrolls smoothly to that icon right on the Achievement Wall and flashes a highlight ring, while the action button (`View Hero`, `View Souvenir`, or `View Antique`) jumps directly to the corresponding tab and selects/highlights the target.
-- **Pure client-side screenshot auto-import (`Import Screenshots`)**: Upload, drag-and-drop, or paste (`Ctrl/Cmd + V`) full-screen in-game screenshots (or whole achievement tooltips cropped with their title bar) across `5` guided slots (Upgrade Tree, Unlocked Heroes, Roshan Reward Heroes, Antiques, and Souvenirs) with built-in example previews. All recognition runs locally in the browser via HTML5 Canvas (automatically reading Cleared Difficulty from the upper-left shield as well) with Merge or Replace confirmation — no images are ever uploaded to a server.
-- **Shareable progress links & whole-page PNG export**: Click `Share Link` to copy a compact `#tab=achievements&ach=...` sync URL for restoring or sharing progress across browsers and devices, or click `Share Image` to render the full Achievement Wall onto a high-resolution PNG card for preview, download, or clipboard copy.
-
-### 3. Hero Overview: Skills, Souvenirs & Antiques (`Heroes`)
-
-- **Section 1 — Horizontal HUD skill grid**: All `191` playable hero skills appear in exact Dota 2 HUD order (`Innate → Q → W → E → D / F → R → extra stance/invoked/song skills`) directly in the 3-column card grid.
-- **Visual distinction by skill origin**: Skill cards visually distinguish **Innate** (emerald), **Basic** (obsidian), **Ultimate** (warm gold), **Aghanim's Shard-granted** (purple), and **Aghanim's Scepter-granted** (sky blue) abilities at a glance.
-- **Spot Dark Carnival mode differences at a glance**:
-    - Mode-changed abilities carry warm amber badges (`Mode Rework`, `Mode Changed`, or `Mode Tuned`).
-    - Replaced abilities display a top banner naming the regular Dota 2 skill they replace, and heroes with removed skills (such as Oracle and Spirit Breaker) show a top notice banner.
-    - Modified mechanics inside skill and Scepter/Shard descriptions are highlighted inline, while changed cooldowns, mana costs, cast ranges, and stat values show strikethrough regular-mode baselines (`Reg ...`) or `New` tags.
-- **Vertical card flow with 5-tier hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `554` color-coded Skill Augments vertically across all `5` tiers (`Common`, `Uncommon`, `Rare`, `Legendary`, and upgrade-only `Ancient`); hover any tier pill to see its exact rarity.
-- **Sections 2 & 3 — Eligible Souvenirs & Antiques icon walls**: Below the hero's skills, all Souvenirs (`Specific`, `Shared`, and `Flex` with semantic rings) and Antiques usable by the selected hero are listed as Achievement-Wall-style circular icons. Hovering (or tapping on mobile) any icon opens a detail popover showing base info and abilities for Souvenirs, or a static non-clickable recipe and full abilities for Antiques, with a bottom button to jump directly to and center its card on the `Souvenirs` or `Antiques` tab.
-
-### 4. Souvenirs (`Souvenirs`)
-
-- Select any of the `31` heroes to browse its Hero-Specific (`125`) Souvenirs, or click the `Shared` (`52`) / `Flex` (`7`) pool tiles at the end of the roster to browse Shared (with eligible hero portraits) and Flex Souvenirs.
-- Each card shows structured stats, full passive/active effects, and inline **Souvenir Augments** (`5` tiers including `Ancient`) at the bottom.
-
-### 5. Antiques (`Antiques`)
-
-- **Lists `31` craftable Antiques in a 3-column vertical card grid** (filtered by selected hero or all `31` via the `All` tile, sorted by total gold cost): each card stacks the header and read-only unlock badge, recipe flow, full item effects, eligible hero portraits, socket count (`2–8` sockets), and applicable **Generic Item Augments** (`Common → Ancient`).
-- **Antique recipe jump**:
-    - Click any Antique component icon inside a recipe (or precursor upgrade chip) to smoothly locate and center its card on the page; regular recipe items remain non-interactive with no hover or popover feedback.
-
-### 6. Generic Augments & Socketing (`Augments`)
-
-- Mode-wide reference tab with official in-game icons covering the full **Augment Compatibility & Socketing Matrix** (how `Items / Antiques`, `Skills`, `Souvenirs`, `Augment Amplifier`, `Event NPC`, and `Eldritch` pools interact), all `8` augment rarity tiers (`Common` through upgrade-only `Ancient`, the client-defined `Divine` and `Immortal`, plus `Eldritch` curse) with drop odds and shop costs, the `4` **Generic Item Augments**, `6` **Socket Tools** (Extractor, Upgrader, Duplicator, Cleanser, plus the NPC-only Tune Augments from Smitty and Fill Augment Slots from Shifty), `20` **Event NPC Augments** (fixed-value, non-upgradable), and `11` **Eldritch Negative Augments** (Diff `3+`, scaling through `Ancient`).
-
-## Data Sources & Version
-
-Game data is cross-verified strictly from public sources:
-
-| Source | Coverage |
+| Tab | Use it to |
 | --- | --- |
-| [SteamDatabase/GameTracking-Dota2](https://github.com/SteamDatabase/GameTracking-Dota2) | Patch `7.42a` client scripts, Dark Carnival ability/item overrides, and English localization |
-| [Official Dota 2 Datafeed](https://www.dota2.com/) | Official Chinese and English hero ability descriptions, base stats, and Scepter/Shard text |
-| [Steam Static Image CDN](https://store.steampowered.com/app/570/Dota_2/) | Bundled static hero portraits, skill icons, and item icons |
-| [Midway Community Guide](https://dota2-event-guide.momen.vip/) | Community compendium cross-reference |
-| [Midway Wiki](https://midwaywiki.com/) | Official client augment/tool icons and rarity mechanics cross-reference |
+| 🏆 [Trophies](https://highestop.github.io/dota2-midway-of-madness/#tab=achievements) | Record your progress, import it from screenshots, and share it |
+| 👤 [Heroes](https://highestop.github.io/dota2-midway-of-madness/#tab=heroes) | See all skills of `31` heroes, what the mode changed, and which items they can use |
+| 🎟️ [Souvenirs](https://highestop.github.io/dota2-midway-of-madness/#tab=souvenirs) | Browse `184` Souvenirs by hero |
+| 🏺 [Antiques](https://highestop.github.io/dota2-midway-of-madness/#tab=antiques) | Check the recipe, cost, and effects of `31` Antiques |
+| 💠 [Augments](https://highestop.github.io/dota2-midway-of-madness/#tab=generic) | Learn how augments, rarity tiers, and sockets work |
 
-- **Current game data version**: Patch `7.42a`, client build `7052`, updated `2026-12-23` ([GameTracking commit `e191b76`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/e191b762894441f1742a056d0c7ea36ea74cc3f0)).
-- The site header always displays this build tag next to the patch badge, because Valve gameplay updates do not always increment the patch version.
+## Track Your Progress
 
-## Feedback & Contributions
+### Light up your collection
 
-- Found a data mismatch, translation typo, or UI bug? Please open a [GitHub Issue](https://github.com/highestop/dota2-midway-of-madness/issues) with the hero/item name and public reference details (please share only public game info or sample screenshots).
-- Pull requests are maintained by repository collaborators.
+Click a badge to light it up, and click again to undo. Heroes have one extra state for the Roshan Reward. Hover over any badge to see what goes with it.
 
-## License & Disclaimer
+<img src="./docs/en/collection.webp" alt="Heroes Wall and Souvenirs Wall, with a popover listing the items a hero can use">
 
-- Repository code and documentation are licensed under the [MIT License](./LICENSE).
-- Unofficial non-commercial fan reference tool, not affiliated with or endorsed by Valve Corporation. Dota 2 and all related imagery, icons, and names are copyright Valve Corporation.
+### Import and share
+
+<table>
+<tr>
+<th width="50%">📥 Import Screenshots</th>
+<th width="50%">📤 Share Image</th>
+</tr>
+<tr>
+<td valign="top"><img src="./docs/en/import.webp" alt="Import dialog showing progress detected from sample screenshots"></td>
+<td valign="top"><img src="./docs/en/share.webp" alt="Share dialog with a generated Achievement Wall image"></td>
+</tr>
+<tr>
+<td valign="top">Drop or paste your in-game screenshots, check the detected progress, then click <b>Apply to Wall</b>. Add more later with <b>Merge</b>.</td>
+<td valign="top">Turn the whole wall into one PNG to download or copy. <b>Share Link</b> copies a URL that restores your progress on another device.</td>
+</tr>
+</table>
+
+> [!NOTE]
+> Progress is saved only in your browser, and screenshots are never uploaded. The game offers no automatic sync.
+
+## Look Things Up
+
+### Heroes
+
+Pick a hero to see every skill in in-game order. Amber labels mark what Midway of Madness changed, with the regular values crossed out. Colored pills show each Skill Augment by rarity.
+
+<img src="./docs/en/heroes.webp" alt="Legion Commander's skills with mode changes and Skill Augments">
+
+Scroll down for every Souvenir and Antique the hero can use. Hover over an icon for its details.
+
+<img src="./docs/en/hero-items.webp" alt="Souvenirs and Antiques available to Legion Commander, with an Antique's recipe in a popover">
+
+### Souvenirs and Antiques
+
+<table>
+<tr>
+<th width="50%">🎟️ Souvenirs</th>
+<th width="50%">🏺 Antiques</th>
+</tr>
+<tr>
+<td valign="top"><img src="./docs/en/souvenirs.webp" alt="Legion Commander's Souvenirs with effects and augments"></td>
+<td valign="top"><img src="./docs/en/antiques.webp" alt="Antique cards with recipes, total cost, and effects"></td>
+</tr>
+<tr>
+<td valign="top">Effects and augments for each hero's own Souvenirs. <b>Shared</b> and <b>Flex</b> at the end of the hero list cover the rest.</td>
+<td valign="top">Recipe, total cost, effects, sockets, and eligible heroes. Choose <b>All</b> to see every Antique.</td>
+</tr>
+</table>
+
+### Augments
+
+One page for which augments work together, where each rarity comes from, what the socket tools do, and what event NPCs and Eldritch curses add.
+
+<img src="./docs/en/augments.webp" alt="Augment compatibility table and rarity tiers">
+
+### Search
+
+Type part of a name to jump straight to any hero, skill, Souvenir, Antique, or item augment.
+
+<img src="./docs/en/search.webp" width="600" alt="Search results for blade, showing matching Souvenirs and skills">
+
+## Data and Version
+
+**Current data**: Patch `7.42a`, client build `7052`, updated `2026-12-23` ([GameTracking commit `e191b76`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/e191b762894441f1742a056d0c7ea36ea74cc3f0)). The site header shows the same build number, because Valve does not always change the patch number when it updates the mode.
+
+| Source | Used for |
+| --- | --- |
+| [SteamDatabase/GameTracking-Dota2](https://github.com/SteamDatabase/GameTracking-Dota2) | Game scripts, mode changes, and English text |
+| [Official Dota 2 Datafeed](https://www.dota2.com/) | Hero skills, base stats, and Scepter and Shard text in both languages |
+| [Steam Static Image CDN](https://store.steampowered.com/app/570/Dota_2/) | Hero, skill, and item images |
+| [Midway Community Guide](https://dota2-event-guide.momen.vip/) | Cross-checking the Chinese text |
+| [Midway Wiki](https://midwaywiki.com/) | Cross-checking augments, tools, and rarity rules |
+
+## Feedback
+
+Found wrong data, a typo, or a bug? [Open an issue](https://github.com/highestop/dota2-midway-of-madness/issues) with the hero or item name. Please share only public game information or sample screenshots. Pull requests are limited to repository collaborators.
+
+## License and Disclaimer
+
+Code and documentation are available under the [MIT License](./LICENSE).
+
+This is an unofficial, non-commercial fan project, not affiliated with or endorsed by Valve Corporation. Dota 2 and all related images, icons, and names are copyright Valve Corporation.
