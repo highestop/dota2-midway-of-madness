@@ -195,6 +195,22 @@
       shareLinkBtn: '生成分享链接',
       shareLinkCopied: '已复制链接 ✓',
       importBtn: '截图导入识别',
+      jsonImportBtn: '导入 JSON',
+      jsonTitle: 'JSON 导入成就',
+      jsonSub: '上传或粘贴本地同步脚本导出的 midway-unlocks.json，所有解析均在本地浏览器完成，不上传服务器。',
+      jsonDropTitle: '拖入或点击选择 JSON 文件',
+      jsonDropHint: '支持 .json 文件 · 支持直接粘贴（Ctrl/Cmd + V）· 纯本地解析',
+      jsonPlaceholder: '也可直接在此粘贴 midway-unlocks.json 内容…',
+      jsonTipPrefix: '需要自动导出本地 Steam 进度？查看 ',
+      jsonTipLink: 'Steam 只读同步脚本',
+      jsonNoneYet: '选择或粘贴 JSON 后即可预览将导入的进度',
+      jsonDiffLabel: (d) => `通关难度：${d}`,
+      jsonReplace: '覆盖当前进度',
+      jsonApply: '确认导入',
+      jsonClear: '清空',
+      jsonErrSyntax: 'JSON 格式无效，请检查文件内容是否完整',
+      jsonErrSchema: '不支持的 JSON 格式版本，仅支持 midway_ach_v1',
+      jsonErrEmpty: '未在 JSON 中找到可导入的成就进度字段',
       impTitle: '截图自动导入成就',
       impSub: '请上传游戏内「迷乱奇境」全屏截图（中英文客户端均支持）。可一次拖入多张或按 Ctrl/Cmd + V 直接粘贴，系统会自动识别分类并提取左上角通关难度。',
       impDropTitle: '拖入或点击选择 1–5 张全屏截图',
@@ -273,6 +289,22 @@
       shareLinkBtn: 'Share Link',
       shareLinkCopied: 'Link Copied ✓',
       importBtn: 'Import Screenshots',
+      jsonImportBtn: 'Import JSON',
+      jsonTitle: 'Import Progress JSON',
+      jsonSub: 'Upload or paste midway-unlocks.json exported by the local sync script — parsed 100% locally in your browser.',
+      jsonDropTitle: 'Drop or click to select a JSON file',
+      jsonDropHint: 'Supports .json files · Supports Ctrl/Cmd + V paste · 100% local in-browser parsing',
+      jsonPlaceholder: 'Or paste midway-unlocks.json content directly here…',
+      jsonTipPrefix: 'Need to export your local Steam progress? See ',
+      jsonTipLink: 'Read-only Steam Sync Script',
+      jsonNoneYet: 'Select or paste a JSON file to preview detected progress',
+      jsonDiffLabel: (d) => `Difficulty: ${d}`,
+      jsonReplace: 'Replace',
+      jsonApply: 'Apply to Wall',
+      jsonClear: 'Clear',
+      jsonErrSyntax: 'Invalid JSON syntax — please check the file content.',
+      jsonErrSchema: 'Unsupported JSON schema — expected midway_ach_v1.',
+      jsonErrEmpty: 'No recognized Achievement Wall progress fields found in JSON.',
       impTitle: 'Auto-Import from Screenshots',
       impSub: 'Upload full-screen Midway of Madness screenshots (works in both EN & ZH clients). Drop multiple files at once or press Ctrl/Cmd + V to paste — difficulty is detected automatically.',
       impDropTitle: 'Drop or click to select 1–5 full-screen screenshots',
@@ -345,6 +377,7 @@
 
   const SVGS = {
     camera: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 5.2A1.4 1.4 0 0 1 3.6 3.8h1.5l.9-1.4h4l.9 1.4h1.5a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H3.6a1.4 1.4 0 0 1-1.4-1.4V5.2z"/><circle cx="8" cy="8.4" r="2.5"/></svg>',
+    json: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.4 2.5C4.2 2.5 3.8 3.2 3.8 4.4v1.8c0 .8-.5 1.4-1.3 1.8.8.4 1.3 1 1.3 1.8v1.8c0 1.2.4 1.9 1.6 1.9"/><path d="M10.6 2.5c1.2 0 1.6.7 1.6 1.9v1.8c0 .8.5 1.4 1.3 1.8-.8.4-1.3 1-1.3 1.8v1.8c0 1.2-.4 1.9-1.6 1.9"/></svg>',
     link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2a3.3 3.3 0 0 0 4.7.2l1.8-1.8a3.3 3.3 0 0 0-4.7-4.7L7.5 4"/><path d="M9.2 6.8a3.3 3.3 0 0 0-4.7-.2L2.7 8.4a3.3 3.3 0 0 0 4.7 4.7l1.1-1.1"/></svg>',
     upload: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.6V2.8M5 5.6 8 2.6l3 3"/><path d="M2.5 10.5v2.2A1.3 1.3 0 0 0 3.8 14h8.4a1.3 1.3 0 0 0 1.3-1.3v-2.2"/></svg>',
     reset: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 7.5a4.8 4.8 0 1 1 1.2 3.8"/><path d="M3.2 4.3v3.2h3.2"/></svg>',
@@ -430,6 +463,10 @@
     impModalEl: null,
     impState: null,
     impMode: 'merge',
+    jsonModalEl: null,
+    jsonParsed: null,
+    jsonError: '',
+    jsonMode: 'merge',
     lastRenderedLang: null,
     built: false,
     relations: null,
@@ -1006,6 +1043,9 @@
                 </button>
                 <button type="button" class="ach-link-btn" data-ach-import>
                   ${SVGS.upload}<span>${esc(t.importBtn)}</span>
+                </button>
+                <button type="button" class="ach-link-btn" data-ach-json-import>
+                  ${SVGS.json}<span>${esc(t.jsonImportBtn)}</span>
                 </button>
                 <button type="button" class="ach-link-btn" data-ach-share-link>
                   ${SVGS.link}<span data-ach-link-label>${esc(t.shareLinkBtn)}</span>
@@ -1614,6 +1654,10 @@
       }
       if (ev.target.closest('[data-ach-import]')) {
         openImportModal();
+        return;
+      }
+      if (ev.target.closest('[data-ach-json-import]')) {
+        openJsonImportModal();
         return;
       }
       if (ev.target.closest('[data-ach-share-link]')) {
@@ -2949,6 +2993,360 @@
     requestAnimationFrame(() => modal.classList.add('is-open'));
   }
 
+
+  const SYNC_TOOL_URL = 'https://github.com/highestop/dota2-midway-of-madness/tree/main/tools/midway-steam-sync';
+
+  function parseProgressJson(input, data) {
+    const d = data || state.data || { heroes: [], souvenirs: [], antiques: [] };
+    let parsed = input;
+    if (typeof input === 'string') {
+      const trimmed = input.trim();
+      if (!trimmed) return { ok: false, error: '' };
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch (_) {
+        return { ok: false, error: 'syntax' };
+      }
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, error: 'syntax' };
+    }
+    if (parsed.schema !== undefined && parsed.schema !== STORAGE_KEY) {
+      return { ok: false, error: 'schema' };
+    }
+
+    const valid = {
+      heroes: new Set((d.heroes || []).map((x) => x.id)),
+      souvenirs: new Set((d.souvenirs || []).map((x) => x.id)),
+      antiques: new Set((d.antiques || []).map((x) => x.id)),
+    };
+
+    const res = {
+      hasDifficulty: false,
+      difficulty: 0,
+      upgrades: null,
+      heroes: null,
+      heroes5: null,
+      antiques: null,
+      souvenirs: null,
+    };
+
+    if (Number.isInteger(parsed.difficulty) && parsed.difficulty >= 0 && parsed.difficulty <= 99) {
+      res.hasDifficulty = true;
+      res.difficulty = parsed.difficulty;
+    }
+
+    if (parsed.upgrades && typeof parsed.upgrades === 'object' && !Array.isArray(parsed.upgrades)) {
+      const upg = {};
+      let anyRow = false;
+      UPGRADE_ROWS.forEach((row) => {
+        const v = parsed.upgrades[row.id];
+        if (Number.isInteger(v) && v >= 0 && v <= row.nodes.length) {
+          upg[row.id] = v;
+          anyRow = true;
+        }
+      });
+      if (anyRow) res.upgrades = upg;
+    }
+
+    if (Array.isArray(parsed.heroes)) {
+      res.heroes = Array.from(new Set(parsed.heroes.filter((id) => valid.heroes.has(id))));
+    }
+    if (Array.isArray(parsed.heroes5)) {
+      res.heroes5 = Array.from(new Set(parsed.heroes5.filter((id) => valid.heroes.has(id))));
+    }
+    if (Array.isArray(parsed.antiques)) {
+      res.antiques = Array.from(new Set(parsed.antiques.filter((id) => valid.antiques.has(id))));
+    }
+    if (Array.isArray(parsed.souvenirs)) {
+      res.souvenirs = Array.from(new Set(parsed.souvenirs.filter((id) => valid.souvenirs.has(id))));
+    }
+
+    const hasAny = res.hasDifficulty || res.upgrades || res.heroes || res.heroes5 || res.antiques || res.souvenirs;
+    if (!hasAny) {
+      return { ok: false, error: 'empty' };
+    }
+    return { ok: true, data: res };
+  }
+
+  function applyParsedProgressJson(parsedData, mode) {
+    const isReplace = mode === 'replace';
+
+    if (parsedData.hasDifficulty) {
+      state.difficulty = isReplace
+        ? parsedData.difficulty
+        : Math.max(state.difficulty || 0, parsedData.difficulty);
+    }
+    if (parsedData.upgrades) {
+      UPGRADE_ROWS.forEach((row) => {
+        if (Object.prototype.hasOwnProperty.call(parsedData.upgrades, row.id)) {
+          const next = parsedData.upgrades[row.id];
+          state.upgrades[row.id] = isReplace ? next : Math.max(state.upgrades[row.id] || 0, next);
+        } else if (isReplace) {
+          state.upgrades[row.id] = 0;
+        }
+      });
+    }
+    if (parsedData.heroes) {
+      if (isReplace) state.lit.heroes.clear();
+      parsedData.heroes.forEach((id) => state.lit.heroes.add(id));
+    }
+    if (parsedData.heroes5) {
+      if (isReplace) state.lit.heroes5.clear();
+      parsedData.heroes5.forEach((id) => {
+        state.lit.heroes5.add(id);
+        state.lit.heroes.add(id);
+      });
+    }
+    if (parsedData.antiques) {
+      if (isReplace) state.lit.antiques.clear();
+      parsedData.antiques.forEach((id) => state.lit.antiques.add(id));
+    }
+    if (parsedData.souvenirs) {
+      if (isReplace) state.lit.souvenirs.clear();
+      parsedData.souvenirs.forEach((id) => state.lit.souvenirs.add(id));
+    }
+
+    saveProgress();
+    if (state.built && state.host) {
+      syncWallBadgesDom();
+      updateProgressDom();
+    }
+    if (state.resetArmed) disarmReset();
+  }
+
+  function importProgressJson(input, mode = 'replace', data) {
+    const d = data || state.data;
+    if (!state.loadedFromStorage && d) loadProgress(d);
+    const parsed = parseProgressJson(input, d);
+    if (!parsed.ok) return parsed;
+    applyParsedProgressJson(parsed.data, mode === 'merge' ? 'merge' : 'replace');
+    return { ok: true, counts: getCounts() };
+  }
+
+  function closeJsonImportModal() {
+    if (state.jsonModalEl) {
+      state.jsonModalEl.classList.remove('is-open');
+      state.jsonModalEl.hidden = true;
+    }
+  }
+
+  function renderJsonImportModalBody() {
+    const el = state.jsonModalEl;
+    if (!el) return;
+    const t = tr();
+
+    el.querySelector('[data-json-title]').textContent = t.jsonTitle;
+    el.querySelector('[data-json-sub]').textContent = t.jsonSub;
+    el.querySelector('[data-json-drop-title]').textContent = t.jsonDropTitle;
+    el.querySelector('[data-json-drop-hint]').textContent = t.jsonDropHint;
+    el.querySelector('[data-json-input]').placeholder = t.jsonPlaceholder;
+    el.querySelector('[data-json-tip-prefix]').textContent = t.jsonTipPrefix;
+    el.querySelector('[data-json-tip-link]').textContent = t.jsonTipLink;
+    el.querySelector('[data-json-mode="merge"]').textContent = t.impMerge;
+    el.querySelector('[data-json-mode="replace"]').textContent = t.jsonReplace;
+    el.querySelector('[data-json-mode="merge"]').classList.toggle('is-active', state.jsonMode === 'merge');
+    el.querySelector('[data-json-mode="replace"]').classList.toggle('is-active', state.jsonMode === 'replace');
+    el.querySelector('[data-json-clear]').textContent = t.jsonClear;
+    el.querySelector('[data-json-apply]').textContent = t.jsonApply;
+
+    const errEl = el.querySelector('[data-json-error]');
+    if (state.jsonError) {
+      const msgMap = {
+        syntax: t.jsonErrSyntax,
+        schema: t.jsonErrSchema,
+        empty: t.jsonErrEmpty,
+      };
+      errEl.textContent = msgMap[state.jsonError] || t.jsonErrSyntax;
+      errEl.hidden = false;
+    } else {
+      errEl.textContent = '';
+      errEl.hidden = true;
+    }
+
+    const chips = [];
+    const p = state.jsonParsed;
+    if (p) {
+      if (p.hasDifficulty) {
+        const di = diffInfo(p.difficulty);
+        const dTxt = di ? t.diffLevelFmt(di.level, di.name) : t.diffUnclear;
+        chips.push(`<span class="ach-imp-chip is-diff">${esc(t.jsonDiffLabel(dTxt))}</span>`);
+      }
+      if (p.upgrades) {
+        chips.push(`<span class="ach-imp-chip">${esc(t.secUpgrades)}: ${esc(t.upgShortFmt(calcUpgradesSpent(p.upgrades), MAX_UPGRADE_POINTS))}</span>`);
+      }
+      if (p.heroes) chips.push(`<span class="ach-imp-chip">${esc(t.secHeroes)}: ${p.heroes.length}/${(state.data.heroes || []).length}</span>`);
+      if (p.heroes5) chips.push(`<span class="ach-imp-chip is-diff">${esc(t.secHeroes5)}: ${p.heroes5.length}/${(state.data.heroes || []).length}</span>`);
+      if (p.antiques) chips.push(`<span class="ach-imp-chip">${esc(t.secAntiques)}: ${p.antiques.length}/${(state.data.antiques || []).length}</span>`);
+      if (p.souvenirs) chips.push(`<span class="ach-imp-chip">${esc(t.secSouvenirs)}: ${p.souvenirs.length}/${(state.data.souvenirs || []).length}</span>`);
+    }
+
+    const sumEl = el.querySelector('[data-json-summary]');
+    sumEl.innerHTML = chips.length ? chips.join('') : `<span class="ach-imp-empty">${esc(t.jsonNoneYet)}</span>`;
+
+    const hasRaw = Boolean(el.querySelector('[data-json-input]').value.trim());
+    el.querySelector('[data-json-apply]').disabled = !p;
+    el.querySelector('[data-json-clear]').disabled = !hasRaw && !p && !state.jsonError;
+  }
+
+  function updateJsonImportText(text) {
+    if (!state.jsonModalEl) return;
+    const ta = state.jsonModalEl.querySelector('[data-json-input]');
+    if (ta.value !== text) ta.value = text;
+    if (!text.trim()) {
+      state.jsonParsed = null;
+      state.jsonError = '';
+    } else {
+      const res = parseProgressJson(text, state.data);
+      if (res.ok) {
+        state.jsonParsed = res.data;
+        state.jsonError = '';
+      } else {
+        state.jsonParsed = null;
+        state.jsonError = res.error || 'syntax';
+      }
+    }
+    renderJsonImportModalBody();
+  }
+
+  function readJsonFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      updateJsonImportText(typeof reader.result === 'string' ? reader.result : '');
+    };
+    reader.onerror = () => {
+      state.jsonParsed = null;
+      state.jsonError = 'syntax';
+      renderJsonImportModalBody();
+    };
+    reader.readAsText(file);
+  }
+
+  function ensureJsonImportModal() {
+    if (state.jsonModalEl) return state.jsonModalEl;
+    const el = document.createElement('div');
+    el.className = 'ach-modal ach-json-modal';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `
+      <div class="ach-modal-backdrop" data-json-close></div>
+      <div class="ach-modal-dialog ach-json-dialog">
+        <div class="ach-modal-head">
+          <div>
+            <h3 class="ach-modal-title" data-json-title></h3>
+            <p class="ach-modal-hint" data-json-sub></p>
+          </div>
+          <button type="button" class="ach-modal-close" data-json-close aria-label="Close">${SVGS.close}</button>
+        </div>
+        <div class="ach-imp-body ach-json-body">
+          <div class="ach-imp-drop ach-json-drop" data-json-drop tabindex="0">
+            <span class="ach-imp-drop-ico">${SVGS.json}</span>
+            <strong data-json-drop-title></strong>
+            <span class="ach-imp-drop-hint" data-json-drop-hint></span>
+            <input type="file" accept=".json,application/json" hidden data-json-file-input>
+          </div>
+          <textarea class="ach-json-input" data-json-input rows="6" spellcheck="false"></textarea>
+          <p class="ach-json-error" data-json-error hidden></p>
+          <p class="ach-json-tip"><span data-json-tip-prefix></span><a href="${SYNC_TOOL_URL}" target="_blank" rel="noopener noreferrer" data-json-tip-link></a></p>
+        </div>
+        <div class="ach-modal-foot ach-imp-foot">
+          <div class="ach-imp-summary" data-json-summary></div>
+          <div class="ach-imp-actions">
+            <div class="ach-imp-mode-seg" role="group">
+              <button type="button" class="ach-imp-mode-btn is-active" data-json-mode="merge"></button>
+              <button type="button" class="ach-imp-mode-btn" data-json-mode="replace"></button>
+            </div>
+            <button type="button" class="ach-btn-secondary" data-json-clear></button>
+            <button type="button" class="ach-btn-primary" data-json-apply disabled></button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+
+    const fileInput = el.querySelector('[data-json-file-input]');
+    const drop = el.querySelector('[data-json-drop]');
+    const ta = el.querySelector('[data-json-input]');
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files[0]) readJsonFile(fileInput.files[0]);
+      fileInput.value = '';
+    });
+
+    drop.addEventListener('click', () => fileInput.click());
+    drop.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        fileInput.click();
+      }
+    });
+    drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('is-over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+    drop.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      drop.classList.remove('is-over');
+      if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]) {
+        readJsonFile(ev.dataTransfer.files[0]);
+      }
+    });
+
+    ta.addEventListener('input', () => updateJsonImportText(ta.value));
+
+    el.addEventListener('click', (ev) => {
+      if (ev.target.closest('[data-json-close]')) {
+        closeJsonImportModal();
+        return;
+      }
+      const modeBtn = ev.target.closest('[data-json-mode]');
+      if (modeBtn) {
+        state.jsonMode = modeBtn.dataset.jsonMode;
+        renderJsonImportModalBody();
+        return;
+      }
+      if (ev.target.closest('[data-json-clear]')) {
+        updateJsonImportText('');
+        return;
+      }
+      if (ev.target.closest('[data-json-apply]')) {
+        if (!state.jsonParsed) return;
+        applyParsedProgressJson(state.jsonParsed, state.jsonMode);
+        closeJsonImportModal();
+      }
+    });
+
+    document.addEventListener('paste', (ev) => {
+      if (!state.jsonModalEl || state.jsonModalEl.hidden) return;
+      if (document.activeElement === ta) return;
+      const txt = ev.clipboardData && ev.clipboardData.getData('text/plain');
+      if (txt && txt.trim()) {
+        ev.preventDefault();
+        updateJsonImportText(txt);
+      }
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && state.jsonModalEl && !state.jsonModalEl.hidden) {
+        closeJsonImportModal();
+      }
+    });
+
+    state.jsonModalEl = el;
+    return el;
+  }
+
+  function openJsonImportModal() {
+    hideAchPop();
+    const modal = ensureJsonImportModal();
+    state.jsonParsed = null;
+    state.jsonError = '';
+    const ta = modal.querySelector('[data-json-input]');
+    if (ta) ta.value = '';
+    renderJsonImportModalBody();
+    modal.hidden = false;
+    requestAnimationFrame(() => modal.classList.add('is-open'));
+  }
+
   function isLit(cat, id, data) {
     const d = data || state.data;
     if (!state.loadedFromStorage && d) loadProgress(d);
@@ -2977,6 +3375,7 @@
     hidePop: hideAchPop,
     exportSyncToken,
     importSyncToken,
+    importProgressJson,
     isLit,
     toggleLit,
   };
