@@ -50,7 +50,7 @@ Click a badge to light it up, and click again to undo. Heroes have one extra sta
 </table>
 
 > [!NOTE]
-> Progress is saved only in your browser, and screenshots are never uploaded. The game offers no automatic sync.
+> Progress is saved only in your browser, and neither screenshots nor JSON files are uploaded. You can also import a `midway_ach_v1` JSON file via **Import JSON** using the bundled read-only local Steam sync script ([tools/midway-steam-sync/sync_midway_unlocks.py](./tools/midway-steam-sync/sync_midway_unlocks.py)) and companion agent skill ([.agents/skills/sync-midway-unlocks/SKILL.md](./.agents/skills/sync-midway-unlocks/SKILL.md)).
 
 ## Look Things Up
 

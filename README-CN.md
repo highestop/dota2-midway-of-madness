@@ -50,7 +50,7 @@
 </table>
 
 > [!NOTE]
-> 进度只保存在你的浏览器里，截图不会上传。游戏没有提供自动同步的途径。
+> 进度只保存在你的浏览器里，截图和 JSON 都只在本地解析，不会上传。除了截图识别，也可以点「导入 JSON」直接导入 `midway_ach_v1` 文件，配合内置的本地 Steam 只读同步脚本（[tools/midway-steam-sync/sync_midway_unlocks.py](./tools/midway-steam-sync/sync_midway_unlocks.py)）和配套 Agent Skill（[.agents/skills/sync-midway-unlocks/SKILL.md](./.agents/skills/sync-midway-unlocks/SKILL.md)）一键导出完整进度。
 
 ## 查资料
 
