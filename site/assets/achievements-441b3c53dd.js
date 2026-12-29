@@ -193,8 +193,6 @@
       totalLabel: '图鉴收集进度',
       shareBtn: '生成分享图',
       shareGenerating: '生成分享图中…',
-      shareLinkBtn: '生成分享链接',
-      shareLinkCopied: '已复制链接 ✓',
       importBtn: '截图导入识别',
       impTitle: '截图自动导入成就',
       impSub: '请上传游戏内「迷乱奇境」全屏截图，成就弹窗也可以只截弹窗本身（需包含标题栏），中英文客户端均支持。可一次拖入多张或按 Ctrl/Cmd + V 直接粘贴，系统会自动识别分类并提取左上角通关难度。',
@@ -272,8 +270,6 @@
       totalLabel: 'Collection Progress',
       shareBtn: 'Share Image',
       shareGenerating: 'Generating…',
-      shareLinkBtn: 'Share Link',
-      shareLinkCopied: 'Link Copied ✓',
       importBtn: 'Import Screenshots',
       impTitle: 'Auto-Import from Screenshots',
       impSub: 'Upload full-screen Midway of Madness screenshots, or crop achievement tooltips with their title bar included (works in both EN & ZH clients). Drop multiple files at once or press Ctrl/Cmd + V to paste — difficulty is detected automatically.',
@@ -348,7 +344,6 @@
 
   const SVGS = {
     camera: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 5.2A1.4 1.4 0 0 1 3.6 3.8h1.5l.9-1.4h4l.9 1.4h1.5a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H3.6a1.4 1.4 0 0 1-1.4-1.4V5.2z"/><circle cx="8" cy="8.4" r="2.5"/></svg>',
-    link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2a3.3 3.3 0 0 0 4.7.2l1.8-1.8a3.3 3.3 0 0 0-4.7-4.7L7.5 4"/><path d="M9.2 6.8a3.3 3.3 0 0 0-4.7-.2L2.7 8.4a3.3 3.3 0 0 0 4.7 4.7l1.1-1.1"/></svg>',
     upload: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.6V2.8M5 5.6 8 2.6l3 3"/><path d="M2.5 10.5v2.2A1.3 1.3 0 0 0 3.8 14h8.4a1.3 1.3 0 0 0 1.3-1.3v-2.2"/></svg>',
     reset: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 7.5a4.8 4.8 0 1 1 1.2 3.8"/><path d="M3.2 4.3v3.2h3.2"/></svg>',
     diff: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="8,1.8 14,6.1 11.7,13.6 4.3,13.6 2,6.1"/></svg>',
@@ -425,7 +420,6 @@
     loadedFromStorage: false,
     resetArmed: false,
     resetTimer: 0,
-    linkCopiedTimer: 0,
     isGenerating: false,
     modalEl: null,
     modalBlob: null,
@@ -1079,11 +1073,8 @@
                 <button type="button" class="ach-share-btn" data-ach-share>
                   ${SVGS.camera}<span>${esc(t.shareBtn)}</span>
                 </button>
-                <button type="button" class="ach-link-btn" data-ach-import>
+                <button type="button" class="ach-import-btn" data-ach-import>
                   ${SVGS.upload}<span>${esc(t.importBtn)}</span>
-                </button>
-                <button type="button" class="ach-link-btn" data-ach-share-link>
-                  ${SVGS.link}<span data-ach-link-label>${esc(t.shareLinkBtn)}</span>
                 </button>
                 <button type="button" class="ach-reset-btn" data-ach-reset ${!c.hasAnyProgress ? 'disabled' : ''}>
                   ${SVGS.reset}<span data-ach-reset-label>${esc(t.resetBtn)}</span>
@@ -1609,44 +1600,6 @@
     if (state.resetArmed) disarmReset();
   }
 
-  async function handleShareLinkClick() {
-    const tok = exportSyncToken(state.data);
-    if (!tok) return;
-    const base = `${window.location.origin}${window.location.pathname}`;
-    const url = `${base}#tab=achievements&ach=${tok}`;
-    let copied = false;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(url);
-        copied = true;
-      }
-    } catch (_) {}
-    if (!copied) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = url;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        copied = document.execCommand('copy');
-        ta.remove();
-      } catch (_) {}
-    }
-    const btn = state.host && state.host.querySelector('[data-ach-share-link]');
-    const lbl = state.host && state.host.querySelector('[data-ach-link-label]');
-    if (btn && lbl) {
-      btn.classList.add('is-copied');
-      lbl.textContent = tr().shareLinkCopied;
-      if (state.linkCopiedTimer) clearTimeout(state.linkCopiedTimer);
-      state.linkCopiedTimer = setTimeout(() => {
-        state.linkCopiedTimer = 0;
-        btn.classList.remove('is-copied');
-        lbl.textContent = tr().shareLinkBtn;
-      }, 2200);
-    }
-  }
-
   function bindHostEvents(host) {
     if (host.dataset.achBound === '1') return;
     host.dataset.achBound = '1';
@@ -1693,10 +1646,6 @@
       }
       if (ev.target.closest('[data-ach-import]')) {
         openImportModal();
-        return;
-      }
-      if (ev.target.closest('[data-ach-share-link]')) {
-        handleShareLinkClick();
         return;
       }
       if (ev.target.closest('[data-ach-share]')) {
@@ -2637,58 +2586,6 @@
     }
   }
 
-  function sortedIds(list) {
-    return (list || []).map((x) => x.id).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  }
-
-  function bytesToBase64Url(bytes) {
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-
-  function base64UrlToBytes(str) {
-    const clean = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
-    const pad = clean.length % 4 ? '='.repeat(4 - (clean.length % 4)) : '';
-    const bin = atob(clean + pad);
-    const out = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-
-  function exportSyncToken(data) {
-    const d = data || state.data;
-    if (!d) return '';
-    const hIds = sortedIds(d.heroes);
-    const sIds = sortedIds(d.souvenirs);
-    const aIds = sortedIds(d.antiques);
-    const hBytes = Math.ceil(hIds.length / 8);
-    const sBytes = Math.ceil(sIds.length / 8);
-    const aBytes = Math.ceil(aIds.length / 8);
-    const buf = new Uint8Array(6 + hBytes * 2 + sBytes + aBytes);
-    buf[0] = 2; // format v2 (adds heroes5 bitmask)
-    buf[1] = Math.max(0, Math.min(99, state.difficulty || 0));
-    for (let i = 0; i < 4; i += 1) {
-      const r0 = UPGRADE_ROWS[i * 2];
-      const r1 = UPGRADE_ROWS[i * 2 + 1];
-      const v0 = Math.max(0, Math.min(15, (r0 && state.upgrades[r0.id]) || 0));
-      const v1 = Math.max(0, Math.min(15, (r1 && state.upgrades[r1.id]) || 0));
-      buf[2 + i] = (v0 << 4) | v1;
-    }
-    let off = 6;
-    const writeBits = (ids, set) => {
-      for (let i = 0; i < ids.length; i += 1) {
-        if (set.has(ids[i])) buf[off + (i >> 3)] |= (1 << (i & 7));
-      }
-      off += Math.ceil(ids.length / 8);
-    };
-    writeBits(hIds, state.lit.heroes);
-    writeBits(sIds, state.lit.souvenirs);
-    writeBits(aIds, state.lit.antiques);
-    writeBits(hIds, state.lit.heroes5);
-    return bytesToBase64Url(buf);
-  }
-
   function syncWallBadgesDom() {
     if (!state.host) return;
     state.host.querySelectorAll('.ach-badge').forEach((btn) => {
@@ -2706,61 +2603,6 @@
       if (item) btn.title = badgeTitle(cat, item, cat === 'heroes' ? heroLevel(id) : lit);
     });
     resortAllBadges();
-  }
-
-  function importSyncToken(token, data) {
-    const d = data || state.data;
-    if (!d || !token) return false;
-    try {
-      const buf = base64UrlToBytes(token);
-      const hIds = sortedIds(d.heroes);
-      const sIds = sortedIds(d.souvenirs);
-      const aIds = sortedIds(d.antiques);
-      const hBytes = Math.ceil(hIds.length / 8);
-      const sBytes = Math.ceil(sIds.length / 8);
-      const aBytes = Math.ceil(aIds.length / 8);
-      const ver = buf[0];
-      const expectedV1 = 6 + hBytes + sBytes + aBytes;
-      const expectedV2 = expectedV1 + hBytes;
-      if ((ver === 1 && buf.length !== expectedV1) || (ver === 2 && buf.length !== expectedV2) || (ver !== 1 && ver !== 2)) {
-        return false;
-      }
-
-      state.difficulty = Math.max(0, Math.min(99, buf[1]));
-      for (let i = 0; i < 4; i += 1) {
-        const r0 = UPGRADE_ROWS[i * 2];
-        const r1 = UPGRADE_ROWS[i * 2 + 1];
-        if (r0) state.upgrades[r0.id] = Math.min(r0.nodes.length, (buf[2 + i] >> 4) & 0x0f);
-        if (r1) state.upgrades[r1.id] = Math.min(r1.nodes.length, buf[2 + i] & 0x0f);
-      }
-
-      let off = 6;
-      const readBits = (ids, set) => {
-        set.clear();
-        for (let i = 0; i < ids.length; i += 1) {
-          if (buf[off + (i >> 3)] & (1 << (i & 7))) set.add(ids[i]);
-        }
-        off += Math.ceil(ids.length / 8);
-      };
-      readBits(hIds, state.lit.heroes);
-      readBits(sIds, state.lit.souvenirs);
-      readBits(aIds, state.lit.antiques);
-      state.lit.heroes5.clear();
-      if (ver === 2) {
-        readBits(hIds, state.lit.heroes5);
-        state.lit.heroes5.forEach((id) => state.lit.heroes.add(id));
-      }
-
-      state.loadedFromStorage = true;
-      saveProgress();
-      if (state.built && state.host) {
-        syncWallBadgesDom();
-        updateProgressDom();
-      }
-      return true;
-    } catch (_) {
-      return false;
-    }
   }
 
   function render(host, opts) {
@@ -3154,8 +2996,6 @@
     render,
     getCounts,
     hidePop: hideAchPop,
-    exportSyncToken,
-    importSyncToken,
     isLit,
     toggleLit,
   };
