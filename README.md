@@ -45,7 +45,7 @@ Click a badge to light it up, and click again to undo. Heroes have one extra sta
 </tr>
 <tr>
 <td valign="top">Drop or paste your in-game screenshots, check the detected progress, then click <b>Apply to Wall</b>. Add more later with <b>Merge</b>.</td>
-<td valign="top">Turn the whole wall into one PNG to download or copy. <b>Share Link</b> copies a URL that restores your progress on another device.</td>
+<td valign="top">Turn the whole wall into one PNG to download or copy.</td>
 </tr>
 </table>
 

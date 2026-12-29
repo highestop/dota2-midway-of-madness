@@ -2711,11 +2711,6 @@
 
   function readHash() {
     const h = window.location.hash || '';
-    const am = /(?:^#|[&#?])ach=([A-Za-z0-9_-]{16,})/.exec(h);
-    let importedSync = false;
-    if (am && window.MidwayAchievements && window.MidwayAchievements.importSyncToken) {
-      importedSync = window.MidwayAchievements.importSyncToken(am[1], state.data);
-    }
     const m = /hero=([a-z0-9-]+)/i.exec(h);
     const hasHero = Boolean(m && state.data.heroes.some((x) => x.id === m[1]));
     if (hasHero) {
@@ -2730,14 +2725,12 @@
     }
     const tm = /tab=(antiques|souvenirs|skills|heroes|augments|achievements|generic)/i.exec(h);
     if (tm) state.subtab = normalizeTab(tm[1]);
-    else if (importedSync) state.subtab = 'achievements';
     else if (hasHero) state.subtab = 'heroes';
     if (poolVal === 'all' || (state.subtab === 'antiques' && !hasHero)) {
       state.antiqueScope = 'all';
     } else if (hasHero) {
       state.antiqueScope = 'hero';
     }
-    return importedSync;
   }
 
   function setLang(nextLang) {
@@ -3212,15 +3205,7 @@
         state.subtab = normalizeTab(st.subtab);
       } else {
         state.subtab = 'achievements';
-        if (readHash()) {
-          try {
-            history.replaceState(
-              { heroId: state.selectedHeroId, subtab: state.subtab, souvenirScope: state.souvenirScope, antiqueScope: state.antiqueScope, scrollY: 0 },
-              '',
-              buildHash(state.selectedHeroId, state.subtab, state.souvenirScope, state.antiqueScope)
-            );
-          } catch (_) {}
-        }
+        readHash();
       }
       const targetY = (st && typeof st.scrollY === 'number')
         ? st.scrollY
