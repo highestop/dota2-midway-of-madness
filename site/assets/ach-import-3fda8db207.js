@@ -18,9 +18,6 @@
   ];
   const STARTER_SET = new Set(STARTER_HERO_IDS);
 
-  // Drawn smaller than the rest inside its in-game badge, so compare against the whole icon.
-  const SMALL_BADGE_SOUVENIRS = new Set(['item_dark_carnival_relic_shopkeepers_favor']);
-
   const UPGRADE_ROW_IDS = [
     'power', 'resources', 'attack', 'spells', 'survival', 'shop', 'discounts', 'fortune',
   ];
@@ -123,14 +120,15 @@
     return chosen.includes(-1) ? [] : chosen;
   }
 
-  // The game lists lit heroes sorted by their name in the client language. Try the Chinese and English
-  // orders, and fall back to unordered matching when neither fits (other client languages).
-  function assignHeroes(scoreRows, refs) {
+  // Match detected badges against `refs` by trying each monotonic ordering in `keys`,
+  // falling back to unordered greedy matching when none fits (e.g. other client languages).
+  function assignOrdered(scoreRows, refs, keys) {
     const total = (chosen) => chosen.reduce((sum, j, i) => sum + scoreRows[i][j], 0);
     const free = greedyAssign(scoreRows);
     let best = [];
-    ['name', 'nameEn'].forEach((key) => {
-      const order = refs.map((_, j) => j).sort((a, b) => (refs[a][key] < refs[b][key] ? -1 : 1));
+    keys.forEach((key) => {
+      const order = refs.map((_, j) => j)
+        .sort((a, b) => (refs[a][key] < refs[b][key] ? -1 : refs[a][key] > refs[b][key] ? 1 : 0));
       const chosen = monotonicAssign(scoreRows.map((row) => order.map((j) => row[j])), refs.length)
         .map((k) => order[k]);
       if (!best.length || total(chosen) > total(best)) best = chosen;
@@ -197,7 +195,9 @@
     const svSorted = [...(data.souvenirs || [])].sort((a, b) => a.id.localeCompare(b.id));
     const refs = await Promise.all(svSorted.map(async (sv) => {
       const im = await loadImage(sv.icon);
-      const m = SMALL_BADGE_SOUVENIRS.has(sv.id) ? 0 : im.width * 0.14;
+      // Rectangular item icons (88x64) render full-frame inside the circular badge; square ability
+      // icons (96x96) are zoomed so their outer 14% margin falls outside the circle.
+      const m = im.width !== im.height ? 0 : im.width * 0.14;
       return {
         id: sv.id,
         name: sv.name,
@@ -836,7 +836,7 @@
       const vec = extractVec(img, cx - side / 2 + m, cy - side / 2 + m, side - 2 * m, side - 2 * m, 24, true);
       litRows.push(refs.map((r) => dot(vec, r.vec)));
     }
-    const chosen = monotonicAssign(litRows, refs.length);
+    const chosen = assignOrdered(litRows, refs, ['id', 'name', 'nameEn']);
     const scores = chosen.map((j, i) => litRows[i][j]);
     return {
       ids: chosen.map((j) => refs[j].id),
@@ -888,7 +888,7 @@
     }
     if (lit.length && bestFit < 0.5) return { ids: [], litInTooltip: 0, minScore: 0, error: 'grid_not_found' };
 
-    const chosen = assignHeroes(litRows, refs);
+    const chosen = assignOrdered(litRows, refs, ['name', 'nameEn']);
     const matchedIds = chosen.map((j) => refs[j].id);
     const scores = chosen.map((j, i) => litRows[i][j]);
     const finalIds = mode === 'heroes'
