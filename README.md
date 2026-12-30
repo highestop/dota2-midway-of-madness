@@ -18,7 +18,7 @@ Free · No sign-up · Runs in your browser · English and Chinese
 
 | Tab | Use it to |
 | --- | --- |
-| 🏆 [Trophies](https://highestop.github.io/dota2-midway-of-madness/#tab=achievements) | Record your progress, import it from JSON, and share it |
+| 🏆 [Trophies](https://highestop.github.io/dota2-midway-of-madness/#tab=achievements) | Import progress from screenshots or JSON, track unlocks, and share your wall |
 | 👤 [Heroes](https://highestop.github.io/dota2-midway-of-madness/#tab=heroes) | See all skills of `31` heroes, what the mode changed, and which items they can use |
 | 🎟️ [Souvenirs](https://highestop.github.io/dota2-midway-of-madness/#tab=souvenirs) | Browse `184` Souvenirs by hero |
 | 🏺 [Antiques](https://highestop.github.io/dota2-midway-of-madness/#tab=antiques) | Check the recipe, cost, and effects of `31` Antiques |
@@ -33,6 +33,12 @@ Click a badge to light it up, and click again to undo. Heroes have one extra sta
 <img src="./docs/en/collection.webp" alt="Heroes Wall and Souvenirs Wall, with a popover listing the items a hero can use">
 
 ### Import and share
+
+Choose **Import Screenshots** to select, drop, or paste in-game screenshots. Use a full screen with no tooltip open for difficulty and upgrades. For heroes, Roshan Rewards, Antiques, and Souvenirs, you can also crop to the tooltip, including its title bar.
+
+<img src="./docs/en/screenshots.webp" alt="Screenshot import preview with five examples and detected progress">
+
+Recognition can miss items. Check the preview before clicking **Apply to Wall**. **Merge** keeps existing progress by default. **Replace** updates only the detected categories and difficulty.
 
 <table>
 <tr>
@@ -50,7 +56,7 @@ Click a badge to light it up, and click again to undo. Heroes have one extra sta
 </table>
 
 > [!NOTE]
-> Progress is saved only in your browser, and imported JSON is parsed 100% locally without uploading anything. To export your real progress directly from a locally signed-in Steam client, see the read-only sync script ([tools/sync-midway-unlocks](./tools/sync-midway-unlocks/README.md)) and companion agent skill ([.agents/skills/sync-midway-unlocks/SKILL.md](./.agents/skills/sync-midway-unlocks/SKILL.md)).
+> Progress is saved only in your browser, and both screenshots and JSON are processed locally without uploading them. To export your real progress directly from a locally signed-in Steam client, see the read-only sync script ([tools/sync-midway-unlocks](./tools/sync-midway-unlocks/README.md)) and companion agent skill ([.agents/skills/sync-midway-unlocks/SKILL.md](./.agents/skills/sync-midway-unlocks/SKILL.md)).
 
 ## Look Things Up
 
