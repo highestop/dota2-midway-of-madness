@@ -45,7 +45,7 @@ python3 tools/sync-midway-unlocks/sync-midway-unlocks.py --steam-api "/path/to/l
 python3 tools/sync-midway-unlocks/sync-midway-unlocks.py --self-test
 ```
 
-Then open the **Achievement Wall** on the web site, click **Import JSON**, and either drop/select `midway-unlocks.json` or press `Cmd/Ctrl + V` to paste.
+Then open the **Achievement Wall** on the web site, click **Import JSON**, drop/select `midway-unlocks.json` or press `Cmd/Ctrl + V` to paste, and click **Replace & Import**. Note that JSON import always replaces all current Achievement Wall progress.
 
 ## Safety & Privacy
 

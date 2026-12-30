@@ -45,7 +45,7 @@ python3 tools/sync-midway-unlocks/sync-midway-unlocks.py --steam-api "/path/to/l
 python3 tools/sync-midway-unlocks/sync-midway-unlocks.py --self-test
 ```
 
-导出完成后，打开网页版**成就墙**，点击「**导入 JSON**」，拖入 / 选择 `midway-unlocks.json` 或直接按 `Cmd/Ctrl + V` 粘贴，核对预览数量后选择「增量合并」或「覆盖当前进度」并点击「确认导入」即可。
+导出完成后，打开网页版**成就墙**，点击「**导入 JSON**」，拖入 / 选择 `midway-unlocks.json` 或直接按 `Cmd/Ctrl + V` 粘贴，核对预览数量后点击「**覆盖导入**」即可。注意：JSON 导入仅支持全部覆盖，会替换当前成就墙进度。
 
 > [!TIP]
 > 在 Windows 上执行时，可将命令中的 `python3` 替换为 `py -3` 或 `python`（请确保为 64 位版本）。若国服账号默认握手未返回数据，可尝试追加 `--steam-china --debug` 查看日志。

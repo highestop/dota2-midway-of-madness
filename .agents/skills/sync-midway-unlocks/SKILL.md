@@ -48,9 +48,9 @@ Guide the user (or automate in their browser when explicitly requested):
 1. Open the **Achievement Wall** (`#tab=achievements`) on the live site or local preview.
 2. Click **Import JSON** (`导入 JSON`) in the Achievement Wall header.
 3. Upload or drop the exported `.json` file, or paste the JSON text directly (`Cmd/Ctrl + V`).
-4. Review the preview chips, choose **Merge** (`增量合并`) or **Replace** (`覆盖当前进度`), and click **Apply to Wall** (`确认导入`).
+4. Review the preview chips and click **Replace & Import** (`覆盖导入`). JSON import always replaces all current Achievement Wall progress.
 
-For automated browser verification, `window.MidwayAchievements.importProgressJson(jsonObjOrString, 'replace' | 'merge')` is also available.
+For automated browser verification, `window.MidwayAchievements.importProgressJson(jsonObjOrString)` is also available (full replace).
 
 ### 3. Cleanup & Privacy
 
