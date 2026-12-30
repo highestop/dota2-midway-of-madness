@@ -193,6 +193,7 @@
       totalLabel: '图鉴收集进度',
       shareBtn: '生成分享图',
       shareGenerating: '生成分享图中…',
+      importBtn: '截图导入识别',
       jsonImportBtn: '导入 JSON',
       jsonTitle: 'JSON 导入成就',
       jsonSub: '上传或粘贴本地同步脚本导出的 midway-unlocks.json，纯本地浏览器解析，不上传服务器。',
@@ -209,6 +210,31 @@
       jsonErrSyntax: 'JSON 格式无效，请检查文件内容是否完整',
       jsonErrSchema: '不支持的 JSON 格式版本，仅支持 midway_ach_v1',
       jsonErrEmpty: '未在 JSON 中找到可导入的成就进度字段',
+      impTitle: '截图自动导入成就',
+      impSub: '中英文客户端均支持。识别难度和升级点数请用全屏截图。其他成就可以只截完整弹窗，保留标题栏。',
+      impAccuracyPrefix: '截图可能识别有误，请核对后再同步。需要精确进度时，可用本地脚本导出后选择 ',
+      impAccuracyAction: 'JSON 导入',
+      impAccuracySuffix: '。',
+      impDropTitle: '拖入或点击选择 1–5 张截图',
+      impDropHint: '自动分类 · 支持 Ctrl/Cmd + V 粘贴 · 仅在浏览器内识别，不上传',
+      impSlotBtn: '上传截图',
+      impExampleTag: '查看示例',
+      impWait: '未上传',
+      impScanning: '识别中…',
+      impErr: '未检测到目标界面，请使用全屏截图或包含标题栏的完整弹窗截图',
+      impMerge: '增量合并',
+      impReplace: '覆盖已识别项',
+      impApply: '确认同步到成就墙',
+      impClear: '清空待导入',
+      impNoneYet: '上传任意一张截图后即可预览识别结果',
+      impDiffDetected: (d) => `自动识别难度：${d}`,
+      impSlots: {
+        upgrades: { title: '1. 升级点数与难度', hint: '迷乱奇境主界面（无弹窗遮挡），同步 8×8 加点与难度' },
+        heroes: { title: '2. 已解锁英雄', hint: '悬停成就「解锁所有英雄」弹窗，自动计入 9 位初始英雄' },
+        heroes5: { title: '3. 肉山奖励英雄', hint: '悬停成就「在难度 5 木偶王或更高难度击败科里奥克奇」弹窗' },
+        antiques: { title: '4. 已打造古董', hint: '悬停成就「打造 22 件不同的古董」弹窗' },
+        souvenirs: { title: '5. 已收集纪念品', hint: '悬停成就「收集所有纪念品」弹窗' },
+      },
       resetBtn: '清空全部',
       resetConfirm: '再次点击确认清空',
       secDifficulty: '通关难度',
@@ -263,6 +289,7 @@
       totalLabel: 'Collection Progress',
       shareBtn: 'Share Image',
       shareGenerating: 'Generating…',
+      importBtn: 'Import Screenshots',
       jsonImportBtn: 'Import JSON',
       jsonTitle: 'Import Progress JSON',
       jsonSub: 'Upload or paste midway-unlocks.json exported by the local sync script — parsed 100% locally in your browser.',
@@ -279,6 +306,31 @@
       jsonErrSyntax: 'Invalid JSON syntax — please check the file content.',
       jsonErrSchema: 'Unsupported JSON schema — expected midway_ach_v1.',
       jsonErrEmpty: 'No recognized Achievement Wall progress fields found in JSON.',
+      impTitle: 'Auto-Import from Screenshots',
+      impSub: 'Use a full screenshot for difficulty and upgrades. For other achievements, you can crop to the tooltip, including its title bar. English and Chinese clients are supported.',
+      impAccuracyPrefix: 'Screenshot results may be inaccurate. For exact progress, export with the local sync script and choose ',
+      impAccuracyAction: 'Import JSON',
+      impAccuracySuffix: '.',
+      impDropTitle: 'Drop or click to select 1–5 screenshots',
+      impDropHint: 'Auto-detects type · Paste with Ctrl/Cmd + V · Processed locally in your browser',
+      impSlotBtn: 'Upload',
+      impExampleTag: 'Example',
+      impWait: 'Not uploaded',
+      impScanning: 'Analyzing…',
+      impErr: 'Target UI not detected — use a full-screen screenshot or a whole tooltip with its title bar',
+      impMerge: 'Merge',
+      impReplace: 'Replace',
+      impApply: 'Apply to Wall',
+      impClear: 'Clear',
+      impNoneYet: 'Upload any screenshot to preview detected progress',
+      impDiffDetected: (d) => `Difficulty detected: ${d}`,
+      impSlots: {
+        upgrades: { title: '1. Upgrades & Difficulty', hint: 'Main Midway screen (no tooltip open) for 8×8 upgrades & difficulty' },
+        heroes: { title: '2. Unlocked Heroes', hint: 'Hover "Unlock every hero" tooltip (9 starter heroes auto-included)' },
+        heroes5: { title: '3. Roshan Reward Heroes', hint: 'Hover "Defeat Cogliacci on 5 Puppet King..." tooltip' },
+        antiques: { title: '4. Crafted Antiques', hint: 'Hover "Build 22 different antiques" tooltip' },
+        souvenirs: { title: '5. Collected Souvenirs', hint: 'Hover "Collect every souvenir" tooltip' },
+      },
       resetBtn: 'Reset All',
       resetConfirm: 'Click again to clear',
       secDifficulty: 'Difficulty',
@@ -331,6 +383,7 @@
   const SVGS = {
     camera: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 5.2A1.4 1.4 0 0 1 3.6 3.8h1.5l.9-1.4h4l.9 1.4h1.5a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H3.6a1.4 1.4 0 0 1-1.4-1.4V5.2z"/><circle cx="8" cy="8.4" r="2.5"/></svg>',
     json: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.4 2.5C4.2 2.5 3.8 3.2 3.8 4.4v1.8c0 .8-.5 1.4-1.3 1.8.8.4 1.3 1 1.3 1.8v1.8c0 1.2.4 1.9 1.6 1.9"/><path d="M10.6 2.5c1.2 0 1.6.7 1.6 1.9v1.8c0 .8.5 1.4 1.3 1.8-.8.4-1.3 1-1.3 1.8v1.8c0 1.2-.4 1.9-1.6 1.9"/></svg>',
+    upload: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.6V2.8M5 5.6 8 2.6l3 3"/><path d="M2.5 10.5v2.2A1.3 1.3 0 0 0 3.8 14h8.4a1.3 1.3 0 0 0 1.3-1.3v-2.2"/></svg>',
     reset: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 7.5a4.8 4.8 0 1 1 1.2 3.8"/><path d="M3.2 4.3v3.2h3.2"/></svg>',
     diff: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="8,1.8 14,6.1 11.7,13.6 4.3,13.6 2,6.1"/></svg>',
     upg: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>',
@@ -410,6 +463,9 @@
     modalEl: null,
     modalBlob: null,
     modalObjUrl: '',
+    impModalEl: null,
+    impState: null,
+    impMode: 'merge',
     jsonModalEl: null,
     jsonParsed: null,
     jsonError: '',
@@ -1059,6 +1115,9 @@
                 <button type="button" class="ach-share-btn" data-ach-share>
                   ${SVGS.camera}<span>${esc(t.shareBtn)}</span>
                 </button>
+                <button type="button" class="ach-import-btn" data-ach-import>
+                  ${SVGS.upload}<span>${esc(t.importBtn)}</span>
+                </button>
                 <button type="button" class="ach-import-btn" data-ach-json-import>
                   ${SVGS.json}<span>${esc(t.jsonImportBtn)}</span>
                 </button>
@@ -1628,6 +1687,10 @@
       }
       if (ev.target.closest('[data-ach-reset]')) {
         handleResetClick();
+        return;
+      }
+      if (ev.target.closest('[data-ach-import]')) {
+        openImportModal();
         return;
       }
       if (ev.target.closest('[data-ach-json-import]')) {
@@ -2611,8 +2674,33 @@
   }
 
   /* ==========================================================================
-     JSON Progress Import Modal (100% local in-browser parsing, replace-only)
+     Screenshot Auto-Import Modal (pure client-side Canvas recognition)
      ========================================================================== */
+
+  const IMP_SLOT_ORDER = ['upgrades', 'heroes', 'heroes5', 'antiques', 'souvenirs'];
+
+  function createEmptyImpState() {
+    return {
+      difficulty: null,
+      slots: {
+        upgrades: null,
+        heroes: null,
+        heroes5: null,
+        antiques: null,
+        souvenirs: null,
+      },
+      scanning: new Map(),
+      errors: {},
+    };
+  }
+
+  function closeImportModal() {
+    state.impState = null;
+    if (state.impModalEl) {
+      state.impModalEl.classList.remove('is-open');
+      state.impModalEl.hidden = true;
+    }
+  }
 
   function calcUpgradesSpent(upgObj) {
     if (!upgObj) return 0;
@@ -2623,6 +2711,326 @@
     });
     return total;
   }
+
+  function renderImportModalBody() {
+    if (!state.impModalEl) return;
+    const t = tr();
+    const st = state.impState || createEmptyImpState();
+    const importer = window.MidwayScreenshotImport;
+    const examples = (importer && importer.EXAMPLE_URLS) || {};
+
+    state.impModalEl.setAttribute('aria-label', t.impTitle);
+    state.impModalEl.querySelector('button[data-imp-close]').setAttribute('aria-label', t.closeBtn);
+    state.impModalEl.querySelector('[data-imp-title]').textContent = t.impTitle;
+    state.impModalEl.querySelector('[data-imp-sub]').textContent = t.impSub;
+    state.impModalEl.querySelector('[data-imp-acc-prefix]').textContent = t.impAccuracyPrefix;
+    state.impModalEl.querySelector('[data-imp-acc-action]').textContent = t.impAccuracyAction;
+    state.impModalEl.querySelector('[data-imp-acc-suffix]').textContent = t.impAccuracySuffix;
+    state.impModalEl.querySelector('[data-imp-drop-title]').textContent = t.impDropTitle;
+    state.impModalEl.querySelector('[data-imp-drop-hint]').textContent = t.impDropHint;
+    state.impModalEl.querySelector('[data-imp-mode="merge"]').textContent = t.impMerge;
+    state.impModalEl.querySelector('[data-imp-mode="replace"]').textContent = t.impReplace;
+    state.impModalEl.querySelector('[data-imp-mode="merge"]').classList.toggle('is-active', state.impMode === 'merge');
+    state.impModalEl.querySelector('[data-imp-mode="replace"]').classList.toggle('is-active', state.impMode === 'replace');
+    state.impModalEl.querySelector('[data-imp-clear]').textContent = t.impClear;
+    state.impModalEl.querySelector('[data-imp-apply]').textContent = t.impApply;
+
+    const slotsEl = state.impModalEl.querySelector('[data-imp-slots]');
+    slotsEl.innerHTML = IMP_SLOT_ORDER.map((key) => {
+      const meta = t.impSlots[key];
+      const val = st.slots[key];
+      const isScan = st.scanning.has(key);
+      const err = st.errors[key];
+      let statusCls = '';
+      let statusTxt = t.impWait;
+      if (isScan) {
+        statusCls = ' is-busy';
+        statusTxt = t.impScanning;
+      } else if (err) {
+        statusCls = ' is-err';
+        statusTxt = t.impErr;
+      } else if (val) {
+        statusCls = ' is-ok';
+        if (key === 'upgrades') statusTxt = `✓ ${t.upgShortFmt(calcUpgradesSpent(val), MAX_UPGRADE_POINTS)}`;
+        else if (key === 'heroes') statusTxt = `✓ ${val.length} / ${(state.data.heroes || []).length}`;
+        else if (key === 'heroes5') statusTxt = `✓ ${val.length} / ${(state.data.heroes || []).length}`;
+        else if (key === 'antiques') statusTxt = `✓ ${val.length} / ${(state.data.antiques || []).length}`;
+        else if (key === 'souvenirs') statusTxt = `✓ ${val.length} / ${(state.data.souvenirs || []).length}`;
+      }
+      const exUrl = examples[key] || '';
+      return `<div class="ach-imp-card${val ? ' is-done' : ''}${err ? ' is-err' : ''}" data-imp-card="${key}">
+        <div class="ach-imp-card-top">
+          <strong class="ach-imp-card-title">${esc(meta.title)}</strong>
+          <span class="ach-imp-status${statusCls}">${esc(statusTxt)}</span>
+        </div>
+        <p class="ach-imp-card-hint">${esc(meta.hint)}</p>
+        ${exUrl ? `<button type="button" class="ach-imp-ex" data-imp-preview="${esc(exUrl)}" title="${esc(t.impExampleTag)}"><img src="${esc(exUrl)}" alt="${esc(meta.title)}" loading="lazy" decoding="async"><span class="ach-imp-ex-tag">${esc(t.impExampleTag)}</span></button>` : ''}
+        <button type="button" class="ach-imp-pick-btn" data-imp-pick="${key}" aria-label="${esc(meta.title + ' · ' + t.impSlotBtn)}">${SVGS.upload}<span>${esc(t.impSlotBtn)}</span></button>
+      </div>`;
+    }).join('');
+
+    // Build summary line
+    const chips = [];
+    if (st.difficulty) {
+      const di = diffInfo(st.difficulty);
+      const dTxt = di ? t.diffLevelFmt(di.level, di.name) : String(st.difficulty);
+      chips.push(`<span class="ach-imp-chip is-diff">${esc(t.impDiffDetected(dTxt))}</span>`);
+    }
+    if (st.slots.upgrades) chips.push(`<span class="ach-imp-chip">${esc(t.secUpgrades)}: ${esc(t.upgShortFmt(calcUpgradesSpent(st.slots.upgrades), MAX_UPGRADE_POINTS))}</span>`);
+    if (st.slots.heroes) chips.push(`<span class="ach-imp-chip">${esc(t.secHeroes)}: ${st.slots.heroes.length}/${state.data.heroes.length}</span>`);
+    if (st.slots.heroes5) chips.push(`<span class="ach-imp-chip is-diff">${esc(t.secHeroes5)}: ${st.slots.heroes5.length}/${state.data.heroes.length}</span>`);
+    if (st.slots.antiques) chips.push(`<span class="ach-imp-chip">${esc(t.secAntiques)}: ${st.slots.antiques.length}/${state.data.antiques.length}</span>`);
+    if (st.slots.souvenirs) chips.push(`<span class="ach-imp-chip">${esc(t.secSouvenirs)}: ${st.slots.souvenirs.length}/${state.data.souvenirs.length}</span>`);
+
+    const sumEl = state.impModalEl.querySelector('[data-imp-summary]');
+    // Files dropped without a target slot have no card of their own, so report their state here.
+    let autoNote = '';
+    if (st.scanning.has('auto')) autoNote = `<span class="ach-imp-status is-busy">${esc(t.impScanning)}</span>`;
+    else if (st.errors.auto) autoNote = `<span class="ach-imp-status is-err">${esc(t.impErr)}</span>`;
+    sumEl.innerHTML = (chips.join('') + autoNote) || `<span class="ach-imp-empty">${esc(t.impNoneYet)}</span>`;
+    const hasAny = chips.length > 0;
+    state.impModalEl.querySelector('[data-imp-apply]').disabled = !hasAny || st.scanning.size > 0;
+    state.impModalEl.querySelector('[data-imp-clear]').disabled = !hasAny && Object.keys(st.errors).length === 0;
+  }
+
+  async function processImportFiles(fileList, hintSlot) {
+    const importer = window.MidwayScreenshotImport;
+    const st = state.impState;
+    if (!importer || !state.data || !st || !fileList) return;
+    const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+    if (!files.length) return;
+
+    // Several drops or pastes may overlap. Keep the preview read-only until all finish.
+    const scanKey = hintSlot || 'auto';
+    delete st.errors[scanKey];
+    st.scanning.set(scanKey, (st.scanning.get(scanKey) || 0) + 1);
+    renderImportModalBody();
+    for (const file of files) {
+      const objUrl = URL.createObjectURL(file);
+      try {
+        const img = await loadImage(objUrl);
+        if (st !== state.impState) return;
+        if (!img) throw new Error('decode_failed');
+        const res = await importer.analyzeScreenshot(img, state.data, hintSlot || null);
+        if (st !== state.impState) return;
+        const slot = res.slot;
+        if (res.error) {
+          st.errors[slot || scanKey] = res.error;
+          continue;
+        }
+        delete st.errors[slot];
+        if (res.difficulty) st.difficulty = Math.max(st.difficulty || 0, res.difficulty);
+        if (slot === 'upgrades') {
+          st.slots.upgrades = res.upgrades;
+        } else if (Array.isArray(res[slot])) {
+          st.slots[slot] = Array.from(new Set([...(st.slots[slot] || []), ...res[slot]]));
+        }
+      } catch (_) {
+        if (st !== state.impState) return;
+        st.errors[scanKey] = 'decode_failed';
+      } finally {
+        URL.revokeObjectURL(objUrl);
+      }
+    }
+    const remaining = st.scanning.get(scanKey) - 1;
+    if (remaining) st.scanning.set(scanKey, remaining);
+    else st.scanning.delete(scanKey);
+    renderImportModalBody();
+  }
+
+  function applyImportedProgress() {
+    const st = state.impState;
+    if (!st || st.scanning.size) return;
+    const isReplace = state.impMode === 'replace';
+
+    if (st.difficulty) {
+      state.difficulty = isReplace ? st.difficulty : Math.max(state.difficulty || 0, st.difficulty);
+    }
+    if (st.slots.upgrades) {
+      UPGRADE_ROWS.forEach((row) => {
+        const next = st.slots.upgrades[row.id] || 0;
+        state.upgrades[row.id] = isReplace ? next : Math.max(state.upgrades[row.id] || 0, next);
+      });
+    }
+    if (st.slots.heroes) {
+      if (isReplace) state.lit.heroes.clear();
+      st.slots.heroes.forEach((id) => state.lit.heroes.add(id));
+    }
+    if (st.slots.heroes5) {
+      if (isReplace) state.lit.heroes5.clear();
+      st.slots.heroes5.forEach((id) => state.lit.heroes5.add(id));
+    }
+    // A Roshan Reward still implies an unlocked hero when replacing just the hero list.
+    state.lit.heroes5.forEach((id) => state.lit.heroes.add(id));
+    if (st.slots.antiques) {
+      if (isReplace) state.lit.antiques.clear();
+      st.slots.antiques.forEach((id) => state.lit.antiques.add(id));
+    }
+    if (st.slots.souvenirs) {
+      if (isReplace) state.lit.souvenirs.clear();
+      st.slots.souvenirs.forEach((id) => state.lit.souvenirs.add(id));
+    }
+
+    saveProgress();
+    syncWallBadgesDom();
+    updateProgressDom();
+    if (state.resetArmed) disarmReset();
+    closeImportModal();
+  }
+
+  function ensureImportModal() {
+    if (state.impModalEl) return state.impModalEl;
+    const el = document.createElement('div');
+    el.className = 'ach-modal ach-imp-modal';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `
+      <div class="ach-modal-backdrop" data-imp-close></div>
+      <div class="ach-modal-dialog ach-imp-dialog">
+        <div class="ach-modal-head">
+          <div>
+            <h3 class="ach-modal-title" data-imp-title></h3>
+            <p class="ach-modal-hint" data-imp-sub></p>
+          </div>
+          <button type="button" class="ach-modal-close" data-imp-close aria-label="Close">${SVGS.close}</button>
+        </div>
+        <div class="ach-imp-body">
+          <div class="ach-imp-notice" role="note">
+            <span data-imp-acc-prefix></span><button type="button" class="ach-imp-notice-link" data-imp-switch-json data-imp-acc-action></button><span data-imp-acc-suffix></span>
+          </div>
+          <button type="button" class="ach-imp-drop" data-imp-drop>
+            <span class="ach-imp-drop-ico">${SVGS.upload}</span>
+            <strong data-imp-drop-title></strong>
+            <span class="ach-imp-drop-hint" data-imp-drop-hint></span>
+          </button>
+          <input type="file" accept="image/*" multiple hidden data-imp-file-input>
+          <div class="ach-imp-slots" data-imp-slots></div>
+        </div>
+        <div class="ach-imp-preview" data-imp-lightbox hidden>
+          <img data-imp-lightbox-img alt="">
+        </div>
+        <div class="ach-modal-foot ach-imp-foot">
+          <div class="ach-imp-summary" data-imp-summary aria-live="polite"></div>
+          <div class="ach-imp-actions">
+            <div class="ach-imp-mode-seg" role="group">
+              <button type="button" class="ach-imp-mode-btn is-active" data-imp-mode="merge"></button>
+              <button type="button" class="ach-imp-mode-btn" data-imp-mode="replace"></button>
+            </div>
+            <button type="button" class="ach-btn-secondary" data-imp-clear></button>
+            <button type="button" class="ach-btn-primary" data-imp-apply disabled></button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+
+    const fileInput = el.querySelector('[data-imp-file-input]');
+    let activeHintSlot = null;
+    fileInput.addEventListener('change', () => {
+      const files = fileInput.files;
+      const hint = activeHintSlot;
+      activeHintSlot = null;
+      if (files && files.length) processImportFiles(files, hint);
+      fileInput.value = '';
+    });
+
+    const drop = el.querySelector('[data-imp-drop]');
+    drop.addEventListener('click', () => { activeHintSlot = null; fileInput.click(); });
+    drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('is-over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+    drop.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      drop.classList.remove('is-over');
+      if (ev.dataTransfer && ev.dataTransfer.files) processImportFiles(ev.dataTransfer.files, null);
+    });
+
+    el.addEventListener('click', (ev) => {
+      if (ev.target.closest('[data-imp-close]')) {
+        closeImportModal();
+        return;
+      }
+      if (ev.target.closest('[data-imp-switch-json]')) {
+        closeImportModal();
+        openJsonImportModal();
+        return;
+      }
+      const lb = el.querySelector('[data-imp-lightbox]');
+      if (ev.target.closest('[data-imp-lightbox]')) {
+        lb.hidden = true;
+        return;
+      }
+      const prevBtn = ev.target.closest('[data-imp-preview]');
+      if (prevBtn) {
+        lb.querySelector('[data-imp-lightbox-img]').src = prevBtn.dataset.impPreview;
+        lb.hidden = false;
+        return;
+      }
+      const pickBtn = ev.target.closest('[data-imp-pick]');
+      if (pickBtn) {
+        activeHintSlot = pickBtn.dataset.impPick;
+        fileInput.click();
+        return;
+      }
+      const modeBtn = ev.target.closest('[data-imp-mode]');
+      if (modeBtn) {
+        state.impMode = modeBtn.dataset.impMode;
+        renderImportModalBody();
+        return;
+      }
+      if (ev.target.closest('[data-imp-clear]')) {
+        state.impState = createEmptyImpState();
+        renderImportModalBody();
+        return;
+      }
+      if (ev.target.closest('[data-imp-apply]')) {
+        applyImportedProgress();
+      }
+    });
+
+    document.addEventListener('paste', (ev) => {
+      if (!state.impModalEl || state.impModalEl.hidden) return;
+      const items = ev.clipboardData && ev.clipboardData.items;
+      if (!items) return;
+      const imgs = [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          const f = it.getAsFile();
+          if (f) imgs.push(f);
+        }
+      }
+      if (imgs.length) {
+        ev.preventDefault();
+        processImportFiles(imgs, null);
+      }
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && state.impModalEl && !state.impModalEl.hidden) {
+        const lb = state.impModalEl.querySelector('[data-imp-lightbox]');
+        if (lb && !lb.hidden) lb.hidden = true;
+        else closeImportModal();
+      }
+    });
+
+    state.impModalEl = el;
+    return el;
+  }
+
+  function openImportModal() {
+    hideAchPop();
+    state.impState = createEmptyImpState();
+    state.impMode = 'merge';
+    const modal = ensureImportModal();
+    modal.querySelector('[data-imp-lightbox]').hidden = true;
+    modal.querySelector('.ach-imp-body').scrollTop = 0;
+    renderImportModalBody();
+    modal.hidden = false;
+    requestAnimationFrame(() => modal.classList.add('is-open'));
+  }
+
+  /* ==========================================================================
+     JSON Progress Import Modal (100% local in-browser parsing, replace-only)
+     ========================================================================== */
 
   const SYNC_TOOL_URLS = {
     zh: 'https://github.com/highestop/dota2-midway-of-madness/blob/main/tools/sync-midway-unlocks/README-CN.md',
