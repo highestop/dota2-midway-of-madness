@@ -11,7 +11,7 @@ Read the user's real **Midway of Madness** progress (cleared difficulty, 8×8 up
 
 ## When to Use
 
-- The user wants to sync or refresh their Achievement Wall progress from Steam without taking in-game screenshots.
+- The user wants to sync or refresh their Achievement Wall progress from local Steam into the web site.
 - The user asks how to export Midway of Madness unlock data locally or import JSON into the web site.
 
 ## Pre-Flight Checks

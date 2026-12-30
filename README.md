@@ -18,7 +18,7 @@ Free · No sign-up · Runs in your browser · English and Chinese
 
 | Tab | Use it to |
 | --- | --- |
-| 🏆 [Trophies](https://highestop.github.io/dota2-midway-of-madness/#tab=achievements) | Record your progress, import it from screenshots, and share it |
+| 🏆 [Trophies](https://highestop.github.io/dota2-midway-of-madness/#tab=achievements) | Record your progress, import it from JSON, and share it |
 | 👤 [Heroes](https://highestop.github.io/dota2-midway-of-madness/#tab=heroes) | See all skills of `31` heroes, what the mode changed, and which items they can use |
 | 🎟️ [Souvenirs](https://highestop.github.io/dota2-midway-of-madness/#tab=souvenirs) | Browse `184` Souvenirs by hero |
 | 🏺 [Antiques](https://highestop.github.io/dota2-midway-of-madness/#tab=antiques) | Check the recipe, cost, and effects of `31` Antiques |
@@ -36,21 +36,21 @@ Click a badge to light it up, and click again to undo. Heroes have one extra sta
 
 <table>
 <tr>
-<th width="50%">📥 Import Screenshots</th>
+<th width="50%">📥 Import JSON</th>
 <th width="50%">📤 Share Image</th>
 </tr>
 <tr>
-<td valign="top"><img src="./docs/en/import.webp" alt="Import dialog showing progress detected from sample screenshots"></td>
+<td valign="top"><img src="./docs/en/import.webp" alt="Import JSON dialog showing parsed progress preview"></td>
 <td valign="top"><img src="./docs/en/share.webp" alt="Share dialog with a generated Achievement Wall image"></td>
 </tr>
 <tr>
-<td valign="top">Drop or paste your in-game screenshots, check the detected progress, then click <b>Apply to Wall</b>. Add more later with <b>Merge</b>.</td>
+<td valign="top">Drop, select, or paste a <code>midway_ach_v1</code> JSON file exported by the local read-only Steam sync script, check the preview, then click <b>Replace &amp; Import</b>.</td>
 <td valign="top">Turn the whole wall into one PNG to download or copy.</td>
 </tr>
 </table>
 
 > [!NOTE]
-> Progress is saved only in your browser, and neither screenshots nor JSON files are uploaded. You can also import a `midway_ach_v1` JSON file via **Import JSON** using the bundled read-only local Steam sync script ([tools/sync-midway-unlocks](./tools/sync-midway-unlocks/README.md)) and companion agent skill ([.agents/skills/sync-midway-unlocks/SKILL.md](./.agents/skills/sync-midway-unlocks/SKILL.md)).
+> Progress is saved only in your browser, and imported JSON is parsed 100% locally without uploading anything. To export your real progress directly from a locally signed-in Steam client, see the read-only sync script ([tools/sync-midway-unlocks](./tools/sync-midway-unlocks/README.md)) and companion agent skill ([.agents/skills/sync-midway-unlocks/SKILL.md](./.agents/skills/sync-midway-unlocks/SKILL.md)).
 
 ## Look Things Up
 
