@@ -196,22 +196,25 @@
       importBtn: '截图导入识别',
       jsonImportBtn: '导入 JSON',
       jsonTitle: 'JSON 导入成就',
-      jsonSub: '上传或粘贴本地同步脚本导出的 midway-unlocks.json，所有解析均在本地浏览器完成，不上传服务器。',
+      jsonSub: '上传或粘贴本地同步脚本导出的 midway-unlocks.json，纯本地浏览器解析，不上传服务器。',
       jsonDropTitle: '拖入或点击选择 JSON 文件',
       jsonDropHint: '支持 .json 文件 · 支持直接粘贴（Ctrl/Cmd + V）· 纯本地解析',
       jsonPlaceholder: '也可直接在此粘贴 midway-unlocks.json 内容…',
       jsonTipPrefix: '需要自动导出本地 Steam 进度？查看 ',
       jsonTipLink: 'Steam 只读同步脚本',
+      jsonOverwriteNote: '注意：JSON 导入仅支持全部覆盖，会替换当前成就墙进度',
       jsonNoneYet: '选择或粘贴 JSON 后即可预览将导入的进度',
       jsonDiffLabel: (d) => `通关难度：${d}`,
-      jsonReplace: '覆盖当前进度',
-      jsonApply: '确认导入',
+      jsonApply: '覆盖导入',
       jsonClear: '清空',
       jsonErrSyntax: 'JSON 格式无效，请检查文件内容是否完整',
       jsonErrSchema: '不支持的 JSON 格式版本，仅支持 midway_ach_v1',
       jsonErrEmpty: '未在 JSON 中找到可导入的成就进度字段',
       impTitle: '截图自动导入成就',
       impSub: '请上传游戏内「迷乱奇境」全屏截图，成就弹窗也可以只截弹窗本身（需包含标题栏），中英文客户端均支持。可一次拖入多张或按 Ctrl/Cmd + V 直接粘贴，系统会自动识别分类并提取左上角通关难度。',
+      impAccuracyPrefix: '提示：截图识别不保证 100% 准确，如需精确同步请使用本地同步脚本导出后改用 ',
+      impAccuracyAction: 'JSON 导入',
+      impAccuracySuffix: '。',
       impDropTitle: '拖入或点击选择 1–5 张截图',
       impDropHint: '支持自动识别截图类型 · 支持 Ctrl/Cmd + V 直接粘贴 · 全程本地浏览器处理，不上传服务器',
       impSlotBtn: '上传截图',
@@ -295,16 +298,19 @@
       jsonPlaceholder: 'Or paste midway-unlocks.json content directly here…',
       jsonTipPrefix: 'Need to export your local Steam progress? See ',
       jsonTipLink: 'Read-only Steam Sync Script',
+      jsonOverwriteNote: 'Note: JSON import replaces all current Achievement Wall progress.',
       jsonNoneYet: 'Select or paste a JSON file to preview detected progress',
       jsonDiffLabel: (d) => `Difficulty: ${d}`,
-      jsonReplace: 'Replace',
-      jsonApply: 'Apply to Wall',
+      jsonApply: 'Replace & Import',
       jsonClear: 'Clear',
       jsonErrSyntax: 'Invalid JSON syntax — please check the file content.',
       jsonErrSchema: 'Unsupported JSON schema — expected midway_ach_v1.',
       jsonErrEmpty: 'No recognized Achievement Wall progress fields found in JSON.',
       impTitle: 'Auto-Import from Screenshots',
       impSub: 'Upload full-screen Midway of Madness screenshots, or crop achievement tooltips with their title bar included (works in both EN & ZH clients). Drop multiple files at once or press Ctrl/Cmd + V to paste — difficulty is detected automatically.',
+      impAccuracyPrefix: 'Note: Screenshot recognition is not guaranteed to be 100% accurate. For exact progress, export via the sync script and use ',
+      impAccuracyAction: 'Import JSON',
+      impAccuracySuffix: '.',
       impDropTitle: 'Drop or click to select 1–5 screenshots',
       impDropHint: 'Auto-detects screenshot type · Supports Ctrl/Cmd + V paste · 100% local in-browser processing',
       impSlotBtn: 'Upload',
@@ -463,7 +469,6 @@
     jsonModalEl: null,
     jsonParsed: null,
     jsonError: '',
-    jsonMode: 'merge',
     lastRenderedLang: null,
     built: false,
     relations: null,
@@ -2715,6 +2720,9 @@
 
     state.impModalEl.querySelector('[data-imp-title]').textContent = t.impTitle;
     state.impModalEl.querySelector('[data-imp-sub]').textContent = t.impSub;
+    state.impModalEl.querySelector('[data-imp-acc-prefix]').textContent = t.impAccuracyPrefix;
+    state.impModalEl.querySelector('[data-imp-acc-action]').textContent = t.impAccuracyAction;
+    state.impModalEl.querySelector('[data-imp-acc-suffix]').textContent = t.impAccuracySuffix;
     state.impModalEl.querySelector('[data-imp-drop-title]').textContent = t.impDropTitle;
     state.impModalEl.querySelector('[data-imp-drop-hint]').textContent = t.impDropHint;
     state.impModalEl.querySelector('[data-imp-mode="merge"]').textContent = t.impMerge;
@@ -2893,6 +2901,9 @@
           <button type="button" class="ach-modal-close" data-imp-close aria-label="Close">${SVGS.close}</button>
         </div>
         <div class="ach-imp-body">
+          <div class="ach-imp-notice" role="note">
+            <span data-imp-acc-prefix></span><button type="button" class="ach-imp-notice-link" data-imp-switch-json data-imp-acc-action></button><span data-imp-acc-suffix></span>
+          </div>
           <div class="ach-imp-drop" data-imp-drop tabindex="0">
             <span class="ach-imp-drop-ico">${SVGS.upload}</span>
             <strong data-imp-drop-title></strong>
@@ -2941,6 +2952,11 @@
     el.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-imp-close]')) {
         closeImportModal();
+        return;
+      }
+      if (ev.target.closest('[data-imp-switch-json]')) {
+        closeImportModal();
+        openJsonImportModal();
         return;
       }
       const lb = el.querySelector('[data-imp-lightbox]');
@@ -3093,41 +3109,32 @@
     return { ok: true, data: res };
   }
 
-  function applyParsedProgressJson(parsedData, mode) {
-    const isReplace = mode === 'replace';
+  function applyParsedProgressJson(parsedData) {
+    state.difficulty = parsedData.hasDifficulty ? parsedData.difficulty : 0;
+    UPGRADE_ROWS.forEach((row) => {
+      state.upgrades[row.id] = (parsedData.upgrades && Object.prototype.hasOwnProperty.call(parsedData.upgrades, row.id))
+        ? parsedData.upgrades[row.id]
+        : 0;
+    });
 
-    if (parsedData.hasDifficulty) {
-      state.difficulty = isReplace
-        ? parsedData.difficulty
-        : Math.max(state.difficulty || 0, parsedData.difficulty);
-    }
-    if (parsedData.upgrades) {
-      UPGRADE_ROWS.forEach((row) => {
-        if (Object.prototype.hasOwnProperty.call(parsedData.upgrades, row.id)) {
-          const next = parsedData.upgrades[row.id];
-          state.upgrades[row.id] = isReplace ? next : Math.max(state.upgrades[row.id] || 0, next);
-        } else if (isReplace) {
-          state.upgrades[row.id] = 0;
-        }
-      });
-    }
+    state.lit.heroes.clear();
+    state.lit.heroes5.clear();
+    state.lit.antiques.clear();
+    state.lit.souvenirs.clear();
+
     if (parsedData.heroes) {
-      if (isReplace) state.lit.heroes.clear();
       parsedData.heroes.forEach((id) => state.lit.heroes.add(id));
     }
     if (parsedData.heroes5) {
-      if (isReplace) state.lit.heroes5.clear();
       parsedData.heroes5.forEach((id) => {
         state.lit.heroes5.add(id);
         state.lit.heroes.add(id);
       });
     }
     if (parsedData.antiques) {
-      if (isReplace) state.lit.antiques.clear();
       parsedData.antiques.forEach((id) => state.lit.antiques.add(id));
     }
     if (parsedData.souvenirs) {
-      if (isReplace) state.lit.souvenirs.clear();
       parsedData.souvenirs.forEach((id) => state.lit.souvenirs.add(id));
     }
 
@@ -3139,12 +3146,12 @@
     if (state.resetArmed) disarmReset();
   }
 
-  function importProgressJson(input, mode = 'replace', data) {
+  function importProgressJson(input, data) {
     const d = data || state.data;
     if (!state.loadedFromStorage && d) loadProgress(d);
     const parsed = parseProgressJson(input, d);
     if (!parsed.ok) return parsed;
-    applyParsedProgressJson(parsed.data, mode === 'merge' ? 'merge' : 'replace');
+    applyParsedProgressJson(parsed.data);
     return { ok: true, counts: getCounts() };
   }
 
@@ -3169,10 +3176,7 @@
     const tipLink = el.querySelector('[data-json-tip-link]');
     tipLink.textContent = t.jsonTipLink;
     tipLink.href = SYNC_TOOL_URLS[state.lang] || SYNC_TOOL_URLS.en;
-    el.querySelector('[data-json-mode="merge"]').textContent = t.impMerge;
-    el.querySelector('[data-json-mode="replace"]').textContent = t.jsonReplace;
-    el.querySelector('[data-json-mode="merge"]').classList.toggle('is-active', state.jsonMode === 'merge');
-    el.querySelector('[data-json-mode="replace"]').classList.toggle('is-active', state.jsonMode === 'replace');
+    el.querySelector('[data-json-overwrite-note]').textContent = t.jsonOverwriteNote;
     el.querySelector('[data-json-clear]').textContent = t.jsonClear;
     el.querySelector('[data-json-apply]').textContent = t.jsonApply;
 
@@ -3280,10 +3284,7 @@
         <div class="ach-modal-foot ach-imp-foot">
           <div class="ach-imp-summary" data-json-summary></div>
           <div class="ach-imp-actions">
-            <div class="ach-imp-mode-seg" role="group">
-              <button type="button" class="ach-imp-mode-btn is-active" data-json-mode="merge"></button>
-              <button type="button" class="ach-imp-mode-btn" data-json-mode="replace"></button>
-            </div>
+            <span class="ach-json-overwrite-note" data-json-overwrite-note></span>
             <button type="button" class="ach-btn-secondary" data-json-clear></button>
             <button type="button" class="ach-btn-primary" data-json-apply disabled></button>
           </div>
@@ -3324,19 +3325,13 @@
         closeJsonImportModal();
         return;
       }
-      const modeBtn = ev.target.closest('[data-json-mode]');
-      if (modeBtn) {
-        state.jsonMode = modeBtn.dataset.jsonMode;
-        renderJsonImportModalBody();
-        return;
-      }
       if (ev.target.closest('[data-json-clear]')) {
         updateJsonImportText('');
         return;
       }
       if (ev.target.closest('[data-json-apply]')) {
         if (!state.jsonParsed) return;
-        applyParsedProgressJson(state.jsonParsed, state.jsonMode);
+        applyParsedProgressJson(state.jsonParsed);
         closeJsonImportModal();
       }
     });
