@@ -28,10 +28,10 @@ Run the bundled zero-dependency Python 3 script from the repository root:
 
 ```bash
 # Write clean JSON to a temporary or user-chosen path
-python3 tools/midway-steam-sync/sync_midway_unlocks.py --out /tmp/midway-unlocks.json
+python3 tools/sync-midway-unlocks/sync-midway-unlocks.py --out /tmp/midway-unlocks.json
 
-# Or copy directly to clipboard on macOS / Windows for instant paste in the web UI
-python3 tools/midway-steam-sync/sync_midway_unlocks.py --out /tmp/midway-unlocks.json --copy
+# Or copy directly to clipboard for instant paste in the web UI
+python3 tools/sync-midway-unlocks/sync-midway-unlocks.py --out /tmp/midway-unlocks.json --copy
 ```
 
 Useful flags:

@@ -3015,7 +3015,10 @@
   }
 
 
-  const SYNC_TOOL_URL = 'https://github.com/highestop/dota2-midway-of-madness/tree/main/tools/midway-steam-sync';
+  const SYNC_TOOL_URLS = {
+    zh: 'https://github.com/highestop/dota2-midway-of-madness/blob/main/tools/sync-midway-unlocks/README-CN.md',
+    en: 'https://github.com/highestop/dota2-midway-of-madness/blob/main/tools/sync-midway-unlocks/README.md',
+  };
 
   function parseProgressJson(input, data) {
     const d = data || state.data || { heroes: [], souvenirs: [], antiques: [] };
@@ -3163,7 +3166,9 @@
     el.querySelector('[data-json-drop-hint]').textContent = t.jsonDropHint;
     el.querySelector('[data-json-input]').placeholder = t.jsonPlaceholder;
     el.querySelector('[data-json-tip-prefix]').textContent = t.jsonTipPrefix;
-    el.querySelector('[data-json-tip-link]').textContent = t.jsonTipLink;
+    const tipLink = el.querySelector('[data-json-tip-link]');
+    tipLink.textContent = t.jsonTipLink;
+    tipLink.href = SYNC_TOOL_URLS[state.lang] || SYNC_TOOL_URLS.en;
     el.querySelector('[data-json-mode="merge"]').textContent = t.impMerge;
     el.querySelector('[data-json-mode="replace"]').textContent = t.jsonReplace;
     el.querySelector('[data-json-mode="merge"]').classList.toggle('is-active', state.jsonMode === 'merge');
@@ -3270,7 +3275,7 @@
           </div>
           <textarea class="ach-json-input" data-json-input rows="6" spellcheck="false"></textarea>
           <p class="ach-json-error" data-json-error hidden></p>
-          <p class="ach-json-tip"><span data-json-tip-prefix></span><a href="${SYNC_TOOL_URL}" target="_blank" rel="noopener noreferrer" data-json-tip-link></a></p>
+          <p class="ach-json-tip"><span data-json-tip-prefix></span><a href="${SYNC_TOOL_URLS.en}" target="_blank" rel="noopener noreferrer" data-json-tip-link></a></p>
         </div>
         <div class="ach-modal-foot ach-imp-foot">
           <div class="ach-imp-summary" data-json-summary></div>

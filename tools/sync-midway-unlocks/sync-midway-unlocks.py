@@ -26,6 +26,8 @@ import datetime as dt
 import json
 import os
 import platform
+import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -658,23 +660,78 @@ def calc_upgrade_points(upgrades: dict[str, int]) -> int:
 
 # --- Local Steamworks IPC bridge ---
 
-def default_steam_api_candidates() -> list[Path]:
+def parse_libraryfolders_vdf(vdf_text: str) -> list[Path]:
+    """Extract Steam library root paths from Steam's libraryfolders.vdf (read-only)."""
+    paths: list[Path] = []
+    for match in re.finditer(r'"path"\s+"([^"]+)"', vdf_text):
+        raw = match.group(1).replace("\\\\", "\\")
+        if raw:
+            paths.append(Path(raw))
+    return paths
+
+
+def default_steam_roots() -> list[Path]:
     home = Path.home()
     sys_name = platform.system()
     if sys_name == "Darwin":
-        return [
-            home
-            / "Library/Application Support/Steam/steamapps/common/dota 2 beta/game/bin/osx64/libsteam_api.dylib",
-        ]
+        return [home / "Library/Application Support/Steam"]
     if sys_name == "Windows":
-        return [
-            Path(r"C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\bin\win64\steam_api64.dll"),
-            Path(r"D:\SteamLibrary\steamapps\common\dota 2 beta\game\bin\win64\steam_api64.dll"),
+        roots = [
+            Path(r"C:\Program Files (x86)\Steam"),
+            Path(r"C:\Program Files\Steam"),
         ]
+        try:
+            import winreg  # type: ignore[import-not-found]
+
+            for key_path in (r"Software\Valve\Steam", r"SOFTWARE\WOW6432Node\Valve\Steam"):
+                for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+                    try:
+                        with winreg.OpenKey(hive, key_path) as k:
+                            val, _ = winreg.QueryValueEx(k, "SteamPath")
+                            if isinstance(val, str) and val:
+                                roots.insert(0, Path(val))
+                    except OSError:
+                        pass
+        except ImportError:
+            pass
+        return roots
     return [
-        home / ".local/share/Steam/steamapps/common/dota 2 beta/game/bin/linuxsteamrt64/libsteam_api.so",
-        home / ".steam/steam/steamapps/common/dota 2 beta/game/bin/linuxsteamrt64/libsteam_api.so",
+        home / ".local/share/Steam",
+        home / ".steam/steam",
+        home / ".var/app/com.valvesoftware.Steam/.local/share/Steam",
     ]
+
+
+def steam_api_rel_path() -> Path:
+    sys_name = platform.system()
+    if sys_name == "Darwin":
+        return Path("steamapps/common/dota 2 beta/game/bin/osx64/libsteam_api.dylib")
+    if sys_name == "Windows":
+        return Path("steamapps/common/dota 2 beta/game/bin/win64/steam_api64.dll")
+    return Path("steamapps/common/dota 2 beta/game/bin/linuxsteamrt64/libsteam_api.so")
+
+
+def default_steam_api_candidates() -> list[Path]:
+    rel = steam_api_rel_path()
+    candidates: list[Path] = []
+    seen: set[str] = set()
+
+    def add(p: Path) -> None:
+        key = str(p)
+        if key not in seen:
+            seen.add(key)
+            candidates.append(p)
+
+    for root in default_steam_roots():
+        add(root / rel)
+        vdf = root / "steamapps/libraryfolders.vdf"
+        if vdf.exists():
+            try:
+                for lib_root in parse_libraryfolders_vdf(vdf.read_text(encoding="utf-8", errors="replace")):
+                    add(lib_root / rel)
+            except OSError:
+                pass
+    return candidates
 
 
 def find_steam_api(custom_path: str | None) -> Path:
@@ -713,6 +770,10 @@ class SteamGameCoordinatorBridge:
     """Thin ctypes wrapper over Valve's local libsteam_api SteamGameCoordinator001 interface."""
 
     def __init__(self, steam_api_path: Path):
+        if struct.calcsize("P") != 8:
+            raise RuntimeError(
+                "64-bit Python is required to load Dota 2's 64-bit Steamworks library (libsteam_api)."
+            )
         self.lib = ctypes.CDLL(str(steam_api_path))
         self._initialized = False
 
@@ -754,6 +815,11 @@ class SteamGameCoordinatorBridge:
     def init(self) -> int:
         os.environ["SteamAppId"] = str(DOTA2_APPID)
         os.environ["SteamGameId"] = str(DOTA2_APPID)
+        if platform.system() == "Windows":
+            kernel32 = getattr(ctypes, "windll", None)
+            if kernel32 is not None:
+                kernel32.kernel32.SetEnvironmentVariableW("SteamAppId", str(DOTA2_APPID))
+                kernel32.kernel32.SetEnvironmentVariableW("SteamGameId", str(DOTA2_APPID))
 
         err_buf = ctypes.create_string_buffer(1024)
         res = self.lib.SteamAPI_InitFlat(err_buf)
@@ -925,12 +991,17 @@ def fetch_from_local_steam(
 
 
 def copy_to_clipboard(text: str) -> None:
-    if platform.system() == "Darwin":
+    sys_name = platform.system()
+    if sys_name == "Darwin":
         subprocess.run(["pbcopy"], input=text, text=True, check=True)
-    elif platform.system() == "Windows":
+    elif sys_name == "Windows":
         subprocess.run(["clip"], input=text, text=True, check=True)
     else:
-        raise RuntimeError("--copy is currently supported on macOS and Windows.")
+        for cmd in (["wl-copy"], ["xclip", "-selection", "clipboard"], ["xsel", "--clipboard", "--input"]):
+            if shutil.which(cmd[0]):
+                subprocess.run(cmd, input=text, text=True, check=True)
+                return
+        raise RuntimeError("--copy on Linux requires wl-copy, xclip, or xsel.")
 
 
 def run_self_test() -> int:
@@ -995,6 +1066,10 @@ def run_self_test() -> int:
     ]
     assert converted["antiques"] == ["item_dc_fairy_trinket", "item_pelt_of_the_old_wolf"]
     assert "steamID64" not in converted and "accountId" not in converted
+
+    vdf_sample = '"libraryfolders" { "0" { "path" "/Games/Steam" } "1" { "path" "D:\\\\SteamLibrary" } }'
+    parsed_libs = parse_libraryfolders_vdf(vdf_sample)
+    assert len(parsed_libs) == 2 and str(parsed_libs[0]) == "/Games/Steam"
 
     print("Self-test passed (184 souvenirs, 31 antiques, 31 heroes, 64 upgrade nodes verified).")
     return 0
