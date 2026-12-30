@@ -18,7 +18,7 @@
 
 | 页面 | 用途 |
 | --- | --- |
-| 🏆 [成就墙](https://highestop.github.io/dota2-midway-of-madness/#tab=achievements) | 记录进度，从游戏截图导入，生成图片分享 |
+| 🏆 [成就墙](https://highestop.github.io/dota2-midway-of-madness/#tab=achievements) | 记录进度，支持 JSON 一键导入，生成图片分享 |
 | 👤 [英雄](https://highestop.github.io/dota2-midway-of-madness/#tab=heroes) | 查看 `31` 位英雄的全部技能、奇境改动和可用物品 |
 | 🎟️ [纪念品](https://highestop.github.io/dota2-midway-of-madness/#tab=souvenirs) | 按英雄浏览 `184` 个纪念品 |
 | 🏺 [古董](https://highestop.github.io/dota2-midway-of-madness/#tab=antiques) | 查看 `31` 件古董的配方、总价和效果 |
@@ -36,21 +36,21 @@
 
 <table>
 <tr>
-<th width="50%">📥 截图导入识别</th>
+<th width="50%">📥 导入 JSON</th>
 <th width="50%">📤 生成分享图</th>
 </tr>
 <tr>
-<td valign="top"><img src="./docs/zh/import.webp" alt="导入弹窗，显示从示例截图中识别出的进度"></td>
+<td valign="top"><img src="./docs/zh/import.webp" alt="导入 JSON 弹窗，显示解析出的进度汇总"></td>
 <td valign="top"><img src="./docs/zh/share.webp" alt="分享弹窗，显示生成的成就墙图片"></td>
 </tr>
 <tr>
-<td valign="top">拖入或粘贴游戏截图，核对识别结果，再点「确认同步到成就墙」。以后有新进度，用「增量合并」追加即可。</td>
+<td valign="top">拖入、选择或粘贴同步脚本导出的 <code>midway_ach_v1</code> JSON 文件，核对预览汇总后点「<b>覆盖导入</b>」即可一键同步。</td>
 <td valign="top">把整面成就墙生成一张 PNG，可下载或复制。</td>
 </tr>
 </table>
 
 > [!NOTE]
-> 进度只保存在你的浏览器里，截图和 JSON 都只在本地解析，不会上传。除了截图识别，也可以点「导入 JSON」直接导入 `midway_ach_v1` 文件，配合内置的本地 Steam 只读同步脚本（[tools/sync-midway-unlocks](./tools/sync-midway-unlocks/README-CN.md)）和配套 Agent Skill（[.agents/skills/sync-midway-unlocks/SKILL.md](./.agents/skills/sync-midway-unlocks/SKILL.md)）一键导出完整进度。
+> 进度只保存在你的浏览器里，导入的 JSON 只在本地解析，不会上传。如需直接从本机已登录的 Steam 客户端导出真实进度，可使用内置的只读同步脚本（[tools/sync-midway-unlocks](./tools/sync-midway-unlocks/README-CN.md)）或配套 Agent Skill（[.agents/skills/sync-midway-unlocks/SKILL.md](./.agents/skills/sync-midway-unlocks/SKILL.md)）。
 
 ## 查资料
 
