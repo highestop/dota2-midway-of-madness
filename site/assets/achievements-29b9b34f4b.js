@@ -222,8 +222,6 @@
       impWait: '未上传',
       impScanning: '识别中…',
       impErr: '未检测到目标界面，请使用全屏截图或包含标题栏的完整弹窗截图',
-      impMerge: '增量合并',
-      impReplace: '覆盖已识别项',
       impApply: '确认同步到成就墙',
       impClear: '清空待导入',
       impNoneYet: '上传任意一张截图后即可预览识别结果',
@@ -318,8 +316,6 @@
       impWait: 'Not uploaded',
       impScanning: 'Analyzing…',
       impErr: 'Target UI not detected — use a full-screen screenshot or a whole tooltip with its title bar',
-      impMerge: 'Merge',
-      impReplace: 'Replace',
       impApply: 'Apply to Wall',
       impClear: 'Clear',
       impNoneYet: 'Upload any screenshot to preview detected progress',
@@ -465,7 +461,6 @@
     modalObjUrl: '',
     impModalEl: null,
     impState: null,
-    impMode: 'merge',
     jsonModalEl: null,
     jsonParsed: null,
     jsonError: '',
@@ -2728,10 +2723,6 @@
     state.impModalEl.querySelector('[data-imp-acc-suffix]').textContent = t.impAccuracySuffix;
     state.impModalEl.querySelector('[data-imp-drop-title]').textContent = t.impDropTitle;
     state.impModalEl.querySelector('[data-imp-drop-hint]').textContent = t.impDropHint;
-    state.impModalEl.querySelector('[data-imp-mode="merge"]').textContent = t.impMerge;
-    state.impModalEl.querySelector('[data-imp-mode="replace"]').textContent = t.impReplace;
-    state.impModalEl.querySelector('[data-imp-mode="merge"]').classList.toggle('is-active', state.impMode === 'merge');
-    state.impModalEl.querySelector('[data-imp-mode="replace"]').classList.toggle('is-active', state.impMode === 'replace');
     state.impModalEl.querySelector('[data-imp-clear]').textContent = t.impClear;
     state.impModalEl.querySelector('[data-imp-apply]').textContent = t.impApply;
 
@@ -2841,33 +2832,31 @@
   function applyImportedProgress() {
     const st = state.impState;
     if (!st || st.scanning.size) return;
-    const isReplace = state.impMode === 'replace';
 
     if (st.difficulty) {
-      state.difficulty = isReplace ? st.difficulty : Math.max(state.difficulty || 0, st.difficulty);
+      state.difficulty = st.difficulty;
     }
     if (st.slots.upgrades) {
       UPGRADE_ROWS.forEach((row) => {
-        const next = st.slots.upgrades[row.id] || 0;
-        state.upgrades[row.id] = isReplace ? next : Math.max(state.upgrades[row.id] || 0, next);
+        state.upgrades[row.id] = st.slots.upgrades[row.id] || 0;
       });
     }
     if (st.slots.heroes) {
-      if (isReplace) state.lit.heroes.clear();
+      state.lit.heroes.clear();
       st.slots.heroes.forEach((id) => state.lit.heroes.add(id));
     }
     if (st.slots.heroes5) {
-      if (isReplace) state.lit.heroes5.clear();
+      state.lit.heroes5.clear();
       st.slots.heroes5.forEach((id) => state.lit.heroes5.add(id));
     }
     // A Roshan Reward still implies an unlocked hero when replacing just the hero list.
     state.lit.heroes5.forEach((id) => state.lit.heroes.add(id));
     if (st.slots.antiques) {
-      if (isReplace) state.lit.antiques.clear();
+      state.lit.antiques.clear();
       st.slots.antiques.forEach((id) => state.lit.antiques.add(id));
     }
     if (st.slots.souvenirs) {
-      if (isReplace) state.lit.souvenirs.clear();
+      state.lit.souvenirs.clear();
       st.slots.souvenirs.forEach((id) => state.lit.souvenirs.add(id));
     }
 
@@ -2913,10 +2902,6 @@
         <div class="ach-modal-foot ach-imp-foot">
           <div class="ach-imp-summary" data-imp-summary aria-live="polite"></div>
           <div class="ach-imp-actions">
-            <div class="ach-imp-mode-seg" role="group">
-              <button type="button" class="ach-imp-mode-btn is-active" data-imp-mode="merge"></button>
-              <button type="button" class="ach-imp-mode-btn" data-imp-mode="replace"></button>
-            </div>
             <button type="button" class="ach-btn-secondary" data-imp-clear></button>
             <button type="button" class="ach-btn-primary" data-imp-apply disabled></button>
           </div>
@@ -2971,12 +2956,6 @@
         fileInput.click();
         return;
       }
-      const modeBtn = ev.target.closest('[data-imp-mode]');
-      if (modeBtn) {
-        state.impMode = modeBtn.dataset.impMode;
-        renderImportModalBody();
-        return;
-      }
       if (ev.target.closest('[data-imp-clear]')) {
         state.impState = createEmptyImpState();
         renderImportModalBody();
@@ -3019,7 +2998,6 @@
   function openImportModal() {
     hideAchPop();
     state.impState = createEmptyImpState();
-    state.impMode = 'merge';
     const modal = ensureImportModal();
     modal.querySelector('[data-imp-lightbox]').hidden = true;
     modal.querySelector('.ach-imp-body').scrollTop = 0;

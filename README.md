@@ -38,7 +38,7 @@ Choose **Import Screenshots** to select, drop, or paste in-game screenshots. Use
 
 <img src="./docs/en/screenshots.webp" alt="Screenshot import preview with five examples and detected progress">
 
-Recognition can miss items. Check the preview before clicking **Apply to Wall**. **Merge** keeps existing progress by default. **Replace** updates only the detected categories and difficulty.
+Recognition can miss items. Check the preview before clicking **Apply to Wall**, which replaces only the detected categories and difficulty.
 
 <table>
 <tr>
