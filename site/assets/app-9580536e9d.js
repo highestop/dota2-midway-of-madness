@@ -121,6 +121,7 @@
       shardGranted: '阿哈利姆魔晶新增技能',
       upgradeChanged: '奇境改动',
       footerRepo: 'GitHub 开源仓库',
+      footerVersionTitle: '数据版本：',
       footerSourceTitle: '公开数据来源：',
       footerSrcSteamDb: 'Valve 客户端解包追踪（SteamDB / Patch 7.42a）',
       footerSrcDotaApi: 'Dota 2 官网公开接口',
@@ -286,6 +287,7 @@
       shardGranted: "Granted by Aghanim's Shard",
       upgradeChanged: 'Mode Changed',
       footerRepo: 'GitHub Repository',
+      footerVersionTitle: 'Data Version:',
       footerSourceTitle: 'Public Data Sources:',
       footerSrcSteamDb: 'Valve Client Tracking (SteamDB / Patch 7.42a)',
       footerSrcDotaApi: 'Official Dota 2 Datafeed',
@@ -1160,12 +1162,16 @@
       </div>`;
   }
 
-  // Data build tag: client build number + date, linking to the tracked game-file update it was taken from.
+  // Footer data version and build tag: patch version plus client build number and date linking to the tracked game-file update.
   function renderBuildPill() {
-    const pill = el('build-pill');
-    const m = state.data && state.data.meta;
-    if (!pill || !m || !m.build) return;
     const tr = t();
+    const m = state.data && state.data.meta;
+    const patchPill = el('patch-pill');
+    if (patchPill) {
+      patchPill.textContent = (m && m.patch) || tr.patchBadge;
+    }
+    const pill = el('build-pill');
+    if (!pill || !m || !m.build) return;
     pill.textContent = tr.buildBadge(m);
     pill.title = tr.buildTitle(m);
     pill.href = m.buildUrl;
@@ -1177,8 +1183,6 @@
     document.documentElement.lang = tr.htmlLang;
     document.title = tr.docTitle;
     el('brand-title').textContent = tr.brandTitle;
-    el('patch-pill').textContent = tr.patchBadge;
-    renderBuildPill();
     el('hero-roster').setAttribute('aria-label', tr.rosterAria);
     const searchInput = el('nav-search-input');
     if (searchInput) {
@@ -1194,6 +1198,11 @@
     const ft = el('site-footer');
     if (ft) {
       ft.innerHTML = `
+        <div class="footer-meta">
+          <strong>${esc(tr.footerVersionTitle)}</strong>
+          <span class="patch-pill" id="patch-pill">${esc(tr.patchBadge)}</span>
+          <a class="patch-pill build-pill" id="build-pill" target="_blank" rel="noopener noreferrer" hidden></a>
+        </div>
         <div class="footer-sources">
           <strong>${esc(tr.footerSourceTitle)}</strong>
           <a href="https://github.com/SteamDatabase/GameTracking-Dota2" target="_blank" rel="noopener noreferrer">${esc(tr.footerSrcSteamDb)}</a>
@@ -1208,6 +1217,7 @@
         </div>
         <div class="footer-repo"><a href="https://github.com/highestop/dota2-midway-of-madness" target="_blank" rel="noopener noreferrer">${esc(tr.footerRepo)}</a></div>
         <div class="footer-disclaimer">${esc(tr.footerDisclaimer)}</div>`;
+      renderBuildPill();
     }
     document.querySelectorAll('[data-lang]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lang === state.lang);

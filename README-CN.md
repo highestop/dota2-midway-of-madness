@@ -101,7 +101,7 @@
 
 ## 数据与版本
 
-**当前数据**：`7.42a` 版本，客户端构建 `7052`，更新于 `2026-12-23`（[GameTracking 提交 `e191b76`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/e191b762894441f1742a056d0c7ea36ea74cc3f0)）。Valve 更新玩法时不一定会改版本号，所以网站顶部也会显示构建编号。
+**当前数据**：`7.42a` 版本，客户端构建 `7052`，更新于 `2026-12-23`（[GameTracking 提交 `e191b76`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/e191b762894441f1742a056d0c7ea36ea74cc3f0)）。Valve 更新玩法时不一定会改版本号，所以网站页脚也会显示版本与构建编号。
 
 | 来源 | 用途 |
 | --- | --- |
