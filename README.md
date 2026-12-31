@@ -101,7 +101,7 @@ Type part of a name to jump straight to any hero, skill, Souvenir, Antique, or i
 
 ## Data and Version
 
-**Current data**: Patch `7.42a`, client build `7052`, updated `2026-12-23` ([GameTracking commit `e191b76`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/e191b762894441f1742a056d0c7ea36ea74cc3f0)). The site header shows the same build number, because Valve does not always change the patch number when it updates the mode.
+**Current data**: Patch `7.42a`, client build `7052`, updated `2026-12-23` ([GameTracking commit `e191b76`](https://github.com/SteamDatabase/GameTracking-Dota2/commit/e191b762894441f1742a056d0c7ea36ea74cc3f0)). The site footer shows the same patch and build number, because Valve does not always change the patch number when it updates the mode.
 
 | Source | Used for |
 | --- | --- |
